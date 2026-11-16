@@ -1,4 +1,5 @@
 import { daysBetweenISODates, type ISODateString } from "@/utils/date";
+import { type ChartPoint } from "./svgChart";
 
 export type RangeLinePoint = {
   date: ISODateString;
@@ -8,7 +9,7 @@ export type RangeLinePoint = {
 export type ChartSize = { width: number; height: number };
 
 export type RangeLineGeometry = {
-  line: { x: number; y: number }[];
+  line: ChartPoint[];
   bands: { x: number; width: number; y: number; height: number }[];
   yTicks: { y: number; value: number }[];
 };

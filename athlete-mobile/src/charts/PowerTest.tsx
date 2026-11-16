@@ -4,7 +4,7 @@ import { Box } from "@/theme/Box";
 import { useTheme } from "@/theme/theme";
 import { type FC, useState } from "react";
 import { type LayoutChangeEvent } from "react-native";
-import { LineChart } from "react-native-gifted-charts";
+import Svg, { G, Line, Polyline, Text } from "react-native-svg";
 import {
   LINE_CHART_AXIS,
   LINE_CHART_LABELS,
@@ -12,32 +12,21 @@ import {
   LINE_CHART_STYLE,
   lineChartColors,
 } from "./lineChartConfig";
+import { calculateYAxis } from "./lineChartUtils";
 import {
-  calculateSpacing,
-  calculateYAxis,
-  type LineDataItem,
-  type TransformedLineData,
-  transformToLineData,
-} from "./lineChartUtils";
+  buildPowerTestGeometry,
+  type PowerTestGeometry,
+} from "./powerTestGeometry";
 import { labelColumnWidth } from "./rangeLineChartUtils";
+import { SVG_FONT_FAMILY, toSvgPoints } from "./svgChart";
 import { useChartScale } from "./useChartScale";
 
 // Room for the padding inside the measured box.
 const CHART_INSET = 12;
-// Before the first result the chart draws only its axes and grid, over two invisible points.
-const EMPTY_SERIES: LineDataItem[] = [{ value: 0 }, { value: 0 }];
-const EMPTY_LINES: TransformedLineData = {
-  squad: EMPTY_SERIES,
-  deadlift: EMPTY_SERIES,
-  benchPress: EMPTY_SERIES,
-  rowing: EMPTY_SERIES,
-  shoulderPress: EMPTY_SERIES,
-};
-const EMPTY_COLORS = Array<string>(5).fill("transparent");
-// gifted-charts draws a fixed band of this height below the plot for the x axis labels.
-const LIBRARY_X_AXIS_BAND = 50;
-const LIBRARY_NEXT_ELEMENT_OVERLAP = 55;
-const LIBRARY_LABEL_LINE_HEIGHT = 18;
+const X_LABEL_OFFSET = 18;
+// Room the chart takes in the layout above and below the plot, at the default text size.
+const AXIS_ROOM =
+  LINE_CHART_SIZING.yAxisExtraHeight + LINE_CHART_SIZING.xAxisHeight;
 
 export interface PowerTestChartProps {
   /** Undefined shows the whole history. */
@@ -46,9 +35,102 @@ export interface PowerTestChartProps {
   fillHeight?: boolean;
 }
 
+type PartProps = {
+  geometry: PowerTestGeometry;
+  chartColors: ReturnType<typeof lineChartColors>;
+  chartScale: number;
+};
+
+/** The grid with the weights on the left, and both axis lines. */
+const Axes: FC<PartProps & { width: number; height: number }> = ({
+  geometry,
+  chartColors,
+  chartScale,
+  width,
+  height,
+}) => (
+  <>
+    {geometry.yTicks.map((tick) => (
+      <G key={tick.value}>
+        <Line
+          x1={0}
+          x2={width}
+          y1={tick.y}
+          y2={tick.y}
+          stroke={chartColors.grid}
+          strokeWidth={LINE_CHART_AXIS.rulesThickness}
+        />
+        <Text
+          x={-LINE_CHART_SIZING.yAxisLabelGap}
+          y={tick.y + (LINE_CHART_AXIS.fontSize * chartScale) / 3}
+          fontSize={LINE_CHART_AXIS.fontSize * chartScale}
+          fontFamily={SVG_FONT_FAMILY}
+          fill={chartColors.axisText}
+          textAnchor="end"
+        >
+          {`${tick.value}${LINE_CHART_AXIS.yAxisSuffix}`}
+        </Text>
+      </G>
+    ))}
+    <Line
+      x1={0}
+      x2={width}
+      y1={height}
+      y2={height}
+      stroke={chartColors.axisLine}
+      strokeWidth={1}
+    />
+    <Line
+      x1={0}
+      x2={0}
+      y1={0}
+      y2={height}
+      stroke={chartColors.axisLine}
+      strokeWidth={1}
+    />
+  </>
+);
+
+/** One line per exercise with the dates below. Draws nothing before the first result. */
+const Results: FC<PartProps & { height: number }> = ({
+  geometry,
+  chartColors,
+  chartScale,
+  height,
+}) => (
+  <G transform={`translate(${LINE_CHART_SIZING.yAxisOffset}, 0)`}>
+    {geometry.xLabels.map((xLabel) => (
+      <Text
+        key={`${xLabel.x}-${xLabel.label}`}
+        x={xLabel.x}
+        y={height + X_LABEL_OFFSET * chartScale}
+        fontSize={LINE_CHART_AXIS.fontSize * chartScale}
+        fontFamily={SVG_FONT_FAMILY}
+        fill={chartColors.axisText}
+        textAnchor="middle"
+      >
+        {xLabel.label}
+      </Text>
+    ))}
+    {geometry.series
+      .filter((series) => series.points.length > 0)
+      .map((series, index) => (
+        <Polyline
+          key={series.key}
+          testID={`power-test-line-${series.key}`}
+          points={toSvgPoints(series.points)}
+          fill="none"
+          stroke={chartColors.series[index]}
+          strokeWidth={LINE_CHART_STYLE.thickness}
+        />
+      ))}
+  </G>
+);
+
 /**
- * LineChart component for Power Test statistics.
- * Displays 5 exercise metrics (Squat, Deadlift, Bench Press, Rowing, Shoulder Press) over time.
+ * Power test results over time, one line each for squat, deadlift, bench press,
+ * rowing and shoulder press. Before the first result it shows only the axes.
+ * It grows with the text size.
  */
 export const PowerTest: FC<PowerTestChartProps> = ({
   scale,
@@ -57,20 +139,10 @@ export const PowerTest: FC<PowerTestChartProps> = ({
   const { chartData } = usePowerTestData({ scale });
   const chartColors = lineChartColors(useTheme().colors);
   const [box, setBox] = useState({ width: 0, height: 0 });
-  const chartScale = useChartScale();
-  const fontSize = LINE_CHART_AXIS.fontSize * chartScale;
-  const yAxisExtraHeight = LINE_CHART_SIZING.yAxisExtraHeight * chartScale;
-  const labelsExtraHeight = LINE_CHART_SIZING.labelsExtraHeight * chartScale;
-  // The library sizes the box of a date label in whole lines of the default text size.
-  const dateLabelLines = Math.ceil(chartScale);
-  // Room the chart takes in the layout above and below the plot.
-  const axisRoom =
-    yAxisExtraHeight +
-    labelsExtraHeight +
-    LIBRARY_X_AXIS_BAND -
-    LIBRARY_NEXT_ELEMENT_OVERLAP +
-    LIBRARY_LABEL_LINE_HEIGHT * dateLabelLines;
 
+  const chartScale = useChartScale();
+
+  const axisRoom = AXIS_ROOM * chartScale;
   const minChartHeight =
     chartScale *
     (fillHeight
@@ -79,28 +151,21 @@ export const PowerTest: FC<PowerTestChartProps> = ({
   const chartHeight = Math.max(box.height - axisRoom, minChartHeight);
   const yAxis = calculateYAxis(chartData, chartHeight / chartScale);
   const yAxisLabelWidth =
-    labelColumnWidth([`${yAxis.max}${LINE_CHART_AXIS.yAxisSuffix}`], fontSize) +
-    LINE_CHART_SIZING.yAxisLabelGap;
+    labelColumnWidth(
+      [`${yAxis.max}${LINE_CHART_AXIS.yAxisSuffix}`],
+      LINE_CHART_AXIS.fontSize * chartScale,
+    ) + LINE_CHART_SIZING.yAxisLabelGap;
   const chartWidth = Math.max(box.width - CHART_INSET - yAxisLabelWidth, 0);
-
-  const hasData = chartData.dates.length > 0;
-  const lineColors = hasData ? chartColors.series : EMPTY_COLORS;
-
-  const endSpacing = LINE_CHART_LABELS.endSpacing * chartScale;
-  // Calculate spacing to fill the chart width
-  const spacing = calculateSpacing(
-    hasData ? chartData.dates.length : EMPTY_SERIES.length,
-    chartWidth,
-    LINE_CHART_SIZING.yAxisOffset,
-    endSpacing,
-  );
-  // Transform data for LineChart (labels embedded in primary series, max 6 visible)
-  const lineData = hasData
-    ? transformToLineData(
-        chartData,
-        Math.ceil((LINE_CHART_LABELS.labelWidth * chartScale) / spacing),
-      )
-    : EMPTY_LINES;
+  const plotWidth =
+    chartWidth -
+    LINE_CHART_SIZING.yAxisOffset -
+    LINE_CHART_LABELS.endSpacing * chartScale;
+  const geometry = buildPowerTestGeometry({
+    chartData,
+    yAxis,
+    plot: { width: Math.max(plotWidth, 0), height: chartHeight },
+    labelWidth: LINE_CHART_LABELS.labelWidth * chartScale,
+  });
 
   // The box takes its height from the parent, the minimum included, and the
   // chart lies absolute in it, so an earlier chart height never holds it open.
@@ -124,79 +189,28 @@ export const PowerTest: FC<PowerTestChartProps> = ({
           left={0}
           paddingHorizontal="m"
         >
-          <LineChart
-            // Data series
-            data={lineData.squad}
-            data2={lineData.deadlift}
-            data3={lineData.benchPress}
-            data4={lineData.rowing}
-            data5={lineData.shoulderPress}
-            // Sizing
-            height={chartHeight}
-            width={chartWidth}
-            initialSpacing={LINE_CHART_SIZING.yAxisOffset}
-            spacing={spacing}
-            endSpacing={0}
-            // Line colors
-            color={lineColors[0]}
-            color2={lineColors[1]}
-            color3={lineColors[2]}
-            color4={lineColors[3]}
-            color5={lineColors[4]}
-            // Line styling
-            thickness={LINE_CHART_STYLE.thickness}
-            thickness2={LINE_CHART_STYLE.thickness}
-            thickness3={LINE_CHART_STYLE.thickness}
-            thickness4={LINE_CHART_STYLE.thickness}
-            thickness5={LINE_CHART_STYLE.thickness}
-            curved={LINE_CHART_STYLE.curved}
-            areaChart={LINE_CHART_STYLE.areaChart}
-            // Data points (hidden to match design)
-            hideDataPoints
-            hideDataPoints2
-            hideDataPoints3
-            hideDataPoints4
-            hideDataPoints5
-            yAxisTextStyle={{
-              color: chartColors.axisText,
-              fontSize,
-            }}
-            yAxisLabelSuffix={LINE_CHART_AXIS.yAxisSuffix}
-            // Without this, the empty chart writes "120.0 kg", which gets cut off.
-            showFractionalValues={false}
-            yAxisOffset={0}
-            yAxisExtraHeight={yAxisExtraHeight}
-            yAxisLabelWidth={yAxisLabelWidth}
-            yAxisLabelContainerStyle={{
-              justifyContent: "flex-end",
-              paddingRight: LINE_CHART_SIZING.yAxisLabelGap,
-            }}
-            // X-axis labels are embedded in data items via label and showXAxisIndex
-            xAxisLabelTextStyle={{
-              color: chartColors.axisText,
-              fontSize,
-              marginLeft: 10,
-              // Dates wider than their box stay centered and on one line.
-              alignSelf: "center",
-              minWidth: endSpacing,
-            }}
-            xAxisTextNumberOfLines={dateLabelLines}
-            labelsExtraHeight={labelsExtraHeight}
-            allowFontScaling={false}
-            xAxisColor={chartColors.axisLine}
-            yAxisColor={chartColors.axisLine}
-            // Grid configuration
-            showVerticalLines={LINE_CHART_AXIS.showVerticalLines}
-            rulesType="solid"
-            rulesColor={chartColors.grid}
-            rulesThickness={LINE_CHART_AXIS.rulesThickness}
-            // Y-axis scale configuration
-            maxValue={yAxis.max}
-            noOfSections={yAxis.max / yAxis.step}
-            // Scroll behavior (disabled for small datasets)
-            scrollToEnd={false}
-            isAnimated={false}
-          />
+          <Svg
+            width={yAxisLabelWidth + chartWidth}
+            height={chartHeight + axisRoom}
+          >
+            <G
+              transform={`translate(${yAxisLabelWidth}, ${LINE_CHART_SIZING.yAxisExtraHeight * chartScale})`}
+            >
+              <Axes
+                geometry={geometry}
+                chartColors={chartColors}
+                chartScale={chartScale}
+                width={chartWidth}
+                height={chartHeight}
+              />
+              <Results
+                geometry={geometry}
+                chartColors={chartColors}
+                chartScale={chartScale}
+                height={chartHeight}
+              />
+            </G>
+          </Svg>
         </Box>
       )}
     </Box>

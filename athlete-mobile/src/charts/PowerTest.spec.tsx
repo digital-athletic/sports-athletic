@@ -1,9 +1,10 @@
-import { fireEvent, render } from "@/utils/testUtils";
+import type { PowerTestChartData } from "@/features/statistics/models/ChartData";
+import { fireEvent, render, screen } from "@/utils/testUtils";
+import { type ComponentProps } from "react";
 import { Dimensions } from "react-native";
 import { PowerTest } from "./PowerTest";
+import { collectPropNames, collectTexts } from "./svgTreeTestUtils";
 
-// The chart box measures 400 × 253 points, as on a phone of 448 points: the 200 point plot plus the axis room.
-const LAYOUT_EVENT = { nativeEvent: { layout: { width: 400, height: 253 } } };
 const DEFAULT_WINDOW = Dimensions.get("window");
 
 const setFontScale = (fontScale: number): void => {
@@ -11,338 +12,214 @@ const setFontScale = (fontScale: number): void => {
   Dimensions.set({ window, screen: window });
 };
 
-// Default mock chart data
-const mockChartData = {
+const SERIES_KEYS = [
+  "squad",
+  "deadlift",
+  "benchPress",
+  "rowing",
+  "shoulderPress",
+];
+
+// Chart data with three dates, e.g. squat [0, 80, 85] on 2024-06-30, 2024-07-06, 2024-09-04
+const generatePowerTestChartData = (
+  overrides: Partial<PowerTestChartData> = {},
+): PowerTestChartData => ({
   dates: ["2024-06-30", "2024-07-06", "2024-09-04"],
   kneeDominant: [0, 80, 85],
   deadlift: [0, 70, 75],
   rowing: [0, 50, 55],
   benchPress: [0, 60, 65],
   shoulderPress: [0, 35, 40],
-};
+  ...overrides,
+});
 
-// Mock the data hook
+const generateEmptyPowerTestChartData = (): PowerTestChartData => ({
+  dates: [],
+  kneeDominant: [],
+  deadlift: [],
+  rowing: [],
+  benchPress: [],
+  shoulderPress: [],
+});
+
 const mockUsePowerTestData = jest.fn();
 
 jest.mock("@/features/statistics/hooks/usePowerTestData", () => ({
   usePowerTestData: () => mockUsePowerTestData(),
 }));
 
-// Capture props passed to the chart library
-let capturedProps: Record<string, unknown> | null = null;
+// The chart box measures 400 × 253 points, as on a phone of 448 points: the 200 point plot plus the axis room.
+async function renderMeasured(
+  props: ComponentProps<typeof PowerTest> = {},
+  layout = { width: 400, height: 253 },
+) {
+  await render(<PowerTest {...props} />);
+  await fireEvent(screen.getByTestId("power-test-line-chart"), "layout", {
+    nativeEvent: { layout },
+  });
+}
 
-jest.mock("react-native-gifted-charts", () => ({
-  LineChart: (props: Record<string, unknown>) => {
-    capturedProps = props;
-    const { View } = require("react-native");
-    return <View testID="gifted-line-chart" />;
-  },
-}));
+// Parses the native path of a line: "M0 200 L150 66" becomes [[0, 200], [150, 66]]
+// (react-native-svg turns the web "points" prop into a path "d" when rendering natively)
+function linePoints(key: string): number[][] {
+  const path: string = screen.getByTestId(`power-test-line-${key}`).props.d;
+  const numbers = (path.match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/g) ?? []).map(Number);
+  return Array.from({ length: numbers.length / 2 }, (_, index) => [
+    numbers[2 * index],
+    numbers[2 * index + 1],
+  ]);
+}
 
-describe("PowerTest LineChart", () => {
-  beforeEach(() => {
-    capturedProps = null;
-    mockUsePowerTestData.mockReturnValue({ chartData: mockChartData });
-    setFontScale(1);
+const texts = () => collectTexts(screen.toJSON());
+
+beforeEach(() => {
+  setFontScale(1);
+  mockUsePowerTestData.mockReturnValue({
+    chartData: generatePowerTestChartData(),
+  });
+});
+
+describe("PowerTest: labels and lines", () => {
+  it("renders y axis labels in steps of 20 with a kg suffix", async () => {
+    await renderMeasured();
+
+    expect(texts().filter((text) => text.endsWith(" kg"))).toEqual([
+      "0 kg",
+      "20 kg",
+      "40 kg",
+      "60 kg",
+      "80 kg",
+      "100 kg",
+      "120 kg",
+    ]);
   });
 
-  describe("data transformation", () => {
-    it("passes primary data series with inline labels", async () => {
-      const { getByTestId } = await render(<PowerTest />);
-      await fireEvent(
-        getByTestId("power-test-line-chart"),
-        "layout",
-        LAYOUT_EVENT,
-      );
+  it("renders the formatted date for every x axis label", async () => {
+    await renderMeasured();
 
-      const data = capturedProps?.data as {
-        value: number;
-        label?: string;
-        showXAxisIndex?: boolean;
-      }[];
-      expect(data[0]).toEqual({
-        value: 0,
-        label: "30.06.",
-        showXAxisIndex: false,
-      });
-      expect(data[1]).toEqual({
-        value: 80,
-        label: "06.07.",
-        showXAxisIndex: false,
-      });
-      expect(data[2]).toEqual({
-        value: 85,
-        label: "04.09.",
-        showXAxisIndex: false,
-      });
-    });
-
-    it("does not pass xAxisLabelTexts prop (labels are inline)", async () => {
-      const { getByTestId } = await render(<PowerTest />);
-      await fireEvent(
-        getByTestId("power-test-line-chart"),
-        "layout",
-        LAYOUT_EVENT,
-      );
-
-      expect(capturedProps).not.toBeNull();
-      expect(capturedProps?.xAxisLabelTexts).toBeUndefined();
-    });
-
-    it("passes secondary series without labels", async () => {
-      const { getByTestId } = await render(<PowerTest />);
-      await fireEvent(
-        getByTestId("power-test-line-chart"),
-        "layout",
-        LAYOUT_EVENT,
-      );
-
-      const data2 = capturedProps?.data2 as { value: number }[];
-      expect(data2[1]).toEqual({ value: 70 });
-      expect(data2[1]).not.toHaveProperty("label");
-    });
-
-    it("passes all five data series with correct colors", async () => {
-      const { getByTestId } = await render(<PowerTest />);
-      await fireEvent(
-        getByTestId("power-test-line-chart"),
-        "layout",
-        LAYOUT_EVENT,
-      );
-
-      expect({
-        color: capturedProps?.color,
-        color2: capturedProps?.color2,
-        color3: capturedProps?.color3,
-        color4: capturedProps?.color4,
-        color5: capturedProps?.color5,
-      }).toEqual({
-        color: "#745B00",
-        color2: "#80409B",
-        color3: "#2A6C00",
-        color4: "#005EA2",
-        color5: "#A8363B",
-      });
-    });
+    expect(texts().filter((text) => text.endsWith("."))).toEqual([
+      "30.06.",
+      "06.07.",
+      "04.09.",
+    ]);
   });
 
-  describe("chart configuration", () => {
-    it("passes correct Y-axis configuration", async () => {
-      const { getByTestId } = await render(<PowerTest />);
-      await fireEvent(
-        getByTestId("power-test-line-chart"),
-        "layout",
-        LAYOUT_EVENT,
-      );
+  it("draws the five series in their theme colors", async () => {
+    await renderMeasured();
 
-      expect({
-        maxValue: capturedProps?.maxValue,
-        noOfSections: capturedProps?.noOfSections,
-      }).toEqual({
-        maxValue: 120,
-        noOfSections: 6,
-      });
-    });
-
-    it("hides all data points to match design", async () => {
-      const { getByTestId } = await render(<PowerTest />);
-      await fireEvent(
-        getByTestId("power-test-line-chart"),
-        "layout",
-        LAYOUT_EVENT,
-      );
-
-      expect({
-        hideDataPoints: capturedProps?.hideDataPoints,
-        hideDataPoints2: capturedProps?.hideDataPoints2,
-        hideDataPoints3: capturedProps?.hideDataPoints3,
-        hideDataPoints4: capturedProps?.hideDataPoints4,
-        hideDataPoints5: capturedProps?.hideDataPoints5,
-      }).toEqual({
-        hideDataPoints: true,
-        hideDataPoints2: true,
-        hideDataPoints3: true,
-        hideDataPoints4: true,
-        hideDataPoints5: true,
-      });
-    });
-
-    it("disables vertical grid lines", async () => {
-      const { getByTestId } = await render(<PowerTest />);
-      await fireEvent(
-        getByTestId("power-test-line-chart"),
-        "layout",
-        LAYOUT_EVENT,
-      );
-
-      expect(capturedProps?.showVerticalLines).toBe(false);
-    });
+    // react-native-svg passes colors on as ARGB numbers.
+    expect(
+      SERIES_KEYS.map((key) => {
+        const { payload } = screen.getByTestId(`power-test-line-${key}`).props
+          .stroke as { payload: number };
+        return (payload & 0xffffff).toString(16).padStart(6, "0").toUpperCase();
+      }),
+    ).toEqual(["745B00", "80409B", "2A6C00", "005EA2", "A8363B"]);
   });
 
-  describe("width", () => {
-    it("sizes the chart from its box, leaving room for padding and y axis labels", async () => {
-      const { getByTestId } = await render(<PowerTest />);
-      await fireEvent(
-        getByTestId("power-test-line-chart"),
-        "layout",
-        LAYOUT_EVENT,
-      );
+  it("passes no translateX, translateY or collapsable props to any element", async () => {
+    await renderMeasured();
 
-      expect(capturedProps?.width).toBe(342);
-    });
-
-    it("widens the y axis label column for longer labels", async () => {
-      mockUsePowerTestData.mockReturnValue({
-        chartData: { ...mockChartData, deadlift: [0, 70, 1000] },
-      });
-      const { getByTestId } = await render(<PowerTest />);
-      await fireEvent(
-        getByTestId("power-test-line-chart"),
-        "layout",
-        LAYOUT_EVENT,
-      );
-
-      expect(capturedProps?.yAxisLabelWidth).toBe(53);
-    });
-
-    it("renders no chart before its box is measured", async () => {
-      await render(<PowerTest />);
-
-      expect(capturedProps).toBeNull();
-    });
-  });
-
-  describe("height", () => {
-    it("keeps the default plot height on a phone", async () => {
-      const { getByTestId } = await render(<PowerTest />);
-      await fireEvent(
-        getByTestId("power-test-line-chart"),
-        "layout",
-        LAYOUT_EVENT,
-      );
-
-      expect(capturedProps?.height).toBe(200);
-    });
-
-    it("fills the offered height, less the room for the axis labels", async () => {
-      const { getByTestId } = await render(<PowerTest fillHeight />);
-      await fireEvent(getByTestId("power-test-line-chart"), "layout", {
-        nativeEvent: { layout: { width: 400, height: 400 } },
-      });
-
-      expect(capturedProps?.height).toBe(347);
-    });
-
-    it("keeps the smaller minimum when little height is offered", async () => {
-      const { getByTestId } = await render(<PowerTest fillHeight />);
-      await fireEvent(getByTestId("power-test-line-chart"), "layout", {
-        nativeEvent: { layout: { width: 400, height: 100 } },
-      });
-
-      expect(capturedProps?.height).toBe(140);
-    });
-  });
-
-  describe("large text", () => {
-    it.each([2, 3])(
-      "doubles the labels and the plot at %i times the text size",
-      async (fontScale) => {
-        setFontScale(fontScale);
-        const { getByTestId } = await render(<PowerTest />);
-        await fireEvent(
-          getByTestId("power-test-line-chart"),
-          "layout",
-          LAYOUT_EVENT,
-        );
-
-        expect(capturedProps).toMatchObject({
-          height: 400,
-          yAxisTextStyle: { fontSize: 22 },
-          xAxisLabelTextStyle: { fontSize: 22 },
-        });
-      },
+    const forbiddenProps = collectPropNames(screen.toJSON()).filter((name) =>
+      ["translateX", "translateY", "collapsable"].includes(name),
     );
 
-    // A box of 272 points is the width on a phone of 320 points.
-    it.each([
-      { fontScale: 1, width: 272, count: 6 },
-      { fontScale: 2, width: 400, count: 3 },
-    ])(
-      "shows $count of 6 dates at $fontScale times the text size, so they do not overlap",
-      async ({ fontScale, width, count }) => {
-        setFontScale(fontScale);
-        mockUsePowerTestData.mockReturnValue({
-          chartData: {
-            dates: Array.from({ length: 6 }, (_, i) => `2024-0${i + 1}-01`),
-            kneeDominant: Array(6).fill(80),
-            deadlift: Array(6).fill(70),
-            rowing: Array(6).fill(50),
-            benchPress: Array(6).fill(60),
-            shoulderPress: Array(6).fill(35),
-          },
-        });
-        const { getByTestId } = await render(<PowerTest />);
-        await fireEvent(getByTestId("power-test-line-chart"), "layout", {
-          nativeEvent: { layout: { width, height: 253 } },
-        });
+    expect(forbiddenProps).toEqual([]);
+  });
+});
 
-        const data = capturedProps?.data as { label?: string }[];
-        expect(data.filter(({ label }) => label)).toHaveLength(count);
-      },
-    );
+describe("PowerTest: size", () => {
+  it("draws nothing before its box is measured", async () => {
+    await render(<PowerTest />);
+
+    expect(texts()).toEqual([]);
   });
 
-  describe("before the first result", () => {
-    beforeEach(() => {
+  it("sizes the lines from the measured box, leaving room for the axis labels", async () => {
+    await renderMeasured();
+
+    // 400 - 12 inset - 46 y axis labels - 5 before the first and 35 after the last point
+    expect(linePoints("squad").map(([x]) => x)).toEqual([0, 151, 302]);
+  });
+
+  it("gives longer y axis labels more room", async () => {
+    mockUsePowerTestData.mockReturnValue({
+      chartData: generatePowerTestChartData({ deadlift: [0, 70, 1000] }),
+    });
+    await renderMeasured();
+
+    // "1200 kg" needs 53 points instead of 46
+    expect(linePoints("squad").at(-1)?.[0]).toBe(295);
+  });
+
+  // The first result is 0 kg, so its y position is the height of the plot.
+  it.each([
+    ["keeps the default height on a phone", false, 253, 200],
+    ["fills the offered height", true, 400, 347],
+    ["keeps the smaller minimum when little is offered", true, 100, 140],
+  ])("%s", async (_, fillHeight, boxHeight, plotHeight) => {
+    await renderMeasured({ fillHeight }, { width: 400, height: boxHeight });
+
+    expect(linePoints("squad")[0][1]).toBe(plotHeight);
+  });
+});
+
+describe("PowerTest: large text", () => {
+  it.each([2, 3])(
+    "doubles the plot at %i times the text size",
+    async (fontScale) => {
+      setFontScale(fontScale);
+      await renderMeasured();
+
+      expect(linePoints("squad")[0][1]).toBe(400);
+    },
+  );
+
+  // A box of 272 points is the width on a phone of 320 points.
+  it.each([
+    { fontScale: 1, width: 272, count: 6 },
+    { fontScale: 2, width: 400, count: 3 },
+  ])(
+    "shows $count of 6 dates at $fontScale times the text size, so they do not overlap",
+    async ({ fontScale, width, count }) => {
+      setFontScale(fontScale);
       mockUsePowerTestData.mockReturnValue({
         chartData: {
-          dates: [],
-          kneeDominant: [],
-          deadlift: [],
-          rowing: [],
-          benchPress: [],
-          shoulderPress: [],
+          dates: Array.from({ length: 6 }, (_, i) => `2024-0${i + 1}-01`),
+          kneeDominant: Array(6).fill(80),
+          deadlift: Array(6).fill(70),
+          rowing: Array(6).fill(50),
+          benchPress: Array(6).fill(60),
+          shoulderPress: Array(6).fill(35),
         },
       });
+      await renderMeasured({}, { width, height: 253 });
+
+      expect(texts().filter((text) => text.endsWith("."))).toHaveLength(count);
+    },
+  );
+});
+
+describe("PowerTest: before the first result", () => {
+  it("shows only the axes up to the default maximum", async () => {
+    mockUsePowerTestData.mockReturnValue({
+      chartData: generateEmptyPowerTestChartData(),
     });
+    await renderMeasured();
 
-    it("draws the axes up to the default maximum", async () => {
-      const { getByTestId } = await render(<PowerTest />);
-      await fireEvent(
-        getByTestId("power-test-line-chart"),
-        "layout",
-        LAYOUT_EVENT,
-      );
-
-      expect(capturedProps?.maxValue).toBe(120);
-    });
-
-    it("writes the weights without decimals", async () => {
-      const { getByTestId } = await render(<PowerTest />);
-      await fireEvent(
-        getByTestId("power-test-line-chart"),
-        "layout",
-        LAYOUT_EVENT,
-      );
-
-      expect(capturedProps?.showFractionalValues).toBe(false);
-    });
-
-    it("draws no visible line", async () => {
-      const { getByTestId } = await render(<PowerTest />);
-      await fireEvent(
-        getByTestId("power-test-line-chart"),
-        "layout",
-        LAYOUT_EVENT,
-      );
-
-      expect([
-        capturedProps?.color,
-        capturedProps?.color2,
-        capturedProps?.color3,
-        capturedProps?.color4,
-        capturedProps?.color5,
-      ]).toEqual(Array(5).fill("transparent"));
-    });
+    expect(texts()).toEqual([
+      "0 kg",
+      "20 kg",
+      "40 kg",
+      "60 kg",
+      "80 kg",
+      "100 kg",
+      "120 kg",
+    ]);
+    expect(
+      SERIES_KEYS.filter((key) =>
+        screen.queryByTestId(`power-test-line-${key}`),
+      ),
+    ).toEqual([]);
   });
 });

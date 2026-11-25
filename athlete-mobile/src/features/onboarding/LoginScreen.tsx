@@ -1,8 +1,8 @@
+import { ColumnScrollBox } from "@/common/ColumnScrollBox";
 import { OnboardingHeadline } from "@/features/onboarding/OnboardingHeadline";
 import { EmailInputField } from "@/form/EmailInputField";
 import { Box } from "@/theme/Box";
 import { Button } from "@/theme/Button";
-import { ScrollBox } from "@/theme/ScrollBox";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
 import { type FC } from "react";
@@ -11,7 +11,6 @@ import { ActivityIndicator, Image, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const LOGO_SIZE = 72;
-const FORM_MAX_WIDTH = 480;
 
 type Props = {
   email: string;
@@ -39,46 +38,45 @@ export const LoginScreen: FC<Props> = ({
 
   return (
     <Box flex={1} backgroundColor="surface" style={{ paddingTop: insets.top }}>
-      <ScrollBox
+      <ColumnScrollBox
         flex={1}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           padding: spacing.l,
           paddingBottom: Math.max(insets.bottom, spacing.l),
+          gap: spacing.xl,
         }}
       >
-        <Box width="100%" maxWidth={FORM_MAX_WIDTH} alignSelf="center" gap="xl">
-          <Image
-            resizeMode="contain"
-            style={{ height: LOGO_SIZE, width: LOGO_SIZE }}
-            source={require("../../../assets/img/logos/SA_dark.png")}
+        <Image
+          resizeMode="contain"
+          style={{ height: LOGO_SIZE, width: LOGO_SIZE }}
+          source={require("../../../assets/img/logos/SA_dark.png")}
+        />
+
+        <OnboardingHeadline
+          eyebrow={t("onboarding.loginEyebrow")}
+          heading={t("onboarding.loginHeading")}
+          description={t("onboarding.loginDescription")}
+        />
+
+        <Box gap="m">
+          <EmailInputField
+            email={email}
+            title={t("onboarding.emailLabel")}
+            onChange={onEmailChange}
+            onSubmitEditing={onLogin}
           />
-
-          <OnboardingHeadline
-            eyebrow={t("onboarding.loginEyebrow")}
-            heading={t("onboarding.loginHeading")}
-            description={t("onboarding.loginDescription")}
-          />
-
-          <Box gap="m">
-            <EmailInputField
-              email={email}
-              title={t("onboarding.emailLabel")}
-              onChange={onEmailChange}
-              onSubmitEditing={onLogin}
-            />
-            <Button onPress={onLogin} variant="cta" disabled={processing}>
-              {processing ? (
-                <ActivityIndicator color={colors.onPrimary} />
-              ) : (
-                t("onboarding.sendCode")
-              )}
-            </Button>
-          </Box>
-
-          <SignupPrompt onSignup={onSignup} />
+          <Button onPress={onLogin} variant="cta" disabled={processing}>
+            {processing ? (
+              <ActivityIndicator color={colors.onPrimary} />
+            ) : (
+              t("onboarding.sendCode")
+            )}
+          </Button>
         </Box>
-      </ScrollBox>
+
+        <SignupPrompt onSignup={onSignup} />
+      </ColumnScrollBox>
     </Box>
   );
 };

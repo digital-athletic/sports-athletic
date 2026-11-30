@@ -62,10 +62,10 @@ Power endurance (`SA`, `SAKG`, `SAS`) has no picks block yet. The [skill catalog
 
 [ADR: Workout generator architecture](./workout-generator-architecture.md#stored-workouts) describes how a training day reads its stored branches and lists the compatibility exceptions. The [strength test source](./workout-generator-architecture.md#strength-test-source) authors the protocol of the old strength test in `TEST.json`, and the router does not call it yet.
 
-The schema accepts two parts a short workout rejects with `OTHER/BLOCK_KIND`:
+A short workout runs every block kind of the schema except these two parts, which it rejects with `OTHER/BLOCK_KIND`:
 
-1. the `bodyParts` field of a picks or duration block, until a follow-up implements it
-2. the `exercises` block, which only the strength test source runs
+1. The `bodyParts` field of a picks or duration block. The generator does not support it yet; a follow-up adds it.
+2. The `exercises` block. It holds the fixed lifts of the strength test, and only the strength test source runs it.
 
 A stored day workout holds none of them, so the check fires for short workouts only. The `order` field passes the check; the generator ignores it and logs a warning.
 

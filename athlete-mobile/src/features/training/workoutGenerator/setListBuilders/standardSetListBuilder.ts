@@ -119,9 +119,12 @@ const readPairStartValues = (
 const isWeightedEntry = (entry: ExerciseStartValues | undefined): boolean =>
   !!entry && getTagValues(entry.tags, TagGroups.EQ_TYPE).includes("WEIGHTS");
 
-// Power endurance and explosive power open a weighted pair with a warm-up set.
+/** True for a skill whose weighted pairs open with a warm-up set: power endurance and explosive power. */
+export const opensWeightedPairWithWarmUpSet = (skill: string): boolean =>
+  skill.includes("SWR") || skill.includes("SK");
+
 const hasWarmUpSet = (skill: string, values: StartValuePair): boolean =>
-  (skill.includes("SWR") || skill.includes("SK")) &&
+  opensWeightedPairWithWarmUpSet(skill) &&
   (isWeightedEntry(values.first) || isWeightedEntry(values.second));
 
 const buildWarmUpSet = (

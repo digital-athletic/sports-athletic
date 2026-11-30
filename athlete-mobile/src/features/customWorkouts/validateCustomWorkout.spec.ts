@@ -250,7 +250,7 @@ describe("validateCustomWorkoutText: unsupported content", () => {
     expect(result).toEqual({ success: false, error: "UNSUPPORTED_CONTENT" });
   });
 
-  it("returns UNSUPPORTED_CONTENT for a duration block of a skill other than a cardio zone", () => {
+  it("accepts a duration block of a skill other than a cardio zone", () => {
     const template = generateTemplateWithBlock({
       kind: "duration",
       skill: "GKS",
@@ -262,7 +262,7 @@ describe("validateCustomWorkoutText: unsupported content", () => {
       getAllSkillTrees(),
     );
 
-    expect(result).toEqual({ success: false, error: "UNSUPPORTED_CONTENT" });
+    expect(result).toEqual({ success: true, template });
   });
 
   it("returns UNSUPPORTED_CONTENT for a branches block", () => {
@@ -520,10 +520,31 @@ describe("isTemplateRunnable: weights variants", () => {
     expect(isTemplateRunnable(template, getAllSkillTrees())).toBe(false);
   });
 
-  it("returns false for a template with a duration block of a skill other than a cardio zone", () => {
+  it("returns true for a template with a duration block of a skill other than a cardio zone", () => {
     const template = generateTemplateWithBlock({
       kind: "duration",
       skill: "GKS",
+      duration: 300,
+    });
+
+    expect(isTemplateRunnable(template, getAllSkillTrees())).toBe(true);
+  });
+
+  it("returns false for a duration block with bodyParts of a skill other than a cardio zone", () => {
+    const template = generateTemplateWithBlock({
+      kind: "duration",
+      skill: "SWR1",
+      duration: 1200,
+      bodyParts: { regions: ["lowerBody"] },
+    });
+
+    expect(isTemplateRunnable(template, getAllSkillTrees())).toBe(false);
+  });
+
+  it("returns false for a duration block of an unknown skill", () => {
+    const template = generateTemplateWithBlock({
+      kind: "duration",
+      skill: "NOPE",
       duration: 300,
     });
 

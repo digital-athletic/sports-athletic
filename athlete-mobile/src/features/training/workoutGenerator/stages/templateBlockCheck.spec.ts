@@ -5,7 +5,10 @@ import {
   generateShortTemplate,
 } from "@test/factories/templateBlock";
 import { catchThrownValue } from "@test/factories/thrownValue";
-import { requireSupportedTemplateBlocks } from "./templateBlockCheck";
+import {
+  isCardioDurationBlock,
+  requireSupportedTemplateBlocks,
+} from "./templateBlockCheck";
 
 describe("templateBlockCheck: requireSupportedTemplateBlocks", () => {
   it("accepts picks and branches blocks in any order", () => {
@@ -27,6 +30,15 @@ describe("templateBlockCheck: requireSupportedTemplateBlocks", () => {
     expect(() => requireSupportedTemplateBlocks(template)).not.toThrow();
   });
 
+  it("accepts a duration block of a skill other than a cardio zone", () => {
+    const template = generateShortTemplate([
+      generatePicksBlock("BR"),
+      { kind: "duration", skill: "MOB", duration: 300 },
+    ]);
+
+    expect(() => requireSupportedTemplateBlocks(template)).not.toThrow();
+  });
+
   it.each<{ behaviour: string; block: Block; what: string }>([
     {
       behaviour: "an exercises block",
@@ -34,9 +46,19 @@ describe("templateBlockCheck: requireSupportedTemplateBlocks", () => {
       what: "exercises",
     },
     {
-      behaviour: "a duration block of a skill other than a cardio zone",
-      block: { kind: "duration", skill: "MOB", duration: 300 },
-      what: "duration",
+      behaviour: "the field bodyParts on a picks block",
+      block: generatePicksBlock("MOB", { bodyParts: { regions: ["core"] } }),
+      what: "bodyParts",
+    },
+    {
+      behaviour: "the field bodyParts on a non cardio duration block",
+      block: {
+        kind: "duration",
+        skill: "SWR1",
+        duration: 1200,
+        bodyParts: { regions: ["lowerBody"] },
+      },
+      what: "bodyParts",
     },
     {
       behaviour: "the field bodyParts on a cardio duration block",
@@ -46,11 +68,6 @@ describe("templateBlockCheck: requireSupportedTemplateBlocks", () => {
         duration: 1200,
         bodyParts: { regions: ["core"] },
       },
-      what: "bodyParts",
-    },
-    {
-      behaviour: "the field bodyParts on a picks block",
-      block: generatePicksBlock("MOB", { bodyParts: { regions: ["core"] } }),
       what: "bodyParts",
     },
   ])("throws BLOCK_KIND for $behaviour", ({ block, what }) => {
@@ -92,8 +109,13 @@ describe("templateBlockCheck: requireSupportedTemplateBlocks", () => {
   it("throws for the first offending block in template order", () => {
     const template = generateShortTemplate([
       generatePicksBlock("MOB"),
-      generatePicksBlock("BAS", { bodyParts: { regions: ["core"] } }),
-      { kind: "duration", skill: "CD", duration: 300 },
+      {
+        kind: "duration",
+        skill: "CARDIO_2",
+        duration: 600,
+        bodyParts: { regions: ["core"] },
+      },
+      { kind: "exercises", skill: "TEST", exercises: ["25"] },
     ]);
 
     expect(
@@ -108,7 +130,12 @@ describe("templateBlockCheck: requireSupportedTemplateBlocks", () => {
   it("throws for an unsupported field after a valid branches block", () => {
     const template = generateShortTemplate([
       generateBranchesBlock("GKS", ["510"]),
-      generatePicksBlock("MOB", { bodyParts: { regions: ["core"] } }),
+      {
+        kind: "duration",
+        skill: "CARDIO_3",
+        duration: 600,
+        bodyParts: { regions: ["core"] },
+      },
     ]);
 
     expect(
@@ -120,12 +147,15 @@ describe("templateBlockCheck: requireSupportedTemplateBlocks", () => {
     });
   });
 
-  it("names bodyParts on a picks block that also sets order", () => {
+  it("names bodyParts on a cardio duration block that also sets order", () => {
     const template = generateShortTemplate([
-      generatePicksBlock("MOB", {
+      {
+        kind: "duration",
+        skill: "CARDIO_2",
+        duration: 600,
         order: "asDrawn",
         bodyParts: { regions: ["core"] },
-      }),
+      },
     ]);
 
     expect(
@@ -137,17 +167,34 @@ describe("templateBlockCheck: requireSupportedTemplateBlocks", () => {
     });
   });
 
-  it("names the duration kind of a duration block that also sets order", () => {
+  it("accepts a duration block of a non cardio skill that also sets order", () => {
     const template = generateShortTemplate([
       { kind: "duration", skill: "CD", duration: 300, order: "asDrawn" },
     ]);
 
-    expect(
-      catchThrownValue(() => requireSupportedTemplateBlocks(template)),
-    ).toStrictEqual({
-      type: "OTHER",
-      subtype: "BLOCK_KIND",
-      params: ["short.blocks[0]", "duration"],
-    });
+    expect(() => requireSupportedTemplateBlocks(template)).not.toThrow();
+  });
+});
+
+describe("templateBlockCheck: isCardioDurationBlock", () => {
+  it.each<[string, Block, boolean]>([
+    [
+      "a duration block of a cardio zone",
+      { kind: "duration", skill: "CARDIO_2", duration: 1200 },
+      true,
+    ],
+    [
+      "a duration block of a non cardio skill",
+      { kind: "duration", skill: "MOB", duration: 600 },
+      false,
+    ],
+    [
+      "a branches block of a cardio zone",
+      generateBranchesBlock("CARDIO_2", ["585"]),
+      false,
+    ],
+    ["a picks block of a cardio zone", generatePicksBlock("CARDIO_2"), false],
+  ])("reads %s", (_name, block, expected) => {
+    expect(isCardioDurationBlock(block)).toBe(expected);
   });
 });

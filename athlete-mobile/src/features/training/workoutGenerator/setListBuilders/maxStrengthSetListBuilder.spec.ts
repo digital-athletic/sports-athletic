@@ -15,7 +15,10 @@ import { generateSquatStoredProgress } from "@test/factories/storedExerciseData"
 import { generateSupportExercise } from "@test/factories/supportExercise";
 import { catchThrownValue } from "@test/factories/thrownValue";
 import { SQUAT_EXERCISE_ID } from "@test/factories/valueExercise";
-import { buildMaxStrengthSetList } from "./maxStrengthSetListBuilder";
+import {
+  buildMaxStrengthSetList,
+  readWorkingSetRests,
+} from "./maxStrengthSetListBuilder";
 
 /**
  * Builds the set list of one squat pair.
@@ -297,4 +300,23 @@ describe("maxStrengthSetListBuilder: set list", () => {
       params: [],
     });
   });
+});
+
+describe("maxStrengthSetListBuilder: readWorkingSetRests", () => {
+  it("rests 90 s after the support sets and 240 s without them for a professional", () => {
+    expect(readWorkingSetRests("PROFESSIONAL")).toEqual({
+      afterSupport: 90,
+      withoutSupport: 240,
+    });
+  });
+
+  it.each(["ADVANCED", "BEGINNER"] as const)(
+    "rests 30 s after the support sets and 180 s without them for the level %s",
+    (level) => {
+      expect(readWorkingSetRests(level)).toEqual({
+        afterSupport: 30,
+        withoutSupport: 180,
+      });
+    },
+  );
 });

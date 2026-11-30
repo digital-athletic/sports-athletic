@@ -184,18 +184,57 @@ describe("durationEstimate: countExercisesForDuration by athlete", () => {
 });
 
 describe("durationEstimate: readDurationBlockAsPicks", () => {
-  it("draws the count without tags and keeps the other fields", () => {
+  it("draws the count without tags when the block names no region", () => {
     expect(
-      readDurationBlockAsPicks(
-        generateDurationBlock("MOB", 280, { sets: 2 }),
-        4,
-      ),
+      readDurationBlockAsPicks(generateDurationBlock("MOB", 280), 4),
     ).toStrictEqual({
       kind: "picks",
       skill: "MOB",
-      sets: 2,
       picks: [{ tags: [], count: 4 }],
     });
+  });
+
+  it.each([
+    ["upperBody", "REGION_UPPER_BODY"],
+    ["lowerBody", "REGION_LOWER_BODY"],
+    ["core", "REGION_CORE"],
+    ["fullBody", "REGION_FULL_BODY"],
+  ] as const)("reads the region %s as the tag %s", (region, tag) => {
+    expect(
+      readDurationBlockAsPicks(
+        generateDurationBlock("MOB", 280, { bodyParts: { regions: [region] } }),
+        4,
+      ).picks,
+    ).toStrictEqual([{ tags: [tag], count: 4 }]);
+  });
+
+  it("splits the count evenly over the regions and gives the leftover to the first", () => {
+    expect(
+      readDurationBlockAsPicks(
+        generateDurationBlock("MOB", 280, {
+          bodyParts: { regions: ["upperBody", "lowerBody", "core"] },
+        }),
+        5,
+      ).picks,
+    ).toStrictEqual([
+      { tags: ["REGION_UPPER_BODY"], count: 2 },
+      { tags: ["REGION_LOWER_BODY"], count: 2 },
+      { tags: ["REGION_CORE"], count: 1 },
+    ]);
+  });
+
+  it("drops the regions beyond the count", () => {
+    expect(
+      readDurationBlockAsPicks(
+        generateDurationBlock("MOB", 280, {
+          bodyParts: { regions: ["upperBody", "lowerBody", "core"] },
+        }),
+        2,
+      ).picks,
+    ).toStrictEqual([
+      { tags: ["REGION_UPPER_BODY"], count: 1 },
+      { tags: ["REGION_LOWER_BODY"], count: 1 },
+    ]);
   });
 });
 

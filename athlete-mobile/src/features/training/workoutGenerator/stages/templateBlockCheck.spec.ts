@@ -30,11 +30,22 @@ describe("templateBlockCheck: requireSupportedTemplateBlocks", () => {
     expect(() => requireSupportedTemplateBlocks(template)).not.toThrow();
   });
 
-  it("accepts a duration block of a skill other than a cardio zone", () => {
-    const template = generateShortTemplate([
-      generatePicksBlock("BR"),
-      { kind: "duration", skill: "MOB", duration: 300 },
-    ]);
+  it.each<{ behaviour: string; block: Block }>([
+    {
+      behaviour: "a duration block of a skill other than a cardio zone",
+      block: { kind: "duration", skill: "MOB", duration: 300 },
+    },
+    {
+      behaviour: "body parts regions on a non cardio duration block",
+      block: {
+        kind: "duration",
+        skill: "SWR1",
+        duration: 1200,
+        bodyParts: { regions: ["lowerBody"] },
+      },
+    },
+  ])("accepts $behaviour", ({ block }) => {
+    const template = generateShortTemplate([generatePicksBlock("BR"), block]);
 
     expect(() => requireSupportedTemplateBlocks(template)).not.toThrow();
   });
@@ -51,12 +62,12 @@ describe("templateBlockCheck: requireSupportedTemplateBlocks", () => {
       what: "bodyParts",
     },
     {
-      behaviour: "the field bodyParts on a non cardio duration block",
+      behaviour: "body parts muscles on a non cardio duration block",
       block: {
         kind: "duration",
         skill: "SWR1",
         duration: 1200,
-        bodyParts: { regions: ["lowerBody"] },
+        bodyParts: { regions: ["lowerBody"], muscles: ["MUSCLE_GLUTES"] },
       },
       what: "bodyParts",
     },

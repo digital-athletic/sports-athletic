@@ -97,11 +97,12 @@ const isSupportedBlock = (block: Block): boolean =>
   findUnsupportedBlockPart(block) === undefined;
 
 // The generator draws a non-cardio duration block as a picks block of its
-// skill, so it resolves like one with one exercise.
+// skill, so it resolves like one with one exercise per region.
 const readResolvablePicksBlocks = (block: Block): PicksBlock[] => {
   if (block.kind === "picks") return [block];
   if (block.kind === "duration" && !isCardioDurationBlock(block)) {
-    return [readDurationBlockAsPicks(block, 1)];
+    const regionCount = block.bodyParts?.regions?.length ?? 0;
+    return [readDurationBlockAsPicks(block, Math.max(1, regionCount))];
   }
   return [];
 };

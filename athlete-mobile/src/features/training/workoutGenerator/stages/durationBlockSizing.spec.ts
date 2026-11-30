@@ -82,12 +82,13 @@ describe("durationBlockSizing: sizeDurationBlocks conversion", () => {
 });
 
 describe("durationBlockSizing: sizeDurationBlocks block fields", () => {
-  it("copies the fields of the duration block", () => {
+  it("copies the fields of the duration block and turns its region into a pick", () => {
     // SWR1 with weights: setDuration 45 s, 3 sets plus the warm up set = 4 sets,
     // superset none, betweenSets 20 s, afterExercise 60 s (catalog).
     // One exercise: (4 x 45 s + 3 x 20 s + 60 s) x 1.1 = 330 s. 5 take 1650 s.
     const workout = generateTemplate([
       generateDurationBlock("SWR1", 1650, {
+        bodyParts: { regions: ["upperBody"] },
         sets: 3,
         setDuration: 45,
         values: "skill",
@@ -108,7 +109,7 @@ describe("durationBlockSizing: sizeDurationBlocks block fields", () => {
       {
         kind: "picks",
         skill: "SWR1",
-        picks: [{ tags: [], count: 5 }],
+        picks: [{ tags: ["REGION_UPPER_BODY"], count: 5 }],
         sets: 3,
         setDuration: 45,
         values: "skill",

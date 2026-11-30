@@ -289,7 +289,7 @@ A drawn workout replaces the selected workout and runs with the same lookup and 
 
 `generateSetListFromWorkout` runs every workout with one handler registry and one finish rule:
 
-1. The block kind check rejects an exercises block without `testSets` and `bodyParts` on a picks or duration block with `OTHER/BLOCK_KIND`. An `order` field passes the check; set list building ignores it with a warning. Then each duration block of a skill other than a cardio zone becomes a picks block, sized for the athlete and the training place.
+1. The block kind check rejects an exercises block without `testSets`, `bodyParts` on a picks or cardio duration block, and `bodyParts.muscles` with `OTHER/BLOCK_KIND`. An `order` field passes the check; set list building ignores it with a warning. Then each duration block of a skill other than a cardio zone becomes a picks block, sized for the athlete and the training place, with one pick per region of `bodyParts.regions`.
 2. A workout with test sets runs the test set checks with the load data, then the athlete checks of the strength test section, before any block runs. Only such a workout loads the bundled load data.
 3. The template interpreter runs the blocks with the picks handler, the branches handler on the given lookup, the cardio duration handler and the exercises handler, all with the resolved filters. A workout with test sets builds its lifts with the strength test builder and requires every block to fill. Every other workout builds the blocks that fill. The router passes the filters; test sets decide none.
 
@@ -390,7 +390,7 @@ The generator deviates from the target architecture in these places, so that sto
 
 ### Remaining work
 
-1. The `order` field, which the generator ignores with a warning, and the `bodyParts` filter, which the block kind check rejects until then.
+1. The `order` field, which the generator ignores with a warning.
 2. The stored plan migration.
 3. Domain errors (`NO_EXERCISES`, `TOO_MUCH_SORENESS`, `NO_ANAMNESIS`) as a returned result at the generator boundary instead of thrown values. Programmer and data errors keep throwing.
 

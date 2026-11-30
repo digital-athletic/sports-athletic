@@ -178,8 +178,31 @@ describe("GenerateTrainingScreen: generate", () => {
     await fireEvent.press(getByRole("button", { name: GENERATE_LABEL }));
 
     expect(listOwnTrainings()[0].template.blocks[1]).toMatchObject({
-      picks: [{ tags: ["REGION_UPPER_BODY"] }, { tags: ["REGION_CORE"] }],
+      kind: "duration",
+      bodyParts: { regions: ["upperBody", "core"] },
     });
+  });
+
+  it("saves duration blocks that sum to the chosen minutes", async () => {
+    // 30 min = 1800 s: warm-up 270 s, main 1386 s, cool-down 144 s
+    const { getByRole } = await render(<GenerateTrainingScreen />);
+    await fireEvent.press(getByRole("radio", { name: "30 min" }));
+    await fireEvent.press(getByRole("radio", { name: "Hypertrophy" }));
+    await fireEvent.press(getByRole("button", { name: "Upper body" }));
+
+    await fireEvent.press(getByRole("button", { name: GENERATE_LABEL }));
+
+    expect(
+      listOwnTrainings()[0].template.blocks.map((block) => [
+        block.kind,
+        block.skill,
+        block.kind === "duration" ? block.duration : 0,
+      ]),
+    ).toEqual([
+      ["duration", "WU", 270],
+      ["duration", "SWR1", 1386],
+      ["duration", "CD", 144],
+    ]);
   });
 
   it("deselects the other regions when the full body is chosen", async () => {

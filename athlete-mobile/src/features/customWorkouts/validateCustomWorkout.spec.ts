@@ -530,12 +530,35 @@ describe("isTemplateRunnable: weights variants", () => {
     expect(isTemplateRunnable(template, getAllSkillTrees())).toBe(true);
   });
 
-  it("returns false for a duration block with bodyParts of a skill other than a cardio zone", () => {
+  it("returns true for a duration block with bodyParts of a skill other than a cardio zone", () => {
     const template = generateTemplateWithBlock({
       kind: "duration",
       skill: "SWR1",
       duration: 1200,
       bodyParts: { regions: ["lowerBody"] },
+    });
+
+    expect(isTemplateRunnable(template, getAllSkillTrees())).toBe(true);
+  });
+
+  it("returns false for a duration block whose second region has no exercises of its skill", () => {
+    // The explosive power skill tree has no core exercises.
+    const template = generateTemplateWithBlock({
+      kind: "duration",
+      skill: "SK",
+      duration: 1200,
+      bodyParts: { regions: ["upperBody", "core"] },
+    });
+
+    expect(isTemplateRunnable(template, getAllSkillTrees())).toBe(false);
+  });
+
+  it("returns false for a duration block with bodyParts muscles", () => {
+    const template = generateTemplateWithBlock({
+      kind: "duration",
+      skill: "SWR1",
+      duration: 1200,
+      bodyParts: { muscles: ["MUSCLE_CHEST"] },
     });
 
     expect(isTemplateRunnable(template, getAllSkillTrees())).toBe(false);

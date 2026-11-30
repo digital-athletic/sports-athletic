@@ -1,36 +1,15 @@
 import { getAllSkillTrees } from "@/data/skillTreeRegistry";
-import { type Block } from "@/schemas/aiwl.schema";
 import {
   buildGeneratedTemplate,
   GENERATED_TRAINING_FOCUSES,
   type GeneratedTrainingFocus,
   type GeneratedTrainingRegion,
   listRegionsForFocus,
-  planTemplateMinutes,
   TRAINING_TIMES,
 } from "./buildGeneratedTemplate";
 import { validateCustomWorkoutValue } from "./validateCustomWorkout";
 
-/** Tags of every pick of a picks block, e.g. ["REGION_UPPER_BODY"]. */
-const listPickTags = (block: Block): string[] =>
-  block.kind === "picks" && Array.isArray(block.picks)
-    ? block.picks.flatMap((pick) => pick.tags)
-    : [];
-
 describe("buildGeneratedTemplate: structure", () => {
-  it("frames the main section with a warm-up and a cool-down", () => {
-    const template = buildGeneratedTemplate(
-      { minutes: 30, focus: "hypertrophy", regions: ["upperBody"] },
-      "GENERATED_1",
-    );
-
-    expect(template.blocks.map((block) => block.skill)).toEqual([
-      "WU",
-      "SWR1",
-      "CD",
-    ]);
-  });
-
   it.each([
     ["hypertrophy", "SWR1"],
     ["explosive", "SK"],
@@ -67,6 +46,51 @@ describe("buildGeneratedTemplate: structure", () => {
   });
 });
 
+describe("buildGeneratedTemplate: block shapes", () => {
+  it("writes duration blocks for the warm-up, the main section and the cool-down in this order", () => {
+    // 45 min = 2700 s. Warm-up round(2700 x 0.15) = 405 s,
+    // cool-down round(2700 x 0.08) = 216 s, main 2700 - 405 - 216 = 2079 s.
+    const template = buildGeneratedTemplate(
+      { minutes: 45, focus: "hypertrophy", regions: ["upperBody"] },
+      "GENERATED_1",
+    );
+
+    expect(template.blocks).toStrictEqual([
+      { kind: "duration", skill: "WU", duration: 405 },
+      {
+        kind: "duration",
+        skill: "SWR1",
+        duration: 2079,
+        bodyParts: { regions: ["upperBody"] },
+      },
+      { kind: "duration", skill: "CD", duration: 216 },
+    ]);
+  });
+
+  it.each([
+    // 15 min = 900 s: 135 s + 72 s, main 693 s
+    [15, 135, 693, 72],
+    // 30 min = 1800 s: 270 s + 144 s, main 1386 s
+    [30, 270, 1386, 144],
+    // 60 min = 3600 s: 540 s + 288 s, main 2772 s
+    [60, 540, 2772, 288],
+  ] as const)(
+    "splits %i minutes into %i, %i and %i seconds",
+    (minutes, warmUp, main, coolDown) => {
+      const template = buildGeneratedTemplate(
+        { minutes, focus: "mobility", regions: ["fullBody"] },
+        "GENERATED_1",
+      );
+
+      expect(
+        template.blocks.map((block) =>
+          block.kind === "duration" ? block.duration : 0,
+        ),
+      ).toEqual([warmUp, main, coolDown]);
+    },
+  );
+});
+
 describe("buildGeneratedTemplate: regions", () => {
   it("restricts the main section to the chosen region", () => {
     const template = buildGeneratedTemplate(
@@ -74,52 +98,43 @@ describe("buildGeneratedTemplate: regions", () => {
       "GENERATED_1",
     );
 
-    expect(listPickTags(template.blocks[1])).toEqual(["REGION_LOWER_BODY"]);
+    expect(template.blocks[1]).toMatchObject({
+      bodyParts: { regions: ["lowerBody"] },
+    });
   });
 
-  it("splits the exercises of the main section over several regions", () => {
+  it("keeps all chosen regions in the order of the choice", () => {
     const template = buildGeneratedTemplate(
       { minutes: 60, focus: "hypertrophy", regions: ["upperBody", "core"] },
       "GENERATED_1",
     );
-    const main = template.blocks[1];
 
-    expect(listPickTags(main)).toEqual(["REGION_UPPER_BODY", "REGION_CORE"]);
-    expect(main.kind === "picks" && Array.isArray(main.picks)).toBe(true);
-    const counts =
-      main.kind === "picks" && Array.isArray(main.picks)
-        ? main.picks.map((pick) => pick.count)
-        : [];
-    expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+    expect(template.blocks[1]).toMatchObject({
+      bodyParts: { regions: ["upperBody", "core"] },
+    });
   });
 
-  it("draws from the whole skill for the full body", () => {
+  it("writes no body parts for the full body alone", () => {
     const template = buildGeneratedTemplate(
       { minutes: 30, focus: "hypertrophy", regions: ["fullBody"] },
       "GENERATED_1",
     );
 
-    expect(listPickTags(template.blocks[1])).toEqual([]);
+    expect(template.blocks[1]).not.toHaveProperty("bodyParts");
   });
 
-  it("keeps the warm-up and the cool-down unrestricted", () => {
+  it("writes a cardio main section without body parts and ignores the regions", () => {
+    // 30 min = 1800 s. Warm-up 270 s, cool-down 144 s, main 1386 s.
     const template = buildGeneratedTemplate(
-      { minutes: 30, focus: "hypertrophy", regions: ["lowerBody"] },
+      { minutes: 30, focus: "cardio", regions: ["upperBody"] },
       "GENERATED_1",
     );
 
-    expect(listPickTags(template.blocks[0])).toEqual([]);
-    expect(listPickTags(template.blocks[2])).toEqual([]);
-  });
-
-  it("builds a cardio duration block without regions", () => {
-    const template = buildGeneratedTemplate(
-      { minutes: 30, focus: "cardio", regions: [] },
-      "GENERATED_1",
-    );
-
-    expect(template.blocks[1]).toMatchObject({ kind: "duration" });
-    expect(template.blocks[1]).not.toHaveProperty("picks");
+    expect(template.blocks[1]).toStrictEqual({
+      kind: "duration",
+      skill: "CARDIO_2",
+      duration: 1386,
+    });
   });
 });
 
@@ -145,16 +160,23 @@ describe("buildGeneratedTemplate: every time, focus and region", () => {
   );
 
   it.each(cases)(
-    "plans %i minutes of %s for %j within 5 minutes of the time",
+    "plans %i minutes of %s for %j with integer durations above 0 that sum to the time",
     (minutes, focus, regions) => {
       const template = buildGeneratedTemplate(
         { minutes, focus, regions },
         "GENERATED_1",
       );
+      const durations = template.blocks.map((block) =>
+        block.kind === "duration" ? block.duration : 0,
+      );
 
-      expect(
-        Math.abs(planTemplateMinutes(template) - minutes),
-      ).toBeLessThanOrEqual(5);
+      expect(durations.every((seconds) => Number.isInteger(seconds))).toBe(
+        true,
+      );
+      expect(durations.every((seconds) => seconds > 0)).toBe(true);
+      expect(durations.reduce((sum, seconds) => sum + seconds, 0)).toBe(
+        minutes * 60,
+      );
     },
   );
 

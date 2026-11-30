@@ -441,6 +441,40 @@ describe("trainingSetList: generateTrainingSetList after a change of the athlete
     expect(readSavedDrawnWorkout("HOME")).toEqual(before);
     expect(listBranchIdsOfSkill(cleared, "GKS")).toEqual(["523"]);
   });
+
+  it("replaces a blocked branch of a sized duration block only inside its regions", () => {
+    // Shoulder pain blocks MOB branch 472. The block draws every upper body
+    // branch, so no unused branch of the region is left for the replacement.
+    const template = generateTemplate([
+      {
+        kind: "duration",
+        skill: "MOB",
+        duration: 1800,
+        bodyParts: { regions: ["upperBody"] },
+      },
+    ]);
+    useCustomWorkoutsStore.setState({
+      workoutsById: generateWorkoutsById(template),
+    });
+    const first = generateTrainingSetList(
+      generateSeededRandom(1),
+      generateRequest(),
+    );
+
+    const blocked = generateTrainingSetList(
+      generateSeededRandom(1),
+      generateRequest({ user: generateAthlete({ pains: ["SHOULDER_LEFT"] }) }),
+    );
+
+    const mobTree = getAllSkillTrees().MOB;
+    expect(listBranchIdsOfSkill(first, "MOB")).toContain("472");
+    expect(listBranchIdsOfSkill(blocked, "MOB")).not.toContain("472");
+    expect(
+      listBranchIdsOfSkill(blocked, "MOB").filter(
+        (branchId) => !mobTree[branchId].tags.includes("REGION_UPPER_BODY"),
+      ),
+    ).toEqual([]);
+  });
 });
 
 describe("trainingSetList: generateTrainingSetList after a change of the custom workout", () => {

@@ -14,6 +14,7 @@ import type {
 } from "@/features/training/models/Intensity";
 import {
   type Block,
+  type BlockPicks,
   type PicksBlock,
   readSkillSetListKind,
 } from "@/schemas/aiwl.schema";
@@ -215,20 +216,48 @@ const estimateSizedBlockSeconds = (
   );
 };
 
+type BodyRegion = NonNullable<
+  NonNullable<DurationBlock["bodyParts"]>["regions"]
+>[number];
+
+const REGION_TAGS: Record<BodyRegion, string> = {
+  upperBody: "REGION_UPPER_BODY",
+  lowerBody: "REGION_LOWER_BODY",
+  core: "REGION_CORE",
+  fullBody: "REGION_FULL_BODY",
+};
+
+// One pick per region with the count split evenly in region order; the
+// leftover goes to the first regions, the regions beyond the count drop.
+const splitCountOverRegions = (
+  regions: readonly BodyRegion[],
+  count: number,
+): BlockPicks => {
+  if (regions.length === 0) return [{ tags: [], count }];
+  const trained = regions.slice(0, count);
+  const share = Math.floor(count / trained.length);
+  const leftover = count % trained.length;
+  return trained.map((region, index) => ({
+    tags: [REGION_TAGS[region]],
+    count: share + (index < leftover ? 1 : 0),
+  }));
+};
+
 /**
  * Reads a duration block as a picks block of its skill that draws `count`
- * exercises without tags. Every field but the duration carries over.
+ * exercises: one pick per region of `bodyParts`, or one pick without tags.
+ * Every field but the duration and the body parts carries over.
  *
- * readDurationBlockAsPicks({ kind: "duration", skill: "MOB", duration: 280 }, 3)
- * → { kind: "picks", skill: "MOB", picks: [{ tags: [], count: 3 }] }
+ * readDurationBlockAsPicks({ kind: "duration", skill: "MOB", duration: 280, bodyParts: { regions: ["upperBody", "core"] } }, 3)
+ * → { kind: "picks", skill: "MOB", picks: [{ tags: ["REGION_UPPER_BODY"], count: 2 }, { tags: ["REGION_CORE"], count: 1 }] }
  */
 export const readDurationBlockAsPicks = (
-  { kind: _kind, duration: _duration, ...fields }: DurationBlock,
+  { kind: _kind, duration: _duration, bodyParts, ...fields }: DurationBlock,
   count: number,
 ): PicksBlock => ({
   ...fields,
   kind: "picks",
-  picks: [{ tags: [], count }],
+  picks: splitCountOverRegions(bodyParts?.regions ?? [], count),
 });
 
 /**

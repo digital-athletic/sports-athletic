@@ -27,6 +27,9 @@ export type GeneratedTrainingInput = {
 
 const WARM_UP_SKILL = "WU";
 const COOL_DOWN_SKILL = "CD";
+const WARM_UP_SHARE = 0.15;
+const COOL_DOWN_SHARE = 0.08;
+const SECONDS_PER_MINUTE = 60;
 
 // The explosive power skill tree has no core exercises.
 const FOCUS_SKILLS: Record<
@@ -45,85 +48,10 @@ const FOCUS_SKILLS: Record<
   cardio: { skill: "CARDIO_2", regions: [] },
 };
 
-const REGION_TAGS: Record<
-  Exclude<GeneratedTrainingRegion, "fullBody">,
-  string
-> = {
-  upperBody: "REGION_UPPER_BODY",
-  lowerBody: "REGION_LOWER_BODY",
-  core: "REGION_CORE",
-};
-
-// Rough minutes one exercise takes with the sets and rests of its skill.
-const MINUTES_PER_EXERCISE: Record<string, number> = {
-  WU: 1.5,
-  CD: 1,
-  MOB: 1.5,
-  SWR1: 4,
-  SK: 5,
-};
-const WARM_UP_SHARE = 0.15;
-const COOL_DOWN_SHARE = 0.08;
-
 /** Regions the form offers for a focus, in display order. */
 export const listRegionsForFocus = (
   focus: GeneratedTrainingFocus,
 ): GeneratedTrainingRegion[] => FOCUS_SKILLS[focus].regions;
-
-const countExercises = (minutes: number, skill: string): number =>
-  Math.max(1, Math.round(minutes / MINUTES_PER_EXERCISE[skill]));
-
-const buildUnrestrictedBlock = (skill: string, minutes: number): Block => ({
-  kind: "picks",
-  skill,
-  picks: [{ tags: [], count: countExercises(minutes, skill) }],
-});
-
-/** One pick per region, with the exercises split evenly over the regions. */
-const buildRegionPicks = (
-  regions: GeneratedTrainingRegion[],
-  count: number,
-): { tags: string[]; count: number }[] => {
-  const tags = regions.flatMap((region) =>
-    region === "fullBody" ? [] : [REGION_TAGS[region]],
-  );
-  if (tags.length === 0) {
-    return [{ tags: [], count }];
-  }
-  const trained = tags.slice(0, count);
-  const share = Math.floor(count / trained.length);
-  const leftover = count % trained.length;
-  return trained.map((tag, index) => ({
-    tags: [tag],
-    count: share + (index < leftover ? 1 : 0),
-  }));
-};
-
-const buildMainBlock = (
-  { focus, regions }: GeneratedTrainingInput,
-  minutes: number,
-): Block => {
-  const { skill } = FOCUS_SKILLS[focus];
-  if (focus === "cardio") {
-    return { kind: "duration", skill, duration: Math.round(minutes) * 60 };
-  }
-  return {
-    kind: "picks",
-    skill,
-    picks: buildRegionPicks(regions, countExercises(minutes, skill)),
-  };
-};
-
-const planBlockMinutes = (block: Block): number => {
-  if (block.kind === "duration") return block.duration / 60;
-  if (block.kind !== "picks" || !Array.isArray(block.picks)) return 0;
-  const exercises = block.picks.reduce((sum, pick) => sum + pick.count, 0);
-  return exercises * (MINUTES_PER_EXERCISE[block.skill] ?? 0);
-};
-
-/** Rough length of a generated template in minutes. */
-export const planTemplateMinutes = (template: Template): number =>
-  template.blocks.reduce((sum, block) => sum + planBlockMinutes(block), 0);
 
 const buildName = ({
   focus,
@@ -139,28 +67,48 @@ const buildName = ({
   return { en: nameIn("en"), de: nameIn("de") };
 };
 
+// The generator sizes each non-cardio duration block on its first draw, when the
+// training place is known.
+const buildMainBlock = (
+  { focus, regions }: GeneratedTrainingInput,
+  duration: number,
+): Block => {
+  const block: Block = {
+    kind: "duration",
+    skill: FOCUS_SKILLS[focus].skill,
+    duration,
+  };
+  const bodyRegions = regions.filter((region) => region !== "fullBody");
+  if (focus === "cardio" || bodyRegions.length === 0) return block;
+  return { ...block, bodyParts: { regions: bodyRegions } };
+};
+
 /**
- * Builds the AIWL template of a generated training: a warm-up, the main
- * section of the focus and a cool-down, sized to the training time.
+ * Builds the AIWL template of a generated training: duration blocks for a
+ * warm-up, the main section of the focus and a cool-down that sum to the
+ * training time. The main section trains the chosen regions; the full body
+ * alone means no restriction.
+ *
+ * buildGeneratedTemplate({ minutes: 45, focus: "hypertrophy", regions: ["upperBody"] }, "GENERATED_1").blocks
+ * → [{ kind: "duration", skill: "WU", duration: 405 },
+ *    { kind: "duration", skill: "SWR1", duration: 2079, bodyParts: { regions: ["upperBody"] } },
+ *    { kind: "duration", skill: "CD", duration: 216 }]
  */
 export const buildGeneratedTemplate = (
   input: GeneratedTrainingInput,
   id: string,
 ): Template => {
-  const warmUp = buildUnrestrictedBlock(
-    WARM_UP_SKILL,
-    input.minutes * WARM_UP_SHARE,
-  );
-  const coolDown = buildUnrestrictedBlock(
-    COOL_DOWN_SKILL,
-    input.minutes * COOL_DOWN_SHARE,
-  );
-  const mainMinutes =
-    input.minutes - planBlockMinutes(warmUp) - planBlockMinutes(coolDown);
+  const totalSeconds = input.minutes * SECONDS_PER_MINUTE;
+  const warmUp = Math.round(totalSeconds * WARM_UP_SHARE);
+  const coolDown = Math.round(totalSeconds * COOL_DOWN_SHARE);
   return {
     aiwl: 1,
     id,
     name: buildName(input),
-    blocks: [warmUp, buildMainBlock(input, mainMinutes), coolDown],
+    blocks: [
+      { kind: "duration", skill: WARM_UP_SKILL, duration: warmUp },
+      buildMainBlock(input, totalSeconds - warmUp - coolDown),
+      { kind: "duration", skill: COOL_DOWN_SKILL, duration: coolDown },
+    ],
   };
 };

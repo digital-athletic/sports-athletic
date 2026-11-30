@@ -12,6 +12,15 @@ export type SkillTimingDefaults = Pick<
   "sets" | "superset" | "rest"
 >;
 
+/**
+ * The block fields a timing resolves from. An exercises block sets no
+ * superset, so it takes the default superset.
+ */
+export type TimedBlock = Pick<
+  BranchSelectingBlock,
+  "skill" | "superset" | "sets" | "rest" | "setDuration" | "values"
+>;
+
 /** The sets, superset, rests and values a block builds its set list with. */
 export interface ResolvedBlockTiming
   extends Pick<SetListBlock, "sets" | "rest" | "setDuration" | "values"> {
@@ -38,7 +47,7 @@ export const createBlockDefaultCheck =
 
 // A cardio block draws one branch and pairs nothing, so it needs no superset.
 const resolveSuperset = (
-  block: BranchSelectingBlock,
+  block: TimedBlock,
   defaults: SkillTimingDefaults | undefined,
   requireValue: ReturnType<typeof createBlockDefaultCheck>,
 ): Superset =>
@@ -82,7 +91,7 @@ const resolveBlockRest = (
  *     setDuration: undefined, values: undefined }
  */
 export const resolveBlockTiming = (
-  block: BranchSelectingBlock,
+  block: TimedBlock,
   defaults: SkillTimingDefaults | undefined,
   path?: string,
 ): ResolvedBlockTiming => {

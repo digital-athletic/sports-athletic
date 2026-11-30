@@ -133,11 +133,18 @@ describe("useImportCustomWorkout: failures", () => {
     expect(readOwnWorkouts()).toHaveLength(0);
   });
 
-  it("alerts unsupported content for a duration block", async () => {
+  it("alerts unsupported content for body parts on a cardio duration block", async () => {
     await runImport(
       generatePicked(
         generateTemplateText({
-          blocks: [{ kind: "duration", skill: "GKS", duration: 30 }],
+          blocks: [
+            {
+              kind: "duration",
+              skill: "CARDIO_2",
+              duration: 600,
+              bodyParts: { regions: ["core"] },
+            },
+          ],
         }),
       ),
     );

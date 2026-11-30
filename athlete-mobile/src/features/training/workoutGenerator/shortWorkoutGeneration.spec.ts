@@ -554,14 +554,19 @@ describe("shortWorkoutGeneration: generateSetListFromWorkout of a short workout 
 
   it.each<[string, string, Block]>([
     [
-      "a duration block",
-      "duration",
-      { kind: "duration", skill: "MOB", duration: 300 },
+      "an exercises block without test sets",
+      "exercises",
+      { kind: "exercises", skill: "TEST", exercises: ["25"] },
     ],
     [
-      "bodyParts on a picks block",
+      "bodyParts on a cardio duration block",
       "bodyParts",
-      generatePicksBlock("MOB", { bodyParts: { regions: ["core"] } }),
+      {
+        kind: "duration",
+        skill: "CARDIO_2",
+        duration: 600,
+        bodyParts: { regions: ["core"] },
+      },
     ],
   ])(
     "rejects %s before the picks workout rules run",
@@ -632,7 +637,7 @@ describe("shortWorkoutGeneration: generateSetListFromWorkout of a short workout 
 
   it("names the template id in the path of a rejected block", () => {
     const template = generateTemplate(
-      [{ kind: "duration", skill: "MOB", duration: 300 }],
+      [{ kind: "exercises", skill: "TEST", exercises: ["25"] }],
       { id: "own", name: { en: "Own" } },
     );
 
@@ -649,7 +654,7 @@ describe("shortWorkoutGeneration: generateSetListFromWorkout of a short workout 
     ).toStrictEqual({
       type: "OTHER",
       subtype: "BLOCK_KIND",
-      params: ["own.blocks[0]", "duration"],
+      params: ["own.blocks[0]", "exercises"],
     });
   });
 

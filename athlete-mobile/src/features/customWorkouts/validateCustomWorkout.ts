@@ -3,8 +3,12 @@ import * as v from "valibot";
 import { WorkoutConstants } from "@/constants/workoutConstants";
 import { loadSkillCatalog } from "@/data/loadSkillCatalog";
 import { resolvePicksBlocks } from "@/features/training/workoutGenerator/blockHandlers/picks/picksBlockResolution";
+import { readDurationBlockAsPicks } from "@/features/training/workoutGenerator/durationEstimate";
 import {
-  readSkillSetListKind,
+  findUnsupportedBlockPart,
+  isCardioDurationBlock,
+} from "@/features/training/workoutGenerator/stages/templateBlockCheck";
+import {
   TemplateSchema,
   type Block,
   type BlockPicks,
@@ -87,8 +91,20 @@ const isTemplateWithinImportLimits = (template: Template): boolean => {
   );
 };
 
-const isSupportedPicksBlock = (block: Block): block is PicksBlock =>
-  block.kind === "picks" && block.bodyParts === undefined;
+// An import holds no drawn branches blocks; the rest follows the generator.
+const isSupportedBlock = (block: Block): boolean =>
+  (block.kind === "picks" || block.kind === "duration") &&
+  findUnsupportedBlockPart(block) === undefined;
+
+// The generator draws a non-cardio duration block as a picks block of its
+// skill, so it resolves like one with one exercise.
+const readResolvablePicksBlocks = (block: Block): PicksBlock[] => {
+  if (block.kind === "picks") return [block];
+  if (block.kind === "duration" && !isCardioDurationBlock(block)) {
+    return [readDurationBlockAsPicks(block, 1)];
+  }
+  return [];
+};
 
 // Resolves the pools the AIWL generator draws from, so an import passes only
 // what the generator runs.
@@ -149,20 +165,17 @@ const checkTagPicksOfBlock = (
   );
 
 // A cardio zone tree holds the same branches at every training place.
-const isRunnableCardioBlock = (
+const hasCardioTree = (
   block: Block,
   skillTrees: Record<string, SkillTreeType>,
 ): boolean =>
-  block.kind === "duration" &&
-  readSkillSetListKind(block.skill) === "cardio" &&
-  block.bodyParts === undefined &&
   Object.hasOwn(skillTrees, block.skill) &&
   Object.keys(skillTrees[block.skill]).length > 0;
 
 /**
  * True when the generator can run every block: each cardio duration block
- * draws from a tree with branches, and every picks block and tag pick resolves
- * with and without weights.
+ * draws from a tree with branches, and every picks block, tag pick and other
+ * duration block resolves with and without weights.
  */
 export const isTemplateRunnable = (
   template: Template,
@@ -171,15 +184,15 @@ export const isTemplateRunnable = (
   if (
     !template.blocks.every(
       (block) =>
-        isSupportedPicksBlock(block) ||
-        isRunnableCardioBlock(block, skillTrees),
+        isSupportedBlock(block) &&
+        (!isCardioDurationBlock(block) || hasCardioTree(block, skillTrees)),
     )
   ) {
     return false;
   }
   const picksTemplate = {
     ...template,
-    blocks: template.blocks.filter(isSupportedPicksBlock),
+    blocks: template.blocks.flatMap(readResolvablePicksBlocks),
   };
   if (picksTemplate.blocks.length === 0) return true;
   const resolvesEveryVariant = EQUIPMENT_VARIANTS.every(({ equipment }) =>

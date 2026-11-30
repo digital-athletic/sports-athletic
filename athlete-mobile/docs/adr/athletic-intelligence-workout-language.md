@@ -62,11 +62,10 @@ Power endurance (`SA`, `SAKG`, `SAS`) has no picks block yet. The [skill catalog
 
 [ADR: Workout generator architecture](./workout-generator-architecture.md#stored-workouts) describes how a training day reads its stored branches and lists the compatibility exceptions. The [strength test source](./workout-generator-architecture.md#strength-test-source) authors the protocol of the old strength test in `TEST.json`, and the router does not call it yet.
 
-The schema accepts three parts a short workout rejects with `OTHER/BLOCK_KIND`:
+The schema accepts two parts a short workout rejects with `OTHER/BLOCK_KIND`:
 
-1. the `duration` block of a skill other than a cardio zone, until a follow-up implements it
-2. the `bodyParts` field of a picks or duration block, until a follow-up implements it
-3. the `exercises` block, which only the strength test source runs
+1. the `bodyParts` field of a picks or duration block, until a follow-up implements it
+2. the `exercises` block, which only the strength test source runs
 
 A stored day workout holds none of them, so the check fires for short workouts only. The `order` field passes the check; the generator ignores it and logs a warning.
 
@@ -158,10 +157,10 @@ The workout has no total time field. Its length is the sum of the block duration
 
 | Field | Required | Default | Meaning | Why the schema has it |
 |---|---|---|---|---|
-| `kind` | yes | | Block type: `picks`, `duration`, `branches`, or `exercises`. Short workouts run `picks`, `branches` and cardio `duration` blocks, also mixed in one template, and reject `exercises` and every other `duration` block with `BLOCK_KIND`. The strength test source runs `picks` and `exercises`. | The app checks the block's keys against its type and reports a wrong key by name. |
+| `kind` | yes | | Block type: `picks`, `duration`, `branches`, or `exercises`. Short workouts run `picks`, `branches` and `duration` blocks, also mixed in one template, and reject `exercises` with `BLOCK_KIND`. The strength test source runs `picks` and `exercises`. | The app checks the block's keys against its type and reports a wrong key by name. |
 | `skill` | yes | | Skill code of the skill catalog. Selects skill tree, intensity, set list builder, and defaults. | A block trains one skill, and the skill code names it. The catalog supplies the values the block omits. |
 | `picks` | in a picks block | | Branches to draw from the skill tree, by tags and count. A list applies at every training place. `{ withWeights, withoutWeights }` gives a training place with weights and one without its own list, with the same keys as the catalog's `skillTree`. | All 13 bundled trainings draw by tags and counts. Full-body stability uses the two-list form: 4 entries with weights, 3 upper body + 2 full body entries without. |
-| `duration` | in a duration block; optional in a branches block | | Cardio duration block: the length the cardio builder fills. Any other duration block: the length whose minutes the [minutes table](#minutes-table) chooser reads. Branches block: the planned length, which the preview shows. | Plan creation stores minutes per skill, a trainer sets minutes per skill, and the cardio builder fills a length. |
+| `duration` | in a duration block; optional in a branches block | | Cardio duration block: the length the cardio builder fills. Any other duration block: the target length the time estimate sizes the block to. Branches block: the planned length, which the preview shows. | Plan creation stores minutes per skill, a trainer sets minutes per skill, and the cardio builder fills a length. |
 | `order` | no | not read | Ignored on every block. Set list building orders the units of each non-cardio block by the generator's own rule, [Exercise order inside a skill](./exercise-order.md), so the drawn order is lost. The blocks themselves always run in template order. The generator logs a warning. The open ordering item is in [Exercise order inside a skill](./exercise-order.md#more-information). | Training days sort by muscle groups, and focus trainings keep the drawn order. One skill appears in both, so the catalog cannot store one value. |
 | `bodyParts` | no, in a picks or duration block | all | The body parts the block trains, at two levels of detail. See [generation](#generation), step 3. The generator rejects `bodyParts` with `BLOCK_KIND` until a follow-up supports it. | A trainer restricts a block to parts of the body, so three blocks of one workout can train three different muscles. One field holds both levels, so one filter rule covers them. |
 | `bodyParts.regions` | no | all | Body regions. `upperBody`, `lowerBody`, `core`, and `fullBody` stand for the region tags `REGION_UPPER_BODY`, `REGION_LOWER_BODY`, `REGION_CORE`, and `REGION_FULL_BODY`. | The trainer picks body regions. |
@@ -195,12 +194,12 @@ In the shoulder prevention example below, the warm-up pick names `SKILL_WU`, `SK
 
 ### Rules
 
-Rules 1 to 3 apply to duration and branches blocks, rules 5 to 7 to exercises blocks. The generator runs the cardio duration blocks of rule 1 and rejects the duration blocks of rule 2 until a follow-up implements them.
+Rules 1 to 3 apply to duration and branches blocks, rules 5 to 7 to exercises blocks.
 
 1. A block whose skill starts with `CARDIO` is a duration block. `duration` sets its length.
-2. In any other duration block, `duration` / 60 is a minutes key of its [minutes table](#minutes-table) entry, `default` variant. For example, 600 seconds reads the key 10.
+2. In any other duration block, `duration` is the target length. On its first draw, when the athlete and the training place are known, the generator sizes it by the time estimate (generation step 4). Any positive length passes.
 3. A branches block lists branches of its skill tree only.
-4. The app rejects a template that breaks a rule and names the path of the error, for example `MOBGKS30.blocks[0].duration: 15 minutes is no key of MOB`.
+4. The app rejects a template that breaks a rule and names the path of the error, for example `MOBGKS30.blocks[0].minutes: Invalid key: Expected never but received "minutes"`.
 5. An exercises block fails the whole workout when one of its exercises is missing from the exercise catalog, listed twice, or needs equipment the training place lacks. A missing or repeated exercise is a template error that names the block path. Missing equipment throws `NO_EXERCISES/EQUIPMENT` with the missing equipment, the error the athlete already knows from other workouts. A workout source can switch off the equipment filter to skip the equipment check; the strength test does. The generator never drops or replaces a listed exercise.
 6. Exercises blocks run in the strength test source only. Short workouts, custom workouts, and team workouts reject an exercises block. Test sets trigger the strength test checks: a workout with `testSets` starts with a warm-up picks block of skill `WU`, ends with its exercises block of lifts, ends its test sets on their one `amrap` set, and has test set loads of both genders for every lift. The source passes the strength test builder for the skill of its lifts block, `TEST`, and a branch selecting block of a skill with a prescribed builder fails. A block that sets `sets`, `setDuration`, `values`, `rest` or `testSets` for a builder that does not read them fails, so the strength test never ignores an authored value. The strength test builder reads `testSets` only and fails without them.
 7. A training day keeps every exercises block, also two of the same skill; only its branch selecting blocks keep the last block per skill.
@@ -220,7 +219,7 @@ The skill code also selects the set list builder: cardio, max strength, or the s
 
 ## Minutes table
 
-The minutes table in `assets/data/generator/regions.json` turns a skill and minutes into picks. Plan creation uses it today. A duration block uses the same table and the same chooser, `PlanGenerator.getBranchesForWorkout`, so a trainer's minutes select branches like a plan day: direction balanced, with named exercises, and with tags that point into other trees.
+The minutes table in `assets/data/generator/regions.json` turns a skill and minutes into picks. Plan creation uses it, through `PlanGenerator.getBranchesForWorkout`. Templates do not: its keys do not cover the lengths of generated trainings, so a duration block is sized by the time estimate instead.
 
 1. The skill code selects the entry. `CARDIO_*` reads `CARDIO`, `MAX_STRENGTH` reads `MAX`, `SWR2` reads `SWR1`.
 2. Children read the `child` variant, pro athletes `professional`, everyone else `default`.
@@ -239,7 +238,7 @@ Minutes keys of the `default` variant:
 | `MAX` | 10, 20, 30, 45 |
 | `SA`, `SAKG`, `SK`, `SKKG`, `SWR1KG`, `SWR2KG`, `WUSKSA`, `WUSPEZIAL` | the keys in `regions.json` |
 
-`STABILITY` has no entry and cannot be a duration block.
+`STABILITY` has no entry.
 
 ## Generation
 
@@ -247,7 +246,7 @@ The generator turns a template into a set list for one athlete. It resolves ever
 
 A drawn workout of a custom workout is an AIWL workout of branches blocks with `pickedFrom`, and it runs through the same generator as any template. See [drawn workouts](./workout-generator-architecture.md#drawn-workouts-of-custom-workouts) in the generator architecture.
 
-Status: the generator runs `picks`, `branches` and cardio `duration` blocks, alone or mixed. A duration block of any other skill and the `bodyParts` field of a picks or duration block are accepted by the schema and rejected with error `OTHER/BLOCK_KIND`. The params name the block path and the kind or field, for example `["GKS.blocks[0]", "bodyParts"]`. A setting the set list builder of the block's skill does not read builds the same set list as a block without it, and the generator logs one warning per block that names the skill and the ignored settings, for example `MAX: the generator ignores order, sets`. The `order` field is ignored on every block; `countBy` and `fallbackToWholeTree` outside picks blocks; `superset` other than `none`, `sets`, `setDuration`, `values` and `rest` on max strength blocks; `superset`, `sets` and `rest` on cardio blocks, and `setDuration` and `values` on the steady zones `CARDIO_4` and `CARDIO_5`. `duration` is never reported, because a training day stores it on every branches block.
+Status: the generator runs `picks`, `branches` and `duration` blocks, alone or mixed. The `bodyParts` field of a picks or duration block and an exercises block without `testSets` are rejected with error `OTHER/BLOCK_KIND`. The params name the block path and the kind or field, for example `["GKS.blocks[0]", "bodyParts"]`. A setting the set list builder of the block's skill does not read builds the same set list as a block without it, and the generator logs one warning per block that names the skill and the ignored settings, for example `MAX: the generator ignores order, sets`. The `order` field is ignored on every block; `countBy` and `fallbackToWholeTree` outside picks blocks; `superset` other than `none`, `sets`, `setDuration`, `values` and `rest` on max strength blocks; `superset`, `sets` and `rest` on cardio blocks, and `setDuration` and `values` on the steady zones `CARDIO_4` and `CARDIO_5`. `duration` is never reported, because a training day stores it on every branches block.
 
 1. **Pool.** Each block's pool holds the branches of its skill's trees for the training place: the `withWeights` names when the place has weights, the `withoutWeights` names otherwise. Tree names are literal. For example, `STABILITY` without weights reads `GKS`. A special warm-up block (`WUSPEZIAL`) narrows its tree to the pain regions of the workout's prevention skills, which are the skills of the blocks whose catalog focus area is `PREVENTION`. Without `fallbackToWholeTree`, the pool keeps only the branches that match at least one pick of the block. A block whose pool ends up empty aborts the workout with `NO_EXERCISES/SKILL_TREE` and the block's skill code.
    - A pick that matches no branch draws nothing. No runtime check throws for it. `loadTemplates.spec.ts` asserts that every bundled block matches a branch at both training places, so that guard applies to bundled data only.
@@ -261,7 +260,7 @@ Status: the generator runs `picks`, `branches` and cardio `duration` blocks, alo
 4. **Choose.**
    - A picks block draws its picks in template order. Each pick draws `count` units of the branches that match its tags. `countBy` sets the unit: `exercises` counts one exercise per unit, `entries` counts one exercise entry per unit (a one-sided exercise is two entries, left and right), and `pairs` draws superset pairs. With `fallbackToWholeTree`, a pick that finds too few matches draws the rest from the block pool. The weighted pairs of a `pairs` block come last.
    - A cardio duration block draws one branch of its zone's tree, as plan creation stores one branch per cardio day. The draw takes a branch that the athlete's pains, age group, gender, muscle soreness, equipment and level allow, then runs the branches block rules below on it. Without an allowed branch, the block hands on a blocked one and the branches block rules treat it as a training day treats a blocked stored branch: lower body soreness, for example, swaps the block for the CARDIO_5 run of at most 20 minutes. The cardio builder fills the block's `duration`.
-   - Any other duration block runs the [minutes table](#minutes-table) chooser. Not yet supported.
+   - Any other duration block becomes a picks block of its skill that draws `count` exercises without tags and keeps the block's other fields. `count`, 1 to 50, is the count whose time estimate for the athlete and the training place lies nearest to `duration`; a tie takes the smaller count. The place decides the picks per place and the warm-up set of weighted pairs; the set length reads the weighted intensity start at every place. A drawn workout stores the drawn branches, so later starts at the same place replay the draw.
    - A branches block keeps its list. The branch lookup index supplies each branch, and the generator drops a listed branch the athlete's pains, age group or gender rule out, as plan creation does before it stores a branch. When a rule drops every listed branch, the workout aborts with `NO_EXERCISES` and the subtype of that rule (`PAIN`, `AGE`, or `GENDER`), as for the picks pool in step 2. The block then runs the rules of [Plan Workout Generation](../specs/session/plan-workout-generation.md#generating-the-session): soreness, equipment and level filters, the [duplicate exercise](./duplicate-exercises.md) check inside the block, and the replacement of blocked branches. Each timing value comes from the block, else from the skill catalog entry, else from 2 sets, a superset by muscles and 10 s rests.
 5. **Order.** Set list building orders the units of each non-cardio block by the generator's own rule, [Exercise order inside a skill](./exercise-order.md). The generator ignores the `order` field and logs a warning.
 6. **Branch level.** Every branch resolves to the exercise of the athlete's branch level. A branch whose exercise the workout already holds is skipped, so no exercise repeats.
@@ -358,7 +357,7 @@ A max strength day names `"skill": "MAX"` in the middle block.
 
 ### Example 3: a trainer composes a workout
 
-No trainer editor exists yet, and the generator rejects duration blocks of skills other than the cardio zones until a follow-up implements them. This example shows the planned format.
+No trainer editor exists yet, and the generator rejects `bodyParts` until a follow-up implements it. This example shows the planned format.
 
 The trainer chooses:
 
@@ -384,11 +383,11 @@ Generation for an adult athlete at a training place with weights:
 | Step | Mobility block | Full-body stability block |
 |---|---|---|
 | Pool | `MOB` skill tree | `GKS` skill tree |
-| Minutes table | `MOB.default["10"]`: upper body 4, lower body 4, full body 2 | `GKS.default["20"]`: full body 4, upper body 2 |
-| Body regions | one pick of 10 entries from upper body branches and branches without region tag | one pick of 6 entries from the same kind of branches |
+| Size | the count whose estimate lies nearest to 600 s | the count whose estimate lies nearest to 1200 s |
+| Body regions | upper body branches and branches without region tag | the same kind of branches |
 | Set list | 1 set; 60 s per set; 10 s rests | 2 sets; rests 45, 90, 60 s; no supersets |
 
-The workout runs 30 minutes as planned. The mobility estimate is 10 × 60 s per set + 10 × 10 s rest = 700 s, about 12 minutes. As the last block, the mobility block would lose its final rest and take 690 s. The preview shows the estimate next to the planned 10 minutes.
+The generator sizes each block to its `duration`, so the workout runs about 30 minutes.
 
 ## Conformance
 
@@ -401,7 +400,7 @@ The bundled trainings reproduce the set lists of the old `focusTrainings.json` f
 
 `src/features/training/generators/bundledTemplateRests.spec.ts` pins the rests of the bundled templates: the special warm up, the PREV prevention entries, GKS, BAS and the STABILITY supersets. The plan workouts keep the rests of the hard-coded plan maps, because only the short workout path passes template rests to the generator. Two values reach plan workouts through the catalog and the intensity instead: the special warm-up closes with the 30 s `afterBlock` of the `WUSPEZIAL` catalog entry, and prevention blocks start at the exercise values, since the `PREV` intensity no longer overrides them.
 
-`src/features/training/workoutGenerator/shortWorkoutGeneration.spec.ts` pins the cardio duration blocks: the draw by equipment and pain, the CARDIO_5 swap with lower body soreness, and the filled length. Plan profiles and duration blocks of other skills remain future work. They need their own specs once the generator supports them.
+`src/features/training/workoutGenerator/shortWorkoutGeneration.spec.ts` pins the cardio duration blocks: the draw by equipment and pain, the CARDIO_5 swap with lower body soreness, and the filled length. `src/features/training/workoutGenerator/stages/durationBlockSizing.spec.ts` pins the sizing of other duration blocks. Plan profiles remain future work.
 
 ## Related standards
 
@@ -419,16 +418,14 @@ AIWL follows none of them. The set list the generator produces fits fixed steps 
 - Pro: one format for bundled trainings, training days, and trainer workouts. The generator reads the bundled trainings through it today, and training days behind the AIWL generator flag.
 - Pro: the AIWL path reproduces the 13 bundled trainings, except BR at a place without foam roller or foam ball.
 - Pro: templates stay short, since the skill catalog supplies the skill values.
-- Con: the generator supports picks, branches and cardio duration blocks only. Other duration blocks and the `bodyParts` field fail with `BLOCK_KIND` until a follow-up implements them. The `order` field and the other settings a builder does not read only log a warning, so a template author learns about them in development builds only.
+- Con: the `bodyParts` field fails with `BLOCK_KIND` until a follow-up implements it. A non-cardio duration block fills its length by an estimate, so the trained time can differ from `duration`. The `order` field and the other settings a builder does not read only log a warning, so a template author learns about them in development builds only.
 - Con: training days still store branch entries and minutes. The generator runs them as a stored day workout, and only with the AIWL generator flag on. With the flag off, training days run the old path.
-- Con: `duration` means a length or a minutes table key, depending on the block type.
 - Con: the generator picks `afterExercise` or `betweenSets` for the rest after an exercise, by the next exercise. A template that wants one rest after every exercise sets both fields to the same value.
 - Con: the bundled templates deviate from the catalog rests. `PREV` rests 30 s between sets and after each exercise. Full-body stability rests 45 s everywhere. Leg axis stability rests 30 s between sets and after each exercise. `STABILITY` rests 30 s between sets and pairs its exercises in draw order. The shoulder, knee, wrist, ankle, and spine trainings keep the catalog rests in their prevention block.
 - Con: the full-body stability block sets `values` to `exercise`, so it ignores the intensity range of its skill. Plan workouts that use the same skill keep the range.
 
 ## Open questions
 
-- **`STABILITY` in trainer workouts.** `STABILITY` has no minutes table entry, so a trainer cannot add it by minutes. A follow up decides whether it gets an entry.
 - **Foam roller minutes without exercises.** Plan creation can book minutes for a skill without storing exercises for it, for example 5 minutes of foam roller on a cardio day. The athlete sees neither the exercises nor the minutes, since the generator builds blocks from stored exercises only (`TrainingGenerator.ts:887`). AIWL expresses the day with `{ "kind": "duration", "skill": "BR", "duration": 300 }`. A follow up fixes plan creation.
 
 ## More information

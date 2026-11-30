@@ -27,6 +27,7 @@ import type {
 } from "./stages/blockWalk";
 import { createSetListBuilder } from "./stages/setListBuilding";
 import type { FinishedWorkout } from "./stages/workoutFinish";
+import { sizeDurationBlocks } from "./stages/durationBlockSizing";
 import { requireSupportedTemplateBlocks } from "./stages/templateBlockCheck";
 import type { WorkoutInput } from "./stages/workoutSetup";
 import { loadStrengthTestLoadData } from "./strengthTestLoadData";
@@ -104,7 +105,8 @@ const createHandlerRegistry = (
  * training place and no drawn workout. `generateSetList` in the router
  * prepares those and calls this function.
  *
- * 1. Rejects a block kind the generator does not support.
+ * 1. Rejects a block kind the generator does not support, then sizes each
+ *    non-cardio duration block to a picks block for the athlete and place.
  * 2. A workout with test sets (the strength test) checks its lifts against
  *    the load data, then rejects an athlete without workout data, under 16 or
  *    with muscle soreness, before any block runs.
@@ -123,12 +125,13 @@ const createHandlerRegistry = (
  * → { setList: [{ branchId: "2", exerciseId: "21", skill: "MOB", ... }, ...], blocks: [...] }
  */
 export const generateSetListFromWorkout = (
-  workout: InterpretedWorkout,
+  template: InterpretedWorkout,
   lookUpBranch: StoredBranchLookup,
   input: GenerationInput,
   options: WorkoutGenerationOptions = {},
 ): FinishedWorkout<GeneratedSetListEntry> => {
-  requireSupportedTemplateBlocks(workout);
+  requireSupportedTemplateBlocks(template);
+  const workout = sizeDurationBlocks(template, input);
   const withTestSets = holdsTestSets(workout);
   const prescribedBuilders = withTestSets
     ? prepareTestSetWorkout(workout, input.athlete, options.loadData)

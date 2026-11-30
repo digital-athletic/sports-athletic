@@ -1,6 +1,7 @@
 import type { Block, PicksBlock, Template } from "@/schemas/aiwl.schema";
 
 type BranchesBlock = Extract<Block, { kind: "branches" }>;
+type DurationBlock = Extract<Block, { kind: "duration" }>;
 
 /**
  * Builds a branches block as a training day stores it, with a duration of 10
@@ -76,6 +77,19 @@ export const generateCountedPicksBlock = (
   countBy: PicksBlock["countBy"],
 ): PicksBlock =>
   generatePicksBlock(skill, { picks: [{ tags: [], count }], countBy });
+
+/**
+ * Builds a duration block of the skill with the length in seconds. The
+ * overrides replace any field.
+ *
+ * generateDurationBlock("SWR1", 1200, { bodyParts: { regions: ["core"] } })
+ * → { kind: "duration", skill: "SWR1", duration: 1200, bodyParts: { regions: ["core"] } }
+ */
+export const generateDurationBlock = (
+  skill: string,
+  duration: number,
+  overrides: Partial<DurationBlock> = {},
+): DurationBlock => ({ kind: "duration", skill, duration, ...overrides });
 
 /**
  * Wraps blocks into an AIWL template. The overrides replace any field of it.

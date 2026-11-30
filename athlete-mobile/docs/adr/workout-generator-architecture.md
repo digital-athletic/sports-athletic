@@ -157,7 +157,7 @@ Resolution runs inside selection, because the specs drop a candidate whose exerc
 | ---------- | ---------------------------------------------------------------------------------------------- |
 | Picks      | [Plan-Independent Workouts](../specs/session/plan-independent-workouts.md#short-workout)       |
 | Branches   | [Plan Workout Generation](../specs/session/plan-workout-generation.md#generating-the-session), see [duplicate exercises](./duplicate-exercises.md) |
-| Duration   | The [minutes table](./athletic-intelligence-workout-language.md#minutes-table) of the AIWL ADR; a cardio duration block draws one branch of its tree and hands it to the branches handler |
+| Duration   | A cardio duration block draws one branch of its tree and hands it to the branches handler; any other duration block becomes a picks block sized by the time estimate ([AIWL generation](./athletic-intelligence-workout-language.md#generation), step 4) |
 | Exercises  | [AIWL rules 5 and 6](./athletic-intelligence-workout-language.md#rules): catalog lookup in list order, equipment check per exercise unless the equipment filter is off; uses no branch |
 
 The block walk hands every block the branches all earlier blocks used, whatever the kind of either block. The branches handler reads no used branches. One registry maps each block kind to its handler function for every workout, so one workout can mix block kinds: a short workout runs picks and branches blocks in template order.
@@ -289,7 +289,7 @@ A drawn workout replaces the selected workout and runs with the same lookup and 
 
 `generateSetListFromWorkout` runs every workout with one handler registry and one finish rule:
 
-1. The block kind check rejects an exercises block without `testSets`, a duration block of a skill other than a cardio zone and `bodyParts` on a picks or duration block with `OTHER/BLOCK_KIND`. An `order` field passes the check; set list building ignores it with a warning.
+1. The block kind check rejects an exercises block without `testSets` and `bodyParts` on a picks or duration block with `OTHER/BLOCK_KIND`. An `order` field passes the check; set list building ignores it with a warning. Then each duration block of a skill other than a cardio zone becomes a picks block, sized for the athlete and the training place.
 2. A workout with test sets runs the test set checks with the load data, then the athlete checks of the strength test section, before any block runs. Only such a workout loads the bundled load data.
 3. The template interpreter runs the blocks with the picks handler, the branches handler on the given lookup, the cardio duration handler and the exercises handler, all with the resolved filters. A workout with test sets builds its lifts with the strength test builder and requires every block to fill. Every other workout builds the blocks that fill. The router passes the filters; test sets decide none.
 
@@ -390,10 +390,9 @@ The generator deviates from the target architecture in these places, so that sto
 
 ### Remaining work
 
-1. The duration handler of a skill other than a cardio zone, with the minutes table chooser. Until then, the block kind check rejects such a block.
-2. The `order` field, which the generator ignores with a warning, and the `bodyParts` filter, which the block kind check rejects until then.
-3. The stored plan migration.
-4. Domain errors (`NO_EXERCISES`, `TOO_MUCH_SORENESS`, `NO_ANAMNESIS`) as a returned result at the generator boundary instead of thrown values. Programmer and data errors keep throwing.
+1. The `order` field, which the generator ignores with a warning, and the `bodyParts` filter, which the block kind check rejects until then.
+2. The stored plan migration.
+3. Domain errors (`NO_EXERCISES`, `TOO_MUCH_SORENESS`, `NO_ANAMNESIS`) as a returned result at the generator boundary instead of thrown values. Programmer and data errors keep throwing.
 
 ### Errors
 

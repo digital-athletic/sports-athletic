@@ -21,8 +21,9 @@ import type { GenerationInput } from "../generationInput/generationInput";
 import { readGenderLevelValue } from "../exerciseValues/startAndTargetValues";
 import { sharesAnyValue } from "./sharedValues";
 
-const SUPPORT_SET_SECONDS = 30;
-const SUPPORT_SET_REPETITIONS = 8;
+/** A support set takes 30 s, or 8 repetitions on an exercise advanced by repetitions. */
+export const SUPPORT_SET_SECONDS = 30;
+export const SUPPORT_SET_REPETITIONS = 8;
 
 type SupportExerciseType = "weighted" | "bodyweight";
 

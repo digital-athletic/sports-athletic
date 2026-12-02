@@ -13,9 +13,7 @@ describe("ManualTestExerciseInputs: fields", () => {
       />,
     );
 
-    expect(screen.getByLabelText("Squat, weight in kg").props.value).toBe(
-      "80",
-    );
+    expect(screen.getByLabelText("Squat, weight in kg").props.value).toBe("80");
     expect(screen.getByLabelText("Squat, repetitions").props.value).toBe("5");
   });
 

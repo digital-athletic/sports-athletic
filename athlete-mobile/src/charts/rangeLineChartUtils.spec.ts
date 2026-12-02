@@ -1,6 +1,7 @@
 import {
   buildRangeLineGeometry,
   type ChartSize,
+  labelColumnWidth,
   type RangeLinePoint,
 } from "./rangeLineChartUtils";
 
@@ -236,5 +237,19 @@ describe("buildRangeLineGeometry: empty and ticks", () => {
     const values = geometry.yTicks.map((tick) => tick.value);
     expect(values[values.length - 1]).toBe(0);
     expect(values[0]).toBe(1);
+  });
+});
+
+describe("labelColumnWidth: room for the y tick labels", () => {
+  it("is wider for a long unit than for a short one", () => {
+    expect(labelColumnWidth(["12 Wiederholungen"], 11)).toBeGreaterThan(
+      labelColumnWidth(["12 s"], 11),
+    );
+  });
+
+  it("fits the longest of the labels", () => {
+    expect(labelColumnWidth(["1 s", "50.83 ml/kg/min", "5 s"], 11)).toBe(
+      labelColumnWidth(["50.83 ml/kg/min"], 11),
+    );
   });
 });

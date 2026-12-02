@@ -18,6 +18,9 @@ type Range = { rangeStart: number; rangeEnd: number };
 
 const Y_TICK_COUNT = 4;
 const Y_PADDING_SHARE = 0.1;
+// SVG text cannot be measured before it is drawn, so the label width is estimated with a
+// character width that is generous for the digits and lower case letters of the system font.
+const CHAR_WIDTH_SHARE = 0.6;
 
 /** Lowest and highest value shown. Equal values are widened by 10 percent, and values of 0 show 0 to 1. */
 function valueExtent(points: RangeLinePoint[]): { min: number; max: number } {
@@ -100,12 +103,23 @@ export function buildRangeLineGeometry(
     return [{ x, width: right - x, y: top, height: bottom - top }];
   });
 
-  const yTicks = Array.from({ length: Y_TICK_COUNT }, (_, index) => {
-    // Counting up from min keeps the lowest tick exactly at min, so it never rounds to "-0".
-    const value =
-      min + ((max - min) * (Y_TICK_COUNT - 1 - index)) / (Y_TICK_COUNT - 1);
-    return { y: toY(value), value };
-  });
+  const yTicks = yTickValues(points).map((value) => ({ y: toY(value), value }));
 
   return { line, bands, yTicks };
+}
+
+/** The y tick values from the highest to the lowest, for points that are not empty. */
+export function yTickValues(points: RangeLinePoint[]): number[] {
+  const { min, max } = valueExtent(points);
+  // Counting up from min keeps the lowest tick exactly at min, so it never rounds to "-0".
+  return Array.from(
+    { length: Y_TICK_COUNT },
+    (_, index) =>
+      min + ((max - min) * (Y_TICK_COUNT - 1 - index)) / (Y_TICK_COUNT - 1),
+  );
+}
+
+export function labelColumnWidth(labels: string[], fontSize: number): number {
+  const longest = Math.max(...labels.map((label) => label.length));
+  return Math.ceil(longest * fontSize * CHAR_WIDTH_SHARE);
 }

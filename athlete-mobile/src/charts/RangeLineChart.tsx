@@ -13,8 +13,10 @@ import { formatDateForDisplay } from "@/utils/date";
 import {
   buildRangeLineGeometry,
   type ChartSize,
+  labelColumnWidth,
   type RangeLineGeometry,
   type RangeLinePoint,
+  yTickValues,
 } from "./rangeLineChartUtils";
 
 type RangeLineChartProps = {
@@ -82,16 +84,15 @@ const Bands: FC<Pick<PartProps, "geometry"> & { testID?: string }> = ({
   );
 };
 
-const YAxis: FC<PartProps & { unit: string; fontSize: number }> = ({
+const YAxis: FC<PartProps & { labels: string[]; fontSize: number }> = ({
   geometry,
   plot,
-  unit,
+  labels,
   fontSize,
 }) => {
-  const { i18n } = useTranslation();
   const { colors } = useTheme();
 
-  return geometry.yTicks.map((tick) => (
+  return geometry.yTicks.map((tick, index) => (
     <G key={tick.value}>
       <Line
         x1={0}
@@ -109,7 +110,7 @@ const YAxis: FC<PartProps & { unit: string; fontSize: number }> = ({
         fill={colors.onSurfaceVariant}
         textAnchor="end"
       >
-        {`${formatRangeNumber(tick.value, i18n.language)} ${unit}`}
+        {labels[index]}
       </Text>
     </G>
   ));
@@ -187,7 +188,7 @@ export const RangeLineChart: FC<RangeLineChartProps> = ({
   unit,
   testID,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { breakpoints } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
   const [width, setWidth] = useState(0);
@@ -196,8 +197,10 @@ export const RangeLineChart: FC<RangeLineChartProps> = ({
 
   if (points.length === 0) return null;
 
-  // Room for the widest tick label, e.g. "10.35 s".
-  const paddingLeft = Math.ceil(fontSize * 5.5) + AXIS_LABEL_GAP;
+  const labels = yTickValues(points).map(
+    (value) => `${formatRangeNumber(value, i18n.language)} ${unit}`,
+  );
+  const paddingLeft = labelColumnWidth(labels, fontSize) + AXIS_LABEL_GAP;
   const paddingBottom = fontSize * 2.5;
   const plot = {
     width: Math.max(width - paddingLeft - PLOT_PADDING_RIGHT, 0),
@@ -225,7 +228,7 @@ export const RangeLineChart: FC<RangeLineChartProps> = ({
             <YAxis
               geometry={geometry}
               plot={plot}
-              unit={unit}
+              labels={labels}
               fontSize={fontSize}
             />
             <ValueLine

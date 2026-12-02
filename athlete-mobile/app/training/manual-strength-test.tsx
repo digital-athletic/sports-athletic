@@ -16,7 +16,7 @@ import { Button } from "@/theme/Button";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
 import { BackHeader } from "@/common/BackHeader";
-import { ContentColumn, useContentColumnStyle } from "@/common/ContentColumn";
+import { ContentColumn, contentColumnStyle } from "@/common/ContentColumn";
 import { Stack, useRouter } from "expo-router";
 import { type FC, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -78,7 +78,6 @@ const ManualStrengthTestScreen: FC = () => {
   const { colors } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const columnStyle = useContentColumnStyle();
 
   const storeStrengthTestResult = useStoreStrengthTestResult();
   const workoutMaxValues = useUserWorkoutStore(
@@ -263,7 +262,9 @@ const ManualStrengthTestScreen: FC = () => {
           }}
         />
         <Box flex={1} backgroundColor="surface">
-          <ScrollView contentContainerStyle={[{ flexGrow: 1 }, columnStyle]}>
+          <ScrollView
+            contentContainerStyle={[{ flexGrow: 1 }, contentColumnStyle]}
+          >
             <Box flex={1} paddingVertical="m">
               <PowerTest isSuccessScreen={true} />
             </Box>
@@ -296,7 +297,10 @@ const ManualStrengthTestScreen: FC = () => {
       />
       <Box flex={1} backgroundColor="surface">
         <KeyboardAwareScrollView
-          contentContainerStyle={[{ flexGrow: 1, padding: 16 }, columnStyle]}
+          contentContainerStyle={[
+            { flexGrow: 1, padding: 16 },
+            contentColumnStyle,
+          ]}
         >
           <Text variant="body" color="onSurfaceVariant" marginBottom="s">
             {t("training.manualStrengthTest.description")}

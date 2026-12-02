@@ -38,6 +38,13 @@ describe("LoginScreen", () => {
     expect(screen.getByText("No account yet?")).toBeTruthy();
   });
 
+  it("offers the registration as an alternative to the login", async () => {
+    await renderScreen();
+
+    expect(screen.getByText("or")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Sign up" })).toBeTruthy();
+  });
+
   it("starts the login when the login button is pressed", async () => {
     const { onLogin } = await renderScreen();
 

@@ -11,6 +11,7 @@ import {
   isAllowedValueDate,
   latestResult,
   parseTestValue,
+  rangeBands,
   rangeLinePoints,
   sortNewestFirst,
   valuesOfTest,
@@ -198,48 +199,77 @@ describe("latestResult: newest value with its status", () => {
 });
 
 describe("rangeLinePoints: chart points", () => {
-  it("orders the points oldest first, each with the range of its own age range", () => {
-    const inBasistraining = generatePerformanceTestValue({
-      id: "id-basis",
-      date: "2025-10-01",
-      value: 10.2,
-    });
-    const inGrundlagentraining = generatePerformanceTestValue({
-      id: "id-grund",
-      date: "2026-11-10",
-      value: 10.2,
-    });
-
-    const points = rangeLinePoints(
-      generateSportTestWithTwoAgeRanges(),
-      generateAthlete(),
-      [inGrundlagentraining, inBasistraining],
-    );
+  it("orders the points oldest first", () => {
+    const points = rangeLinePoints([
+      generatePerformanceTestValue({ id: "id-new", date: "2026-11-10" }),
+      generatePerformanceTestValue({ id: "id-old", date: "2025-10-01" }),
+    ]);
 
     expect(points).toEqual([
+      { date: "2025-10-01", value: 8.1 },
+      { date: "2026-11-10", value: 8.1 },
+    ]);
+  });
+});
+
+describe("rangeBands: reference ranges between the first and the last value", () => {
+  it("changes the range on the birthday and covers an age without a value", () => {
+    const bands = rangeBands(
+      generateSportTestWithTwoAgeRanges(),
+      generateAthlete(),
+      [
+        generatePerformanceTestValue({ id: "id-age-14", date: "2026-11-10" }),
+        generatePerformanceTestValue({ id: "id-age-12", date: "2025-10-01" }),
+      ],
+    );
+
+    expect(bands).toEqual([
       {
-        date: "2025-10-01",
-        value: 10.2,
+        from: "2025-10-01",
+        to: "2025-11-01",
         range: expect.objectContaining({ rangeStart: 11.5, rangeEnd: 9.5 }),
       },
       {
-        date: "2026-11-10",
-        value: 10.2,
+        from: "2025-11-01",
+        to: "2026-11-10",
         range: expect.objectContaining({ rangeStart: 9.87, rangeEnd: 6.54 }),
       },
     ]);
   });
 
-  it("gives a value on a date without a range a null range", () => {
-    const value = generatePerformanceTestValue({ date: "2022-11-01" });
-
-    const points = rangeLinePoints(
+  it("starts the first band on the birthday of the first age with a range", () => {
+    const bands = rangeBands(
       generateSportTestWithTwoAgeRanges(),
       generateAthlete(),
-      [value],
+      [
+        generatePerformanceTestValue({ id: "id-age-10", date: "2022-12-01" }),
+        generatePerformanceTestValue({ id: "id-age-12", date: "2025-10-01" }),
+      ],
     );
 
-    expect(points).toEqual([{ date: "2022-11-01", value: 8.1, range: null }]);
+    expect(bands).toEqual([
+      {
+        from: "2023-11-01",
+        to: "2025-10-01",
+        range: expect.objectContaining({ rangeStart: 11.5, rangeEnd: 9.5 }),
+      },
+    ]);
+  });
+
+  it("gives a single value the range of its date", () => {
+    const bands = rangeBands(
+      generateSportTestWithTwoAgeRanges(),
+      generateAthlete(),
+      [generatePerformanceTestValue({ date: "2026-11-10" })],
+    );
+
+    expect(bands).toEqual([
+      {
+        from: "2026-11-10",
+        to: "2026-11-10",
+        range: expect.objectContaining({ rangeStart: 9.87, rangeEnd: 6.54 }),
+      },
+    ]);
   });
 });
 

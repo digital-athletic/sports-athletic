@@ -98,6 +98,36 @@ describe("RangeLineChart: range band", () => {
     expect(queryByTestId("range-line-chart-band")).toBeNull();
   });
 
+  it.each([40, 40.01])(
+    "draws the range from 40 to %s cm as a visible line",
+    async (rangeEnd) => {
+      const { getByTestId } = await render(
+        <RangeLineChart
+          testID="range-line-chart"
+          unit="cm"
+          points={[
+            {
+              date: "2026-03-01",
+              value: 38,
+              range: { rangeStart: 40, rangeEnd },
+            },
+            {
+              date: "2026-03-08",
+              value: 43,
+              range: { rangeStart: 40, rangeEnd },
+            },
+          ]}
+        />,
+      );
+
+      await fireEvent(getByTestId("range-line-chart"), "layout", LAYOUT_EVENT);
+
+      expect(
+        getByTestId("range-line-chart-band").props.strokeWidth,
+      ).toBeGreaterThan(0);
+    },
+  );
+
   it("renders no band before the layout is known", async () => {
     const { queryByTestId } = await render(
       <RangeLineChart

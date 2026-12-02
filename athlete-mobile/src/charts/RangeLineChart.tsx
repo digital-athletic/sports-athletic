@@ -35,6 +35,7 @@ const SIZES: Record<"phone" | "tablet", Sizes> = {
   tablet: { height: 320, fontSize: 15, lineWidth: 3.5, dotRadius: 6.5 },
 };
 const BAND_OPACITY = 0.18;
+const RANGE_LINE_WIDTH = 2;
 // The browser renders SVG text in a serif font unless the family is named.
 const AXIS_FONT_FAMILY = Platform.select({
   web: "system-ui, -apple-system, sans-serif",
@@ -52,18 +53,33 @@ const Bands: FC<Pick<PartProps, "geometry"> & { testID?: string }> = ({
 }) => {
   const { colors } = useTheme();
 
-  return geometry.bands.map((band) => (
-    <Rect
-      key={band.x}
-      x={band.x}
-      y={band.y}
-      width={band.width}
-      height={band.height}
-      fill={colors.success}
-      fillOpacity={BAND_OPACITY}
-      testID={testID && `${testID}-band`}
-    />
-  ));
+  // A band thinner than the range line would be invisible, e.g. for a range with equal start
+  // and end, so it is drawn as that line.
+  return geometry.bands.map((band) =>
+    band.height < RANGE_LINE_WIDTH ? (
+      <Line
+        key={band.x}
+        x1={band.x}
+        x2={band.x + band.width}
+        y1={band.y + band.height / 2}
+        y2={band.y + band.height / 2}
+        stroke={colors.success}
+        strokeWidth={RANGE_LINE_WIDTH}
+        testID={testID && `${testID}-band`}
+      />
+    ) : (
+      <Rect
+        key={band.x}
+        x={band.x}
+        y={band.y}
+        width={band.width}
+        height={band.height}
+        fill={colors.success}
+        fillOpacity={BAND_OPACITY}
+        testID={testID && `${testID}-band`}
+      />
+    ),
+  );
 };
 
 const YAxis: FC<PartProps & { unit: string; fontSize: number }> = ({

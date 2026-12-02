@@ -30,18 +30,21 @@ type HeadlineScreenProps = PropsWithChildren<{
   headerRight?: ReactNode;
   /** Main button, pinned to the bottom. Without it the screen has no footer. */
   action?: Action;
-  /** Uses the full window width on a tablet, for content that adapts to it, like a tile grid. */
-  wide?: boolean;
+  /**
+   * Keeps the content at the full window width instead of the centered
+   * column. For layouts that adapt to the width themselves, like a tile grid.
+   */
+  fullWidth?: boolean;
 }>;
 
 type ColumnProps = PropsWithChildren<{
-  wide: boolean;
+  fullWidth: boolean;
   testID: string;
   gap?: "xl";
 }>;
 
-const Column: FC<ColumnProps> = ({ wide, testID, gap, children }) =>
-  wide ? (
+const Column: FC<ColumnProps> = ({ fullWidth, testID, gap, children }) =>
+  fullWidth ? (
     <Box testID={testID} gap={gap}>
       {children}
     </Box>
@@ -51,7 +54,10 @@ const Column: FC<ColumnProps> = ({ wide, testID, gap, children }) =>
     </ContentColumn>
   );
 
-const Footer: FC<{ action: Action; wide: boolean }> = ({ action, wide }) => {
+const Footer: FC<{ action: Action; fullWidth: boolean }> = ({
+  action,
+  fullWidth,
+}) => {
   const insets = useSafeAreaInsets();
   const { spacing } = useTheme();
 
@@ -64,7 +70,7 @@ const Footer: FC<{ action: Action; wide: boolean }> = ({ action, wide }) => {
       borderTopColor="outlineVariant"
       style={{ paddingBottom: Math.max(insets.bottom, spacing.l) }}
     >
-      <Column wide={wide} testID="headline-screen-footer-column">
+      <Column fullWidth={fullWidth} testID="headline-screen-footer-column">
         <Button
           variant="cta"
           onPress={action.onPress}
@@ -91,7 +97,7 @@ export const HeadlineScreen: FC<HeadlineScreenProps> = ({
   onBack,
   headerRight,
   action,
-  wide = false,
+  fullWidth = false,
   children,
 }) => {
   const { t } = useTranslation();
@@ -119,7 +125,11 @@ export const HeadlineScreen: FC<HeadlineScreenProps> = ({
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ padding: spacing.l }}
         >
-          <Column wide={wide} testID="headline-screen-column" gap="xl">
+          <Column
+            fullWidth={fullWidth}
+            testID="headline-screen-column"
+            gap="xl"
+          >
             <Box gap="s">
               {eyebrowText ? (
                 <Text variant="eyebrow">{eyebrowText}</Text>
@@ -136,7 +146,7 @@ export const HeadlineScreen: FC<HeadlineScreenProps> = ({
             {children}
           </Column>
         </ScrollBox>
-        {action && <Footer action={action} wide={wide} />}
+        {action && <Footer action={action} fullWidth={fullWidth} />}
       </Box>
     </>
   );

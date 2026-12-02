@@ -25,7 +25,7 @@ export const AthleticWarmupGrid: FC<AthleticWarmupGridProps> = ({
       title={title}
       eyebrow={t("training.athleticWarmup.gridEyebrow")}
       heading={t("training.athleticWarmup.gridHeading")}
-      wide
+      fullWidth
       onBack={onBack}
     >
       <TileGrid>

@@ -1,4 +1,4 @@
-import { useContentColumnStyle } from "@/common/ContentColumn";
+import { contentColumnStyle } from "@/common/ContentColumn";
 import { ScrollBox } from "@/theme/ScrollBox";
 import { type ComponentProps, type FC } from "react";
 
@@ -6,13 +6,9 @@ import { type ComponentProps, type FC } from "react";
 export const ColumnScrollBox: FC<ComponentProps<typeof ScrollBox>> = ({
   contentContainerStyle,
   ...props
-}) => {
-  const columnStyle = useContentColumnStyle();
-
-  return (
-    <ScrollBox
-      contentContainerStyle={[contentContainerStyle, columnStyle]}
-      {...props}
-    />
-  );
-};
+}) => (
+  <ScrollBox
+    contentContainerStyle={[contentContainerStyle, contentColumnStyle]}
+    {...props}
+  />
+);

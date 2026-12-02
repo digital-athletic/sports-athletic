@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@/utils/testUtils";
-import { Dimensions, Text } from "react-native";
+import { Text } from "react-native";
 import { HeadlineScreen } from "./HeadlineScreen";
 
 type ScreenOptions = { headerShown?: boolean };
@@ -128,12 +128,8 @@ describe("HeadlineScreen: stack header", () => {
   });
 });
 
-describe("HeadlineScreen: width on a tablet", () => {
-  const tabletLandscape = { width: 1280, height: 800, scale: 2, fontScale: 2 };
-
+describe("HeadlineScreen: content width", () => {
   it("caps the content and the footer button", async () => {
-    Dimensions.set({ window: tabletLandscape, screen: tabletLandscape });
-
     await render(
       <HeadlineScreen
         title="Sport"
@@ -150,14 +146,12 @@ describe("HeadlineScreen: width on a tablet", () => {
     });
   });
 
-  it("keeps the full width for a wide screen", async () => {
-    Dimensions.set({ window: tabletLandscape, screen: tabletLandscape });
-
+  it("keeps the full width when asked to", async () => {
     await render(
       <HeadlineScreen
         title="Soreness"
         heading="Muscle soreness"
-        wide
+        fullWidth
         action={{ label: "Next", onPress: jest.fn() }}
       />,
     );

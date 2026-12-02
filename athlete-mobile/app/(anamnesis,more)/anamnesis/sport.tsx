@@ -91,7 +91,7 @@ export default function SportScreen() {
     <HeadlineScreen
       title={t("screens.sport.title")}
       heading={t("screens.sport.question")}
-      wide
+      fullWidth
       onBack={isOnboarding ? showClosePopup : back}
       headerRight={
         isOnboarding ? (

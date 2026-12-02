@@ -19,15 +19,16 @@ type Range = { rangeStart: number; rangeEnd: number };
 const Y_TICK_COUNT = 4;
 const Y_PADDING_SHARE = 0.1;
 
-/** Lowest and highest value shown, widened to a spread of 2 when all values are equal. */
+/** Lowest and highest value shown. Equal values are widened by 10 percent, and values of 0 show 0 to 1. */
 function valueExtent(points: RangeLinePoint[]): { min: number; max: number } {
   const shown = points.flatMap(({ value, range }) =>
     range ? [value, range.rangeStart, range.rangeEnd] : [value],
   );
   const min = Math.min(...shown);
   const max = Math.max(...shown);
-  if (min === max) return { min: min - 1, max: max + 1 };
-  return { min, max };
+  if (min !== max) return { min, max };
+  if (min === 0) return { min: 0, max: 1 };
+  return { min: min - Math.abs(min) / 10, max: max + Math.abs(max) / 10 };
 }
 
 /** Horizontal positions by date, or by index when all points share one date. */
@@ -100,7 +101,9 @@ export function buildRangeLineGeometry(
   });
 
   const yTicks = Array.from({ length: Y_TICK_COUNT }, (_, index) => {
-    const value = max - ((max - min) * index) / (Y_TICK_COUNT - 1);
+    // Counting up from min keeps the lowest tick exactly at min, so it never rounds to "-0".
+    const value =
+      min + ((max - min) * (Y_TICK_COUNT - 1 - index)) / (Y_TICK_COUNT - 1);
     return { y: toY(value), value };
   });
 

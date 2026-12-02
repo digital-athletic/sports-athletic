@@ -198,4 +198,43 @@ describe("buildRangeLineGeometry: empty and ticks", () => {
     expect([...values].sort((a, b) => b - a)).toEqual(values);
     expect([...ys].sort((a, b) => a - b)).toEqual(ys);
   });
+
+  it("widens a single value without a range by 10 percent", () => {
+    const geometry = buildRangeLineGeometry(
+      [generateRangeLinePoint({ value: 0.05, range: null })],
+      chartSize,
+    );
+
+    const values = geometry.yTicks.map((tick) => tick.value);
+    expect(values[values.length - 1]).toBeCloseTo(0.045);
+    expect(values[0]).toBeCloseTo(0.055);
+  });
+
+  it("starts the y ticks at exactly 0 when the lowest value is 0", () => {
+    const geometry = buildRangeLineGeometry(
+      [
+        generateRangeLinePoint({
+          date: "2026-03-01",
+          value: 0.05,
+          range: null,
+        }),
+        generateRangeLinePoint({ date: "2026-03-11", value: 0, range: null }),
+      ],
+      chartSize,
+    );
+
+    const values = geometry.yTicks.map((tick) => tick.value);
+    expect(values[values.length - 1]).toBe(0);
+  });
+
+  it("spans the y ticks from 0 to 1 when every value is 0", () => {
+    const geometry = buildRangeLineGeometry(
+      [generateRangeLinePoint({ value: 0, range: null })],
+      chartSize,
+    );
+
+    const values = geometry.yTicks.map((tick) => tick.value);
+    expect(values[values.length - 1]).toBe(0);
+    expect(values[0]).toBe(1);
+  });
 });

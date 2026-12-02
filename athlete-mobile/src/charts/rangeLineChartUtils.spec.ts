@@ -213,7 +213,11 @@ describe("buildRangeLineGeometry: empty and ticks", () => {
   it("starts the y ticks at exactly 0 when the lowest value is 0", () => {
     const geometry = buildRangeLineGeometry(
       [
-        generateRangeLinePoint({ date: "2026-03-01", value: 0.05, range: null }),
+        generateRangeLinePoint({
+          date: "2026-03-01",
+          value: 0.05,
+          range: null,
+        }),
         generateRangeLinePoint({ date: "2026-03-11", value: 0, range: null }),
       ],
       chartSize,

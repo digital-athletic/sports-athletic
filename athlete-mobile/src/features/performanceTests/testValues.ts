@@ -1,11 +1,20 @@
-import { type RangeLinePoint } from "@/charts/rangeLineChartUtils";
+import {
+  type RangeBand,
+  type RangeLinePoint,
+} from "@/charts/rangeLineChartUtils";
 import { type Sport } from "@/features/training/models/UserWorkoutData";
-import { type ISODateString, isISODate } from "@/utils/date";
+import {
+  ageOnDate,
+  dateOfAge,
+  type ISODateString,
+  isISODate,
+} from "@/utils/date";
 import { type PerformanceTestValue } from "./models/PerformanceTestValue";
 import { type SportTest } from "./models/SportTest";
 import {
   type AthleteProfile,
   formatRangeNumber,
+  referenceRangeFor,
   referenceRangeOnDate,
 } from "./referenceRange";
 import { rateValue, type ValueStatus } from "./valueStatus";
@@ -70,19 +79,46 @@ export function latestResult(
   };
 }
 
-/** Chart points oldest first, each with the range of its own date. */
+/** Chart points oldest first. */
 export function rangeLinePoints(
-  test: SportTest,
-  athlete: AthleteProfile,
   values: PerformanceTestValue[],
 ): RangeLinePoint[] {
   return sortNewestFirst(values)
     .reverse()
-    .map(({ date, value }) => ({
-      date,
-      value,
-      range: referenceRangeOnDate(test, athlete, date),
-    }));
+    .map(({ date, value }) => ({ date, value }));
+}
+
+/**
+ * The reference range of every age between the first and the last value, each starting on the
+ * birthday of its age, e.g. a new range on the 13th birthday. Ages without a range get no band.
+ */
+export function rangeBands(
+  test: SportTest,
+  athlete: AthleteProfile,
+  values: PerformanceTestValue[],
+): RangeBand[] {
+  if (values.length === 0) return [];
+
+  const dates = values.map(({ date }) => date).sort();
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+  const firstAge = ageOnDate(athlete.birthday, first);
+  const lastAge = ageOnDate(athlete.birthday, last);
+  if (firstAge === null || lastAge === null) return [];
+
+  const bands: RangeBand[] = [];
+  for (let age = firstAge; age <= lastAge; age++) {
+    const range = referenceRangeFor(test, { ...athlete, age });
+    if (range === null) continue;
+
+    const from = age === firstAge ? first : dateOfAge(athlete.birthday, age);
+    const to = age === lastAge ? last : dateOfAge(athlete.birthday, age + 1);
+    // Neighbouring ages with the same range share one band, so no seam shows between them.
+    const previous = bands[bands.length - 1];
+    if (previous?.range === range) previous.to = to;
+    else bands.push({ from, to, range });
+  }
+  return bands;
 }
 
 /** A value with its unit in the number format of the language, e.g. "8,1 s" in German. */

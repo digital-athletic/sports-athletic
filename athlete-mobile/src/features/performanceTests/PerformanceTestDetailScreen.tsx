@@ -17,6 +17,7 @@ import { referenceRangeOnDate } from "./referenceRange";
 import {
   formatValueWithUnit,
   latestResult,
+  rangeBands,
   rangeLinePoints,
   sortNewestFirst,
   valuesOfTest,
@@ -87,13 +88,14 @@ const ChartCard: FC<{
     );
   }
 
-  const points = rangeLinePoints(test, athlete, values);
-  const hasRange = points.some((point) => point.range !== null);
+  const points = rangeLinePoints(values);
+  const bands = rangeBands(test, athlete, values);
 
   return (
     <TestSectionCard>
       <RangeLineChart
         points={points}
+        bands={bands}
         unit={unit}
         testID="performance-test-chart"
       />
@@ -102,7 +104,7 @@ const ChartCard: FC<{
           label={t("more.performanceTests.legendValues")}
           color={colors.primary}
         />
-        {hasRange && (
+        {bands.length > 0 && (
           <LegendPill
             label={t("more.performanceTests.legendRange")}
             color={colors.success}

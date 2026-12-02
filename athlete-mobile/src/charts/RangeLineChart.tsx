@@ -14,6 +14,7 @@ import {
   buildRangeLineGeometry,
   type ChartSize,
   labelColumnWidth,
+  type RangeBand,
   type RangeLineGeometry,
   type RangeLinePoint,
   yTickValues,
@@ -21,6 +22,7 @@ import {
 
 type RangeLineChartProps = {
   points: RangeLinePoint[];
+  bands: RangeBand[];
   unit: string;
   testID?: string;
 };
@@ -180,11 +182,12 @@ const ValueLine: FC<
 };
 
 /**
- * Values over time as a line with dots. The reference range of each stretch is a
- * light green band behind the line. Points must be ordered oldest first.
+ * Values over time as a line with dots and the reference ranges as light green bands
+ * behind the line. Points must be ordered oldest first.
  */
 export const RangeLineChart: FC<RangeLineChartProps> = ({
   points,
+  bands,
   unit,
   testID,
 }) => {
@@ -197,7 +200,7 @@ export const RangeLineChart: FC<RangeLineChartProps> = ({
 
   if (points.length === 0) return null;
 
-  const labels = yTickValues(points).map(
+  const labels = yTickValues(points, bands).map(
     (value) => `${formatRangeNumber(value, i18n.language)} ${unit}`,
   );
   const paddingLeft = labelColumnWidth(labels, fontSize) + AXIS_LABEL_GAP;
@@ -206,7 +209,7 @@ export const RangeLineChart: FC<RangeLineChartProps> = ({
     width: Math.max(width - paddingLeft - PLOT_PADDING_RIGHT, 0),
     height: height - PLOT_PADDING_TOP - paddingBottom,
   };
-  const geometry = buildRangeLineGeometry(points, plot);
+  const geometry = buildRangeLineGeometry(points, bands, plot);
 
   const handleLayout = (event: LayoutChangeEvent) =>
     setWidth(event.nativeEvent.layout.width);

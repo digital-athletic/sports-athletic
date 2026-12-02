@@ -1,28 +1,15 @@
 import { fireEvent, render } from "@/utils/testUtils";
 import { RangeLineChart } from "./RangeLineChart";
-import { type RangeLinePoint } from "./rangeLineChartUtils";
+import { type RangeBand } from "./rangeLineChartUtils";
 
 /**
- * A point with the range 9.87 to 6.54 s, e.g. generatePointWithRange("2026-03-01", 8.1) returns
- * { date: "2026-03-01", value: 8.1, range: { rangeStart: 9.87, rangeEnd: 6.54 } }
+ * A band in the first week of March 2026, by default with the range 9.87 to 6.54, e.g.
+ * generateRangeBand() returns
+ * { from: "2026-03-01", to: "2026-03-08", range: { rangeStart: 9.87, rangeEnd: 6.54 } }
  */
-const generatePointWithRange = (
-  date: string,
-  value: number,
-): RangeLinePoint => ({
-  date,
-  value,
-  range: { rangeStart: 9.87, rangeEnd: 6.54 },
-});
-
-/**
- * A point without a range, e.g. generatePointWithoutRange("2026-03-01", 8.1) returns
- * { date: "2026-03-01", value: 8.1, range: null }
- */
-const generatePointWithoutRange = (
-  date: string,
-  value: number,
-): RangeLinePoint => ({ date, value, range: null });
+const generateRangeBand = (
+  range = { rangeStart: 9.87, rangeEnd: 6.54 },
+): RangeBand => ({ from: "2026-03-01", to: "2026-03-08", range });
 
 const LAYOUT_EVENT = { nativeEvent: { layout: { width: 320 } } };
 
@@ -32,7 +19,8 @@ describe("RangeLineChart: rendering", () => {
       <RangeLineChart
         testID="range-line-chart"
         unit="s"
-        points={[generatePointWithRange("2026-03-01", 8.1)]}
+        points={[{ date: "2026-03-01", value: 8.1 }]}
+        bands={[]}
       />,
     );
 
@@ -41,7 +29,12 @@ describe("RangeLineChart: rendering", () => {
 
   it("renders nothing for empty points", async () => {
     const { queryByTestId } = await render(
-      <RangeLineChart testID="range-line-chart" unit="s" points={[]} />,
+      <RangeLineChart
+        testID="range-line-chart"
+        unit="s"
+        points={[]}
+        bands={[]}
+      />,
     );
 
     expect(queryByTestId("range-line-chart")).toBeNull();
@@ -53,9 +46,10 @@ describe("RangeLineChart: rendering", () => {
         testID="range-line-chart"
         unit="s"
         points={[
-          generatePointWithRange("2026-03-01", 8.1),
-          generatePointWithRange("2026-03-08", 7.9),
+          { date: "2026-03-01", value: 8.1 },
+          { date: "2026-03-08", value: 7.9 },
         ]}
+        bands={[]}
       />,
     );
 
@@ -64,15 +58,16 @@ describe("RangeLineChart: rendering", () => {
 });
 
 describe("RangeLineChart: range band", () => {
-  it("renders the band after the layout when the points have a range", async () => {
+  it("renders the band after the layout", async () => {
     const { getByTestId, getAllByTestId } = await render(
       <RangeLineChart
         testID="range-line-chart"
         unit="s"
         points={[
-          generatePointWithRange("2026-03-01", 8.1),
-          generatePointWithRange("2026-03-08", 7.9),
+          { date: "2026-03-01", value: 8.1 },
+          { date: "2026-03-08", value: 7.9 },
         ]}
+        bands={[generateRangeBand()]}
       />,
     );
 
@@ -81,15 +76,16 @@ describe("RangeLineChart: range band", () => {
     expect(getAllByTestId("range-line-chart-band")).toHaveLength(1);
   });
 
-  it("renders no band when the points have no range", async () => {
+  it("renders no band without bands", async () => {
     const { getByTestId, queryByTestId } = await render(
       <RangeLineChart
         testID="range-line-chart"
         unit="s"
         points={[
-          generatePointWithoutRange("2026-03-01", 8.1),
-          generatePointWithoutRange("2026-03-08", 7.9),
+          { date: "2026-03-01", value: 8.1 },
+          { date: "2026-03-08", value: 7.9 },
         ]}
+        bands={[]}
       />,
     );
 
@@ -106,17 +102,10 @@ describe("RangeLineChart: range band", () => {
           testID="range-line-chart"
           unit="cm"
           points={[
-            {
-              date: "2026-03-01",
-              value: 38,
-              range: { rangeStart: 40, rangeEnd },
-            },
-            {
-              date: "2026-03-08",
-              value: 43,
-              range: { rangeStart: 40, rangeEnd },
-            },
+            { date: "2026-03-01", value: 38 },
+            { date: "2026-03-08", value: 43 },
           ]}
+          bands={[generateRangeBand({ rangeStart: 40, rangeEnd })]}
         />,
       );
 
@@ -133,7 +122,8 @@ describe("RangeLineChart: range band", () => {
       <RangeLineChart
         testID="range-line-chart"
         unit="s"
-        points={[generatePointWithRange("2026-03-01", 8.1)]}
+        points={[{ date: "2026-03-01", value: 8.1 }]}
+        bands={[generateRangeBand()]}
       />,
     );
 

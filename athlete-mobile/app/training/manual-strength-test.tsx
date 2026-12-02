@@ -1,5 +1,4 @@
 import { WorkoutConstants } from "@/constants/workoutConstants";
-import { TextInputField } from "@/form/TextInputField";
 import { PowerTest } from "@/features/statistics/components/PowerTest";
 import { type MaxValuesType } from "@/schemas/user.schema";
 import {
@@ -9,6 +8,10 @@ import {
 } from "@/features/training/utils/workoutUtils";
 import { useStoreStrengthTestResult } from "@/features/training/hooks/useStoreStrengthTestResult";
 import { DEFAULT_MAX_VALUES } from "@/features/training/models/MaxValues";
+import {
+  ManualTestExerciseInputs,
+  type ManualTestInput,
+} from "@/features/training/ManualTestExerciseInputs";
 import { Logger } from "@/services/Logger";
 import { useUserWorkoutStore } from "@/store/userWorkoutStore";
 import { Box } from "@/theme/Box";
@@ -24,13 +27,6 @@ import { Alert } from "@/common/Alert";
 import { ScrollView } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import IconDialpad from "@tabler/icons-react-native/IconDialpad";
-import IconScaleOutline from "@tabler/icons-react-native/IconScaleOutline";
-
-interface ExerciseInput {
-  weight: string;
-  reps: string;
-}
 
 interface ExerciseConfig {
   label: string;
@@ -45,7 +41,7 @@ interface FilledExercise {
   config: ExerciseConfig;
 }
 
-const createEmptyInput = (): ExerciseInput => ({
+const createEmptyInput = (): ManualTestInput => ({
   weight: "",
   reps: "",
 });
@@ -85,7 +81,7 @@ const ManualStrengthTestScreen: FC = () => {
   );
 
   const [showSuccess, setShowSuccess] = useState(false);
-  const [inputs, setInputs] = useState<Record<string, ExerciseInput>>({
+  const [inputs, setInputs] = useState<Record<string, ManualTestInput>>({
     squat: createEmptyInput(),
     deadlift: createEmptyInput(),
     benchPress: createEmptyInput(),
@@ -123,7 +119,7 @@ const ManualStrengthTestScreen: FC = () => {
 
   const updateInput = (
     exercise: string,
-    field: keyof ExerciseInput,
+    field: keyof ManualTestInput,
     value: string,
   ) => {
     setInputs((prev) => ({
@@ -192,58 +188,6 @@ const ManualStrengthTestScreen: FC = () => {
       Logger.logError(error as Error);
       Alert.alert(t("common.error"));
     }
-  };
-
-  const renderExerciseSection = (exerciseKey: string) => {
-    const config = exercises[exerciseKey];
-    const input = inputs[exerciseKey];
-
-    return (
-      <Box
-        key={exerciseKey}
-        marginBottom="l"
-        testID={`manual-test-${exerciseKey}`}
-      >
-        <Box flexDirection="row" alignItems="center" marginBottom="s" gap="s">
-          <Box
-            width={12}
-            height={12}
-            borderRadius="round"
-            style={{ backgroundColor: config.color }}
-          />
-          <Text variant="subtitle" color="onSurface">
-            {config.label}
-          </Text>
-        </Box>
-
-        <Box flexDirection="row" gap="s">
-          <Box flex={1}>
-            <TextInputField
-              value={input.weight}
-              placeholder={t("training.manualStrengthTest.weightPlaceholder")}
-              accessibilityLabel={t("training.manualStrengthTest.weightLabel", {
-                exercise: config.label,
-              })}
-              icon={IconScaleOutline}
-              onChange={(value) => updateInput(exerciseKey, "weight", value)}
-              keyboardType="numeric"
-            />
-          </Box>
-          <Box flex={1}>
-            <TextInputField
-              value={input.reps}
-              placeholder={t("training.manualStrengthTest.repsPlaceholder")}
-              accessibilityLabel={t("training.manualStrengthTest.repsLabel", {
-                exercise: config.label,
-              })}
-              icon={IconDialpad}
-              onChange={(value) => updateInput(exerciseKey, "reps", value)}
-              keyboardType="number-pad"
-            />
-          </Box>
-        </Box>
-      </Box>
-    );
   };
 
   const handleGoOn = () => {
@@ -315,7 +259,16 @@ const ManualStrengthTestScreen: FC = () => {
             {t("training.manualStrengthTest.barbellNote")}
           </Text>
 
-          {Object.keys(exercises).map((key) => renderExerciseSection(key))}
+          {Object.entries(exercises).map(([key, config]) => (
+            <ManualTestExerciseInputs
+              key={key}
+              exerciseKey={key}
+              label={config.label}
+              color={config.color}
+              input={inputs[key]}
+              onChange={(field, value) => updateInput(key, field, value)}
+            />
+          ))}
         </KeyboardAwareScrollView>
 
         <Box padding="l">

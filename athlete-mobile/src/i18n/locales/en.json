@@ -608,6 +608,7 @@
     "loginHeading": "Sign in",
     "loginDescription": "We send a code to your e-mail address. You do not need a password.",
     "noAccountYet": "No account yet?",
+    "or": "or",
     "registerHeading": "Create your account",
     "registerDescription": "You only need your e-mail address. We send you a code to confirm it.",
     "verifyEyebrow": "Almost there",

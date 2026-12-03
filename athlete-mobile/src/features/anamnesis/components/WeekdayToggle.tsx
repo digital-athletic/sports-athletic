@@ -1,19 +1,26 @@
+import { Box } from "@/theme/Box";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
-import { type FC } from "react";
-import { Pressable, StyleSheet } from "react-native";
+import { useIsLargeText } from "@/theme/useIsLargeText";
+import { type FC, useState } from "react";
+import { Pressable, StyleSheet, useWindowDimensions } from "react-native";
+
+// Seven days at large text leave no room for a label, so the row wraps after four.
+const LARGE_TEXT_COLUMNS = 4;
 
 type WeekdayToggleProps = {
   label: string;
   active: boolean;
   onPress: () => void;
+  width: number;
 };
 
-/** One day of the week row. All 7 share the row width. */
+/** One day of the week row. */
 export const WeekdayToggle: FC<WeekdayToggleProps> = ({
   label,
   active,
   onPress,
+  width,
 }) => {
   const { colors } = useTheme();
 
@@ -23,6 +30,7 @@ export const WeekdayToggle: FC<WeekdayToggleProps> = ({
       style={[
         styles.day,
         {
+          width,
           backgroundColor: active
             ? colors.primary
             : colors.surfaceContainerLowest,
@@ -45,10 +53,43 @@ export const WeekdayToggle: FC<WeekdayToggleProps> = ({
   );
 };
 
+type WeekdayRowProps = {
+  days: Omit<WeekdayToggleProps, "width">[];
+};
+
+/**
+ * The days of the week side by side, all equally wide. At large text the row
+ * wraps, and the days of the second row keep the width of the first.
+ */
+export const WeekdayRow: FC<WeekdayRowProps> = ({ days }) => {
+  const { spacing } = useTheme();
+  const window = useWindowDimensions();
+  const isLargeText = useIsLargeText();
+  const [rowWidth, setRowWidth] = useState(window.width - 2 * spacing.l);
+
+  const columns = isLargeText ? LARGE_TEXT_COLUMNS : days.length;
+  const dayWidth = Math.floor(
+    (rowWidth - spacing.xs * (columns - 1)) / columns,
+  );
+
+  return (
+    <Box
+      flexDirection="row"
+      flexWrap="wrap"
+      gap="xs"
+      onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}
+      testID="weekday-row"
+    >
+      {days.map((day) => (
+        <WeekdayToggle key={day.label} {...day} width={dayWidth} />
+      ))}
+    </Box>
+  );
+};
+
 const styles = StyleSheet.create({
   day: {
-    flex: 1,
-    height: 56,
+    minHeight: 56,
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 16,

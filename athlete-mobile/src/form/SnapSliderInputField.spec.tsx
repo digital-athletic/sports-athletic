@@ -1,3 +1,4 @@
+import { Dimensions } from "react-native";
 import { theme } from "../theme/theme";
 import { fireEvent, render } from "../utils/testUtils";
 
@@ -101,5 +102,29 @@ describe("SnapSliderInputField", () => {
 
     expect(getByRole("button", { name: "Two" })).toBeSelected();
     expect(getByRole("button", { name: "One" })).not.toBeSelected();
+  });
+});
+
+describe("SnapSliderInputField: large text", () => {
+  it("shows only the selected option above the slider", async () => {
+    // iOS Larger Text AX3.
+    const size = { width: 375, height: 667, scale: 2, fontScale: 2.643 };
+    Dimensions.set({ window: size, screen: size });
+    const sliderOptions = [
+      { value: 1, label: "One" },
+      { value: 2, label: "Two" },
+    ];
+
+    const { getByText, queryByText, queryAllByRole } = await render(
+      <SnapSliderInputField
+        startItem={1}
+        sliderOptions={sliderOptions}
+        onChange={jest.fn()}
+      />,
+    );
+
+    expect(getByText("Two")).toBeTruthy();
+    expect(queryByText("One")).toBeNull();
+    expect(queryAllByRole("button")).toHaveLength(0);
   });
 });

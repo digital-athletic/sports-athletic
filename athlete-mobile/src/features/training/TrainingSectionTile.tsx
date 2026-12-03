@@ -3,6 +3,7 @@ import { Text } from "@/theme/Text";
 import { TouchableBox } from "@/theme/TouchableBox";
 import { type FC } from "react";
 import { useTranslation } from "react-i18next";
+import { useWindowDimensions } from "react-native";
 import { type TrainingSectionType } from "./models/TrainingSection";
 import { SectionWeekBars } from "./SectionWeekBars";
 import { getPassedWeeksSinceDate } from "./utils/timeUtils";
@@ -11,6 +12,21 @@ import { getIntensityForSection } from "./utils/trainingSectionUtils";
 export const SECTION_TILE_WIDTH = 132;
 // The bars and the label split the tile height, so the tile needs its own.
 const SECTION_TILE_HEIGHT = 140;
+
+/**
+ * Returns the tile size for the system text size. The tile grows with the
+ * font scale, so the week numbers and the focus label keep their room at large text.
+ */
+export const useSectionTileSize = () => {
+  const { fontScale } = useWindowDimensions();
+  // Small text keeps the default size, so the bars stay large enough to read.
+  const scale = Math.max(1, fontScale);
+
+  return {
+    width: SECTION_TILE_WIDTH * scale,
+    height: SECTION_TILE_HEIGHT * scale,
+  };
+};
 
 interface TrainingSectionTileProps {
   section: TrainingSectionType;
@@ -30,11 +46,13 @@ export const TrainingSectionTile: FC<TrainingSectionTileProps> = ({
   const { t } = useTranslation();
   const weeksPassed = getPassedWeeksSinceDate(section.start);
   const intensity = getIntensityForSection(section.type);
+  const { width, height } = useSectionTileSize();
 
   return (
     <TouchableBox
-      width={SECTION_TILE_WIDTH}
-      height={SECTION_TILE_HEIGHT}
+      testID="training-section-tile"
+      width={width}
+      height={height}
       justifyContent="center"
       alignItems="center"
       paddingHorizontal="m"

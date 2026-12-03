@@ -110,6 +110,9 @@ export const PowerTest: FC<PowerTestChartProps> = ({ scale }) => {
           marginLeft: 10,
         }}
         labelsExtraHeight={30}
+        // The axis labels have fixed room, so they keep their size at large
+        // text sizes, like the drawn text of the other charts.
+        allowFontScaling={false}
         xAxisColor={chartColors.axisLine}
         yAxisColor={chartColors.axisLine}
         // Grid configuration

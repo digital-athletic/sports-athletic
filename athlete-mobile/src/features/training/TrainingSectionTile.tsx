@@ -30,9 +30,19 @@ export const TrainingSectionTile: FC<TrainingSectionTileProps> = ({
   const { t } = useTranslation();
   const weeksPassed = getPassedWeeksSinceDate(section.start);
   const intensity = getIntensityForSection(section.type);
+  const sectionName = t(`training.sections.${section.type}`);
+  const weeks = Array.from(
+    { length: section.numOfWeeks },
+    (_, i) => weekCount + i,
+  ).join(", ");
 
   return (
     <TouchableBox
+      accessibilityRole="button"
+      accessibilityLabel={t("training.status.sectionA11yLabel", {
+        weeks,
+        section: sectionName,
+      })}
       width={SECTION_TILE_WIDTH}
       height={SECTION_TILE_HEIGHT}
       justifyContent="center"
@@ -61,7 +71,7 @@ export const TrainingSectionTile: FC<TrainingSectionTileProps> = ({
           fontWeight={isActive ? "700" : "400"}
           color={isActive ? "primary" : "onSurface"}
         >
-          {t(`training.sections.${section.type}`)}
+          {sectionName}
         </Text>
       </Box>
     </TouchableBox>

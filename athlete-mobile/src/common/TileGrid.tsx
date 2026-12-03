@@ -1,5 +1,6 @@
 import { Box } from "@/theme/Box";
 import { useTheme } from "@/theme/theme";
+import { LARGE_TEXT_SCALE } from "@/theme/useIsLargeText";
 import {
   Children,
   createContext,
@@ -29,18 +30,30 @@ type TileGridProps = PropsWithChildren<{
   testID?: string;
 }>;
 
-/** Width of one cell, rounded down so pixel rounding never wraps a row. */
-const cellWidthFor = (width: number, gap: number): number => {
+/**
+ * Width of one cell, rounded down so pixel rounding never wraps a row. Large
+ * text widens the tiles, so a phone shows one column and a tablet fewer.
+ */
+const cellWidthFor = (
+  width: number,
+  gap: number,
+  fontScale: number,
+): number => {
+  const isLargeText = fontScale >= LARGE_TEXT_SCALE;
+  const maxTileWidth = isLargeText
+    ? MAX_TILE_WIDTH * fontScale
+    : MAX_TILE_WIDTH;
   const columns = Math.max(
-    MIN_COLUMNS,
-    Math.ceil((width + gap) / (MAX_TILE_WIDTH + gap)),
+    isLargeText ? 1 : MIN_COLUMNS,
+    Math.ceil((width + gap) / (maxTileWidth + gap)),
   );
   return Math.floor((width - gap * (columns - 1)) / columns);
 };
 
 /**
  * Grid of tiles or cards at phone tile size: two columns on a phone, more on
- * a tablet. The tiles fill the width of their cell.
+ * a tablet, one on a phone at large text. The tiles fill the width of their
+ * cell.
  */
 export const TileGrid: FC<TileGridProps> = ({ children, testID }) => {
   const { spacing } = useTheme();
@@ -52,7 +65,7 @@ export const TileGrid: FC<TileGridProps> = ({ children, testID }) => {
   const onLayout = (event: LayoutChangeEvent) =>
     setWidth(event.nativeEvent.layout.width);
 
-  const cellWidth = cellWidthFor(width, spacing.m);
+  const cellWidth = cellWidthFor(width, spacing.m, window.fontScale);
 
   return (
     <Box

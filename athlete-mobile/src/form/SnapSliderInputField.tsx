@@ -1,7 +1,6 @@
 import { Box } from "@/theme/Box";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
-import { useIsLargeText } from "@/theme/useIsLargeText";
 import { Slider } from "@expo/ui/community/slider";
 import { type FC, useState } from "react";
 import { Pressable } from "react-native";
@@ -18,38 +17,28 @@ type Props = {
 };
 
 const LABEL_HIT_SLOP = 12;
+const DOT_SIZE = 6;
 
-type OptionLabelsProps = {
-  options: Option[];
-  selectedIndex: number;
-  onSelect: (index: number) => void;
-};
-
-/** One tappable label per option, spread under the slider steps. */
-const OptionLabels: FC<OptionLabelsProps> = ({
-  options,
-  selectedIndex,
-  onSelect,
-}) => (
-  <Box flexDirection="row" justifyContent="space-between" marginTop="s">
-    {options.map((opt, idx) => {
-      const selected = idx === selectedIndex;
-      return (
-        <Pressable
-          key={opt.label + idx}
-          accessibilityRole="button"
-          accessibilityState={{ selected }}
-          hitSlop={LABEL_HIT_SLOP}
-          onPress={() => onSelect(idx)}
-        >
-          <Text variant="small" color={selected ? "primary" : undefined}>
-            {opt.label}
-          </Text>
-        </Pressable>
-      );
-    })}
-  </Box>
-);
+/**
+ * The label of the selected option, or a dot for every other option, so the
+ * row fits at any text size.
+ */
+const OptionMark: FC<{ label: string; selected: boolean }> = ({
+  label,
+  selected,
+}) =>
+  selected ? (
+    <Text variant="small" color="primary">
+      {label}
+    </Text>
+  ) : (
+    <Box
+      width={DOT_SIZE}
+      height={DOT_SIZE}
+      borderRadius="round"
+      backgroundColor="outlineVariant"
+    />
+  );
 
 export const SnapSliderInputField: FC<Props> = ({
   accessibilityLabel,
@@ -60,9 +49,6 @@ export const SnapSliderInputField: FC<Props> = ({
   step = 1,
 }) => {
   const { colors } = useTheme();
-  // At large text the labels under the slider no longer fit in one row, so
-  // only the selected one shows, above the slider.
-  const isLargeText = useIsLargeText();
 
   const [selectedIndex, setSelectedIndex] = useState<number>(startItem ?? 0);
 
@@ -82,11 +68,6 @@ export const SnapSliderInputField: FC<Props> = ({
   return (
     <Box>
       {descriptionText ? <Text variant="body">{descriptionText}</Text> : null}
-      {isLargeText && (
-        <Text variant="body" fontWeight="700" color="primary" marginTop="s">
-          {sliderOptions[selectedIndex].label}
-        </Text>
-      )}
       <Box marginTop="s" paddingHorizontal="m">
         <Slider
           accessibilityLabel={accessibilityLabel}
@@ -99,13 +80,28 @@ export const SnapSliderInputField: FC<Props> = ({
           thumbTintColor={colors.primary}
           value={selectedIndex}
         />
-        {!isLargeText && (
-          <OptionLabels
-            options={sliderOptions}
-            selectedIndex={selectedIndex}
-            onSelect={selectIndex}
-          />
-        )}
+        <Box
+          flexDirection="row"
+          justifyContent="space-between"
+          alignItems="center"
+          marginTop="s"
+        >
+          {sliderOptions.map((opt, idx) => {
+            const selected = idx === selectedIndex;
+            return (
+              <Pressable
+                key={opt.label + idx}
+                accessibilityRole="button"
+                accessibilityLabel={opt.label}
+                accessibilityState={{ selected }}
+                hitSlop={LABEL_HIT_SLOP}
+                onPress={() => selectIndex(idx)}
+              >
+                <OptionMark label={opt.label} selected={selected} />
+              </Pressable>
+            );
+          })}
+        </Box>
       </Box>
     </Box>
   );

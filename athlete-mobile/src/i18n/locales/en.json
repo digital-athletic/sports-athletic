@@ -423,6 +423,7 @@
     "status": {
       "week": "Week",
       "intensity": "Intensity",
+      "sectionA11yLabel": "Week {{weeks}}: {{section}}",
       "noSections": "You have no training phases right now"
     },
     "sections": {

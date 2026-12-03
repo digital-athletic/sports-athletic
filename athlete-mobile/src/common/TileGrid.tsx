@@ -1,6 +1,5 @@
 import { Box } from "@/theme/Box";
 import { useTheme } from "@/theme/theme";
-import { LARGE_TEXT_SCALE } from "@/theme/useIsLargeText";
 import {
   Children,
   createContext,
@@ -13,9 +12,8 @@ import {
 import { type LayoutChangeEvent, useWindowDimensions } from "react-native";
 
 // A tile never grows wider than on a large phone, so a tablet adds columns
-// instead of stretching two tiles.
+// instead of stretching two tiles. Larger text raises the limit by its scale.
 const MAX_TILE_WIDTH = 240;
-const MIN_COLUMNS = 2;
 
 const TileWidthContext = createContext<number | null>(null);
 
@@ -39,14 +37,8 @@ const cellWidthFor = (
   gap: number,
   fontScale: number,
 ): number => {
-  const isLargeText = fontScale >= LARGE_TEXT_SCALE;
-  const maxTileWidth = isLargeText
-    ? MAX_TILE_WIDTH * fontScale
-    : MAX_TILE_WIDTH;
-  const columns = Math.max(
-    isLargeText ? 1 : MIN_COLUMNS,
-    Math.ceil((width + gap) / (maxTileWidth + gap)),
-  );
+  const maxTileWidth = MAX_TILE_WIDTH * Math.max(1, fontScale);
+  const columns = Math.ceil((width + gap) / (maxTileWidth + gap));
   return Math.floor((width - gap * (columns - 1)) / columns);
 };
 

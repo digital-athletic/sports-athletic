@@ -1,12 +1,13 @@
 import { Box } from "@/theme/Box";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
-import { useIsLargeText } from "@/theme/useIsLargeText";
 import { type FC, useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions } from "react-native";
 
-// Seven days at large text leave no room for a label, so the row wraps after four.
-const LARGE_TEXT_COLUMNS = 4;
+// A day fits its two letter label, which grows with the text size, plus its
+// border and some space around the label, which do not.
+const DAY_LABEL_WIDTH = 24;
+const DAY_FRAME_WIDTH = 10;
 
 type WeekdayToggleProps = {
   label: string;
@@ -58,16 +59,21 @@ type WeekdayRowProps = {
 };
 
 /**
- * The days of the week side by side, all equally wide. At large text the row
- * wraps, and the days of the second row keep the width of the first.
+ * The days of the week side by side, all equally wide. When the days get too
+ * narrow for their labels the row wraps, and the days of the next row keep
+ * the width of the first.
  */
 export const WeekdayRow: FC<WeekdayRowProps> = ({ days }) => {
   const { spacing } = useTheme();
   const window = useWindowDimensions();
-  const isLargeText = useIsLargeText();
   const [rowWidth, setRowWidth] = useState(window.width - 2 * spacing.l);
 
-  const columns = isLargeText ? LARGE_TEXT_COLUMNS : days.length;
+  const minDayWidth =
+    DAY_LABEL_WIDTH * Math.max(1, window.fontScale) + DAY_FRAME_WIDTH;
+  const fittingDays = Math.floor(
+    (rowWidth + spacing.xs) / (minDayWidth + spacing.xs),
+  );
+  const columns = Math.min(days.length, Math.max(1, fittingDays));
   const dayWidth = Math.floor(
     (rowWidth - spacing.xs * (columns - 1)) / columns,
   );

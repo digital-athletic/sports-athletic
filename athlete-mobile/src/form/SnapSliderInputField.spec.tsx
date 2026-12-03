@@ -1,4 +1,3 @@
-import { Dimensions } from "react-native";
 import { theme } from "../theme/theme";
 import { fireEvent, render } from "../utils/testUtils";
 
@@ -21,9 +20,9 @@ describe("SnapSliderInputField", () => {
     { value: 3, label: "Three" },
   ];
 
-  it("renders labels and description", async () => {
+  it("renders the selected label, a dot for every other option, and the description", async () => {
     const onChange = jest.fn();
-    const { getByText } = await render(
+    const { getByRole, getByText, queryByText } = await render(
       <SnapSliderInputField
         startItem={1}
         sliderOptions={sliderOptions}
@@ -33,9 +32,10 @@ describe("SnapSliderInputField", () => {
     );
 
     expect(getByText("Select a value")).toBeTruthy();
-    expect(getByText("One")).toBeTruthy();
     expect(getByText("Two")).toBeTruthy();
-    expect(getByText("Three")).toBeTruthy();
+    expect(queryByText("One")).toBeNull();
+    expect(getByRole("button", { name: "One" })).toBeTruthy();
+    expect(getByRole("button", { name: "Three" })).toBeTruthy();
   });
 
   it("calls onChange once per new option while dragging", async () => {
@@ -58,10 +58,10 @@ describe("SnapSliderInputField", () => {
     expect(onChange).toHaveBeenCalledWith(2);
   });
 
-  it("selects an option and moves the thumb when its label is tapped", async () => {
+  it("selects an option and moves the thumb when its dot is tapped", async () => {
     const onChange = jest.fn();
 
-    const { getByLabelText, getByText } = await render(
+    const { getByLabelText, getByRole } = await render(
       <SnapSliderInputField
         startItem={0}
         sliderOptions={sliderOptions}
@@ -70,7 +70,7 @@ describe("SnapSliderInputField", () => {
       />,
     );
 
-    await fireEvent.press(getByText("Three"));
+    await fireEvent.press(getByRole("button", { name: "Three" }));
 
     expect(onChange).toHaveBeenCalledWith(3);
     expect(getByLabelText("slider").props.value).toBe(2);
@@ -102,29 +102,5 @@ describe("SnapSliderInputField", () => {
 
     expect(getByRole("button", { name: "Two" })).toBeSelected();
     expect(getByRole("button", { name: "One" })).not.toBeSelected();
-  });
-});
-
-describe("SnapSliderInputField: large text", () => {
-  it("shows only the selected option above the slider", async () => {
-    // iOS Larger Text AX3.
-    const size = { width: 375, height: 667, scale: 2, fontScale: 2.643 };
-    Dimensions.set({ window: size, screen: size });
-    const sliderOptions = [
-      { value: 1, label: "One" },
-      { value: 2, label: "Two" },
-    ];
-
-    const { getByText, queryByText, queryAllByRole } = await render(
-      <SnapSliderInputField
-        startItem={1}
-        sliderOptions={sliderOptions}
-        onChange={jest.fn()}
-      />,
-    );
-
-    expect(getByText("Two")).toBeTruthy();
-    expect(queryByText("One")).toBeNull();
-    expect(queryAllByRole("button")).toHaveLength(0);
   });
 });

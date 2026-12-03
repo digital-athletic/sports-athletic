@@ -162,3 +162,29 @@ describe("TileGrid: cell width for tiles", () => {
     expect(screen.getByText("null")).toBeTruthy();
   });
 });
+
+describe("TileGrid: large text", () => {
+  it.each([
+    { name: "one tile per row on a phone", gridWidth: 350, columns: 1 },
+    { name: "two tiles per row on a tablet", gridWidth: 984, columns: 2 },
+  ])("places $name", async ({ gridWidth, columns }) => {
+    // iOS Larger Text AX3.
+    const size = { width: 1024, height: 1366, scale: 2, fontScale: 2.643 };
+    Dimensions.set({ window: size, screen: size });
+
+    await render(
+      <TileGrid testID="grid">
+        <Text>Shoulder</Text>
+      </TileGrid>,
+    );
+    await fireEvent(
+      screen.getByTestId("grid"),
+      "layout",
+      generateLayoutEvent(gridWidth),
+    );
+
+    expect(screen.getByTestId("grid-cell")).toHaveStyle({
+      width: Math.floor((gridWidth - GAP * (columns - 1)) / columns),
+    });
+  });
+});

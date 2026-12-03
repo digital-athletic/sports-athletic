@@ -13,12 +13,16 @@ import { formatDateForDisplay } from "@/utils/date";
 import {
   buildRangeLineGeometry,
   type ChartSize,
+  labelColumnWidth,
+  type RangeBand,
   type RangeLineGeometry,
   type RangeLinePoint,
+  yTickValues,
 } from "./rangeLineChartUtils";
 
 type RangeLineChartProps = {
   points: RangeLinePoint[];
+  bands: RangeBand[];
   unit: string;
   testID?: string;
 };
@@ -35,6 +39,7 @@ const SIZES: Record<"phone" | "tablet", Sizes> = {
   tablet: { height: 320, fontSize: 15, lineWidth: 3.5, dotRadius: 6.5 },
 };
 const BAND_OPACITY = 0.18;
+const RANGE_LINE_WIDTH = 2;
 // The browser renders SVG text in a serif font unless the family is named.
 const AXIS_FONT_FAMILY = Platform.select({
   web: "system-ui, -apple-system, sans-serif",
@@ -52,30 +57,44 @@ const Bands: FC<Pick<PartProps, "geometry"> & { testID?: string }> = ({
 }) => {
   const { colors } = useTheme();
 
-  return geometry.bands.map((band) => (
-    <Rect
-      key={band.x}
-      x={band.x}
-      y={band.y}
-      width={band.width}
-      height={band.height}
-      fill={colors.success}
-      fillOpacity={BAND_OPACITY}
-      testID={testID && `${testID}-band`}
-    />
-  ));
+  // A band thinner than the range line would be invisible, e.g. for a range with equal start
+  // and end, so it is drawn as that line.
+  return geometry.bands.map((band) =>
+    band.height < RANGE_LINE_WIDTH ? (
+      <Line
+        key={band.x}
+        x1={band.x}
+        x2={band.x + band.width}
+        y1={band.y + band.height / 2}
+        y2={band.y + band.height / 2}
+        stroke={colors.success}
+        strokeWidth={RANGE_LINE_WIDTH}
+        testID={testID && `${testID}-band`}
+      />
+    ) : (
+      <Rect
+        key={band.x}
+        x={band.x}
+        y={band.y}
+        width={band.width}
+        height={band.height}
+        fill={colors.success}
+        fillOpacity={BAND_OPACITY}
+        testID={testID && `${testID}-band`}
+      />
+    ),
+  );
 };
 
-const YAxis: FC<PartProps & { unit: string; fontSize: number }> = ({
+const YAxis: FC<PartProps & { labels: string[]; fontSize: number }> = ({
   geometry,
   plot,
-  unit,
+  labels,
   fontSize,
 }) => {
-  const { i18n } = useTranslation();
   const { colors } = useTheme();
 
-  return geometry.yTicks.map((tick) => (
+  return geometry.yTicks.map((tick, index) => (
     <G key={tick.value}>
       <Line
         x1={0}
@@ -93,7 +112,7 @@ const YAxis: FC<PartProps & { unit: string; fontSize: number }> = ({
         fill={colors.onSurfaceVariant}
         textAnchor="end"
       >
-        {`${formatRangeNumber(tick.value, i18n.language)} ${unit}`}
+        {labels[index]}
       </Text>
     </G>
   ));
@@ -163,15 +182,16 @@ const ValueLine: FC<
 };
 
 /**
- * Values over time as a line with dots. The reference range of each stretch is a
- * light green band behind the line. Points must be ordered oldest first.
+ * Values over time as a line with dots and the reference ranges as light green bands
+ * behind the line. Points must be ordered oldest first.
  */
 export const RangeLineChart: FC<RangeLineChartProps> = ({
   points,
+  bands,
   unit,
   testID,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { breakpoints } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
   const [width, setWidth] = useState(0);
@@ -180,14 +200,16 @@ export const RangeLineChart: FC<RangeLineChartProps> = ({
 
   if (points.length === 0) return null;
 
-  // Room for the widest tick label, e.g. "10.35 s".
-  const paddingLeft = Math.ceil(fontSize * 5.5) + AXIS_LABEL_GAP;
+  const labels = yTickValues(points, bands).map(
+    (value) => `${formatRangeNumber(value, i18n.language)} ${unit}`,
+  );
+  const paddingLeft = labelColumnWidth(labels, fontSize) + AXIS_LABEL_GAP;
   const paddingBottom = fontSize * 2.5;
   const plot = {
     width: Math.max(width - paddingLeft - PLOT_PADDING_RIGHT, 0),
     height: height - PLOT_PADDING_TOP - paddingBottom,
   };
-  const geometry = buildRangeLineGeometry(points, plot);
+  const geometry = buildRangeLineGeometry(points, bands, plot);
 
   const handleLayout = (event: LayoutChangeEvent) =>
     setWidth(event.nativeEvent.layout.width);
@@ -209,7 +231,7 @@ export const RangeLineChart: FC<RangeLineChartProps> = ({
             <YAxis
               geometry={geometry}
               plot={plot}
-              unit={unit}
+              labels={labels}
               fontSize={fontSize}
             />
             <ValueLine

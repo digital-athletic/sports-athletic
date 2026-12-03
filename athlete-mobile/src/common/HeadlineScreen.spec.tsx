@@ -127,3 +127,40 @@ describe("HeadlineScreen: stack header", () => {
     expect(mockScreenOptions.mock.calls.at(-1)?.[0].headerShown).toBe(false);
   });
 });
+
+describe("HeadlineScreen: content width", () => {
+  it("caps the content and the footer button", async () => {
+    await render(
+      <HeadlineScreen
+        title="Sport"
+        heading="Your sport"
+        action={{ label: "Next", onPress: jest.fn() }}
+      />,
+    );
+
+    expect(screen.getByTestId("headline-screen-column")).toHaveStyle({
+      maxWidth: 640,
+    });
+    expect(screen.getByTestId("headline-screen-footer-column")).toHaveStyle({
+      maxWidth: 640,
+    });
+  });
+
+  it("keeps the full width when asked to", async () => {
+    await render(
+      <HeadlineScreen
+        title="Soreness"
+        heading="Muscle soreness"
+        fullWidth
+        action={{ label: "Next", onPress: jest.fn() }}
+      />,
+    );
+
+    expect(screen.getByTestId("headline-screen-column")).not.toHaveStyle({
+      maxWidth: 640,
+    });
+    expect(screen.getByTestId("headline-screen-footer-column")).not.toHaveStyle(
+      { maxWidth: 640 },
+    );
+  });
+});

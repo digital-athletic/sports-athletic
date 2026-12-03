@@ -3,7 +3,6 @@ import { daysBetweenISODates, type ISODateString } from "@/utils/date";
 export type RangeLinePoint = {
   date: ISODateString;
   value: number;
-  range: { rangeStart: number; rangeEnd: number } | null;
 };
 
 export type ChartSize = { width: number; height: number };
@@ -16,18 +15,33 @@ export type RangeLineGeometry = {
 
 type Range = { rangeStart: number; rangeEnd: number };
 
+/** A reference range between two dates, e.g. from a birthday to the date of the last value. */
+export type RangeBand = {
+  from: ISODateString;
+  to: ISODateString;
+  range: Range;
+};
+
 const Y_TICK_COUNT = 4;
 const Y_PADDING_SHARE = 0.1;
+// SVG text cannot be measured before it is drawn, so the label width is estimated with a
+// character width that is generous for the digits and lower case letters of the system font.
+const CHAR_WIDTH_SHARE = 0.6;
 
-/** Lowest and highest value shown, widened to a spread of 2 when all values are equal. */
-function valueExtent(points: RangeLinePoint[]): { min: number; max: number } {
-  const shown = points.flatMap(({ value, range }) =>
-    range ? [value, range.rangeStart, range.rangeEnd] : [value],
-  );
+/** Lowest and highest value shown. Equal values are widened by 10 percent, and values of 0 show 0 to 1. */
+function valueExtent(
+  points: RangeLinePoint[],
+  bands: RangeBand[],
+): { min: number; max: number } {
+  const shown = [
+    ...points.map(({ value }) => value),
+    ...bands.flatMap(({ range }) => [range.rangeStart, range.rangeEnd]),
+  ];
   const min = Math.min(...shown);
   const max = Math.max(...shown);
-  if (min === max) return { min: min - 1, max: max + 1 };
-  return { min, max };
+  if (min !== max) return { min, max };
+  if (min === 0) return { min: 0, max: 1 };
+  return { min: min - Math.abs(min) / 10, max: max + Math.abs(max) / 10 };
 }
 
 /** Horizontal positions by date, or by index when all points share one date. */
@@ -45,36 +59,18 @@ function xPositions(points: RangeLinePoint[], width: number): number[] {
   });
 }
 
-function isSameRange(a: Range | null, b: Range | null): boolean {
-  if (a === null || b === null) return a === b;
-  return a.rangeStart === b.rangeStart && a.rangeEnd === b.rangeEnd;
-}
-
-/** Index ranges [first, last] of neighbouring points that have the same range. */
-function stretchesOfEqualRange(points: RangeLinePoint[]): [number, number][] {
-  const stretches: [number, number][] = [];
-  points.forEach((point, index) => {
-    const last = stretches[stretches.length - 1];
-    if (last && isSameRange(points[last[0]].range, point.range)) {
-      last[1] = index;
-      return;
-    }
-    stretches.push([index, index]);
-  });
-  return stretches;
-}
-
 /**
- * Positions in a chart of the given size for points ordered oldest first.
+ * Positions in a chart of the given size for points ordered oldest first and bands between their dates.
  * The y axis covers every value and range bound plus 10 percent, a larger value is higher up.
  */
 export function buildRangeLineGeometry(
   points: RangeLinePoint[],
+  bands: RangeBand[],
   size: ChartSize,
 ): RangeLineGeometry {
   if (points.length === 0) return { line: [], bands: [], yTicks: [] };
 
-  const { min, max } = valueExtent(points);
+  const { min, max } = valueExtent(points, bands);
   const padding = (max - min) * Y_PADDING_SHARE;
   const domainMin = min - padding;
   const domainSpan = max + padding - domainMin;
@@ -87,22 +83,46 @@ export function buildRangeLineGeometry(
     y: toY(point.value),
   }));
 
-  const bands = stretchesOfEqualRange(points).flatMap(([first, last]) => {
-    const range = points[first].range;
-    if (range === null) return [];
+  const firstDate = points[0].date;
+  const spanDays = daysBetweenISODates(
+    firstDate,
+    points[points.length - 1].date,
+  );
+  const toX = (date: ISODateString): number =>
+    (size.width * daysBetweenISODates(firstDate, date)) / spanDays;
 
-    const x = first === 0 ? 0 : (xs[first - 1] + xs[first]) / 2;
-    const right =
-      last === points.length - 1 ? size.width : (xs[last] + xs[last + 1]) / 2;
+  const bandRects = bands.map(({ from, to, range }) => {
+    // Points on one date have no time span, so their band covers the whole width.
+    const x = spanDays === 0 ? 0 : toX(from);
+    const right = spanDays === 0 ? size.width : toX(to);
     const top = toY(Math.max(range.rangeStart, range.rangeEnd));
     const bottom = toY(Math.min(range.rangeStart, range.rangeEnd));
-    return [{ x, width: right - x, y: top, height: bottom - top }];
+    return { x, width: right - x, y: top, height: bottom - top };
   });
 
-  const yTicks = Array.from({ length: Y_TICK_COUNT }, (_, index) => {
-    const value = max - ((max - min) * index) / (Y_TICK_COUNT - 1);
-    return { y: toY(value), value };
-  });
+  const yTicks = yTickValues(points, bands).map((value) => ({
+    y: toY(value),
+    value,
+  }));
 
-  return { line, bands, yTicks };
+  return { line, bands: bandRects, yTicks };
+}
+
+/** The y tick values from the highest to the lowest, for points that are not empty. */
+export function yTickValues(
+  points: RangeLinePoint[],
+  bands: RangeBand[],
+): number[] {
+  const { min, max } = valueExtent(points, bands);
+  // Counting up from min keeps the lowest tick exactly at min, so it never rounds to "-0".
+  return Array.from(
+    { length: Y_TICK_COUNT },
+    (_, index) =>
+      min + ((max - min) * (Y_TICK_COUNT - 1 - index)) / (Y_TICK_COUNT - 1),
+  );
+}
+
+export function labelColumnWidth(labels: string[], fontSize: number): number {
+  const longest = Math.max(...labels.map((label) => label.length));
+  return Math.ceil(longest * fontSize * CHAR_WIDTH_SHARE);
 }

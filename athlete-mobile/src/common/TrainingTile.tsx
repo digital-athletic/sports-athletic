@@ -1,8 +1,9 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { type FC } from "react";
+import { type FC, useState } from "react";
 import {
   Image,
   type ImageSourcePropType,
+  type LayoutChangeEvent,
   Pressable,
   StyleSheet,
 } from "react-native";
@@ -14,6 +15,7 @@ import { Box } from "@/theme/Box";
 import { Text } from "@/theme/Text";
 
 const SHADE = ["transparent", "rgba(0, 0, 0, 0.75)"] as const;
+const SHADE_PER_TEXT_HEIGHT = 1.5;
 const ASPECT_RATIO = 1.1;
 
 interface TrainingTileProps {
@@ -27,7 +29,10 @@ interface TrainingTileProps {
 }
 
 /** The photo under a dark shade. */
-const TilePhoto: FC<{ image: ImageSourcePropType }> = ({ image }) => (
+const TilePhoto: FC<{ image: ImageSourcePropType; textHeight: number }> = ({
+  image,
+  textHeight,
+}) => (
   <>
     <Image
       source={image}
@@ -35,17 +40,26 @@ const TilePhoto: FC<{ image: ImageSourcePropType }> = ({ image }) => (
       resizeMode="cover"
       accessibilityIgnoresInvertColors
     />
-    <LinearGradient colors={SHADE} style={styles.shade} />
+    <LinearGradient
+      colors={SHADE}
+      style={[styles.shade, { minHeight: textHeight * SHADE_PER_TEXT_HEIGHT }]}
+    />
   </>
 );
 
 type TileTextProps = Pick<TrainingTileProps, "title" | "description"> & {
   onPhoto: boolean;
+  onLayout: (event: LayoutChangeEvent) => void;
 };
 
 /** Title and description, white on a photo and grey on a card. */
-const TileText: FC<TileTextProps> = ({ title, description, onPhoto }) => (
-  <Box>
+const TileText: FC<TileTextProps> = ({
+  title,
+  description,
+  onPhoto,
+  onLayout,
+}) => (
+  <Box onLayout={onLayout}>
     {/* Long German compounds carry soft hyphens in the translation, so
         they break between syllables in a narrow tile. */}
     <Text
@@ -71,8 +85,8 @@ const TileText: FC<TileTextProps> = ({ title, description, onPhoto }) => (
 
 /**
  * Tile that opens a training, with its title on a photo or below a large icon.
- * An icon tile is at least as tall as a photo tile and grows with its text, so
- * a long German title stays below the icon.
+ * The tile keeps the photo proportions at least and grows with its text, so a
+ * long German title or large text stays inside it.
  */
 export const TrainingTile: FC<TrainingTileProps> = ({
   title,
@@ -83,21 +97,18 @@ export const TrainingTile: FC<TrainingTileProps> = ({
   testID,
 }) => {
   const tileWidth = useTileWidth();
+  const [textHeight, setTextHeight] = useState(0);
   const accessibilityLabel = description ? `${title}, ${description}` : title;
 
   return (
     <Pressable
       onPress={onPress}
-      style={
-        image
-          ? styles.photoTile
-          : [
-              styles.iconTile,
-              tileWidth !== null && {
-                minHeight: Math.round(tileWidth / ASPECT_RATIO),
-              },
-            ]
-      }
+      style={[
+        styles.tile,
+        tileWidth !== null && {
+          minHeight: Math.round(tileWidth / ASPECT_RATIO),
+        },
+      ]}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       testID={testID}
@@ -110,7 +121,7 @@ export const TrainingTile: FC<TrainingTileProps> = ({
         borderColor="outlineVariant"
         borderWidth={image ? 0 : 1.5}
       >
-        {image && <TilePhoto image={image} />}
+        {image && <TilePhoto image={image} textHeight={textHeight} />}
         <Box flexGrow={1} justifyContent="flex-end" padding="m" gap="s">
           {!image && icon && (
             <Box flexGrow={1} alignItems="center" justifyContent="center">
@@ -121,6 +132,7 @@ export const TrainingTile: FC<TrainingTileProps> = ({
             title={title}
             description={description}
             onPhoto={image !== undefined}
+            onLayout={(event) => setTextHeight(event.nativeEvent.layout.height)}
           />
         </Box>
       </Box>
@@ -129,12 +141,8 @@ export const TrainingTile: FC<TrainingTileProps> = ({
 };
 
 const styles = StyleSheet.create({
-  photoTile: {
-    width: "100%",
-    aspectRatio: ASPECT_RATIO,
-  },
-  // Fills the row height, so icon tiles next to each other end level.
-  iconTile: {
+  // Fills the row height, so tiles next to each other end level.
+  tile: {
     width: "100%",
     flexGrow: 1,
   },

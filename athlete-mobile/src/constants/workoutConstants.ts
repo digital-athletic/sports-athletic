@@ -2,7 +2,7 @@ import { type SilhouetteRegionId } from "@/bodyParts/silhouette/types";
 import { type Side } from "@/bodyParts/types";
 import { I18nKey } from "@/i18n";
 import { type LevelTagSchemaType } from "@/schemas/common.schema";
-import { Route } from "expo-router";
+import { RoutePath } from "expo-router";
 import { ImageSourcePropType } from "react-native";
 import { SharedConstants } from "./sharedConstants";
 
@@ -52,7 +52,7 @@ const SKILL_TREES = [
   "PREV",
   "PREVKG",
   "SA",
-  "SASPEZIAL",
+  "SAS",
   "SK",
   "SKKG",
   "SWR1",
@@ -94,7 +94,7 @@ const SECTION_ORDER = [
   "SWR2",
   "SWR2KG",
   "MAX",
-  "MAX_KRAFT",
+  "MAX_STRENGTH",
   "SK",
   "SKKG",
   "SA",
@@ -153,10 +153,11 @@ const MUSCLES = [
 
 const BIG_MUSCLES = [
   "CHEST",
+  "UPPER_BACK",
   "LATISSIMUS",
+  "QUADRICEPS",
   "GLUTES",
-  "INNER_THIGH",
-  "OUTER_THIGH",
+  "HAMSTRINGS",
 ];
 
 export type WorkoutRegion = "UPPER_BODY" | "LOWER_BODY" | "CORE";
@@ -262,7 +263,7 @@ export type SectionTypes =
   | "SWR2"
   | "SWR2KG"
   | "MAX"
-  | "MAX_KRAFT"
+  | "MAX_STRENGTH"
   | "SK"
   | "SKKG"
   | "SAKG"
@@ -273,7 +274,7 @@ const SKILL_TYPES = {
   SWR1KG: "SWR1KG",
   SWR2: "SWR2",
   SWR2KG: "SWR2KG",
-  MAX_KRAFT: "MAX_KRAFT",
+  MAX_STRENGTH: "MAX_STRENGTH",
   SK: "SK",
   SKKG: "SKKG",
   SA: "SA",
@@ -320,6 +321,10 @@ const DAILY_TRAINING_FOCUS_IMAGES: Partial<
   COMBINED: require("../../assets/img/dailyTrainingFocuses/strength-endurance.jpg"),
 };
 
+export type AthleticWarmupType =
+  | "ATHLETIK_WARMUP_10_15"
+  | "ATHLETIK_WARMUP_20_25";
+
 export type TileSilhouette = {
   side: Side;
   regions: readonly SilhouetteRegionId[];
@@ -339,13 +344,13 @@ export type TileData = {
       focus?: string;
     };
   };
+  testID?: string;
   navigate: {
-    key: Route;
+    key: RoutePath;
     params?: {
-      type: SkillTypes | "PLAN" | "TEST_WORKOUT";
+      type: SkillTypes | AthleticWarmupType | "PLAN" | "TEST_WORKOUT";
       weekday?: number;
       sectionIndex?: number;
-      originPath?: string;
       sectionType?: SectionTypes;
       sectionCardioType?: CardioTypes;
       trainingFocus?: FocusType;
@@ -389,6 +394,27 @@ export const QUICKSTART_TILES: TileData[] = [
     title: "training.quickstart.QUICKSTART_COOL_DOWN",
     description: { text: "training.quickstart.QUICKSTART_COOL_DOWN_DESC" },
     navigate: { key: "/training/muscle-soreness", params: { type: "CD" } },
+  },
+];
+
+export const ATHLETIC_WARMUP_TILES: TileData[] = [
+  {
+    title: "training.athleticWarmup.SHORT_TITLE",
+    description: { text: "training.athleticWarmup.SHORT_DESC" },
+    testID: "athletic-warmup-short-tile",
+    navigate: {
+      key: "/training/muscle-soreness",
+      params: { type: "ATHLETIK_WARMUP_10_15" },
+    },
+  },
+  {
+    title: "training.athleticWarmup.LONG_TITLE",
+    description: { text: "training.athleticWarmup.LONG_DESC" },
+    testID: "athletic-warmup-long-tile",
+    navigate: {
+      key: "/training/muscle-soreness",
+      params: { type: "ATHLETIK_WARMUP_20_25" },
+    },
   },
 ];
 
@@ -955,22 +981,8 @@ const MAX_VALUE_CONVERSION_FACTORS: Record<MaxValueTypeName, number> = {
   oneSidedLowerSupported: 0.3,
 };
 
-const INCLINE_BENCH_CONVERSION_FACTORS = {
-  barbell: 0.9,
-  dumbbellPerHand: 0.3825,
-} as const;
-
-const NO_INCREASE_WORKOUT_PLAN_TYPE = ["WU", "CD", "MOB", "BR", "TEST_WORKOUT"];
-
-const NO_INCREASE_SKILL_TYPE = [
-  "WU",
-  "WUSKSA",
-  "WUSPEZIAL",
-  "CD",
-  "MOB",
-  "BR",
-  "TEST",
-];
+// Short workout templates set this with their progression field.
+const NO_INCREASE_SKILL_TYPE = ["WUSKSA", "WUSPEZIAL", "TEST"];
 
 const IGNORE_SORENESS_SKILLS = ["WU", "WUSKSA", "CD", "MOB", "BR"];
 
@@ -1009,133 +1021,135 @@ type LevelToDifficulty = Record<LevelTag, DifficultyToWeight>;
 type AgeGroupToLevel = Record<AgeGroupTag, Partial<LevelToDifficulty>>;
 
 // Max strength starts at 16, so adolescents and adults share one table.
-const MAX_KRAFT_REPETITIONS_PER_LEVEL_AND_WEIGHT: Partial<LevelToDifficulty> = {
-  ADVANCED: {
-    EASY: {
-      65: 3,
-      67.5: 3,
-      70: 3,
-      72.5: 2,
-      75: 2,
-      77.5: 2,
-      80: 1,
-    },
-    MEDIUM: {
-      65: 5,
-      67.5: 5,
-      70: 5,
-      72.5: 3,
-      75: 3,
-      77.5: 3,
-      80: 2,
-    },
-    HARD: {
-      65: 6,
-      67.5: 6,
-      70: 6,
-      72.5: 5,
-      75: 5,
-      77.5: 5,
-      80: 3,
-    },
-  },
-  PROFESSIONAL: {
-    EASY: {
-      65: 5,
-      67.5: 5,
-      70: 5,
-      72.5: 3,
-      75: 3,
-      77.5: 3,
-      80: 2,
-      82.5: 1,
-      85: 1,
-    },
-    MEDIUM: {
-      65: 6,
-      67.5: 6,
-      70: 6,
-      72.5: 5,
-      75: 5,
-      77.5: 5,
-      80: 3,
-      82.5: 2,
-      85: 2,
-      87.5: 1,
-      90: 1,
-    },
-    HARD: {
-      75: 6,
-      77.5: 6,
-      80: 5,
-      82.5: 3,
-      85: 3,
-      87.5: 2,
-      90: 2,
-    },
-  },
-};
-
-const MAX_KRAFT_REPETITIONS_PER_AGE_LEVEL_AND_WEIGHT: Partial<AgeGroupToLevel> =
+const MAX_STRENGTH_REPETITIONS_PER_LEVEL_AND_WEIGHT: Partial<LevelToDifficulty> =
   {
-    ADOLESCENT: MAX_KRAFT_REPETITIONS_PER_LEVEL_AND_WEIGHT,
-    ADULT: MAX_KRAFT_REPETITIONS_PER_LEVEL_AND_WEIGHT,
+    ADVANCED: {
+      EASY: {
+        65: 3,
+        67.5: 3,
+        70: 3,
+        72.5: 2,
+        75: 2,
+        77.5: 2,
+        80: 1,
+      },
+      MEDIUM: {
+        65: 5,
+        67.5: 5,
+        70: 5,
+        72.5: 3,
+        75: 3,
+        77.5: 3,
+        80: 2,
+      },
+      HARD: {
+        65: 6,
+        67.5: 6,
+        70: 6,
+        72.5: 5,
+        75: 5,
+        77.5: 5,
+        80: 3,
+      },
+    },
+    PROFESSIONAL: {
+      EASY: {
+        65: 5,
+        67.5: 5,
+        70: 5,
+        72.5: 3,
+        75: 3,
+        77.5: 3,
+        80: 2,
+        82.5: 1,
+        85: 1,
+      },
+      MEDIUM: {
+        65: 6,
+        67.5: 6,
+        70: 6,
+        72.5: 5,
+        75: 5,
+        77.5: 5,
+        80: 3,
+        82.5: 2,
+        85: 2,
+        87.5: 1,
+        90: 1,
+      },
+      HARD: {
+        75: 6,
+        77.5: 6,
+        80: 5,
+        82.5: 3,
+        85: 3,
+        87.5: 2,
+        90: 2,
+      },
+    },
   };
 
-const MAX_KRAFT_REPETITIONS_WARMUP = [
+const MAX_STRENGTH_REPETITIONS_PER_AGE_LEVEL_AND_WEIGHT: Partial<AgeGroupToLevel> =
+  {
+    ADOLESCENT: MAX_STRENGTH_REPETITIONS_PER_LEVEL_AND_WEIGHT,
+    ADULT: MAX_STRENGTH_REPETITIONS_PER_LEVEL_AND_WEIGHT,
+  };
+
+const MAX_STRENGTH_REPETITIONS_WARMUP = [
   { level: "WARMUP", repetitions: 6 },
   { level: "WARMUP", repetitions: 5 },
 ];
 
-type MaxKraftSet = { startWeight: number; maximumWeight: number };
+type MaxStrengthSet = { startWeight: number; maximumWeight: number };
 
-const MAX_KRAFT_ADVANCED_SETS: MaxKraftSet[] = [
+const MAX_STRENGTH_ADVANCED_SETS: MaxStrengthSet[] = [
   { startWeight: 70, maximumWeight: 70 },
   { startWeight: 72.5, maximumWeight: 75 },
   { startWeight: 75, maximumWeight: 80 },
 ];
 
 // Max strength is not meant for beginners; they get the Advanced sets.
-const MAX_KRAFT_SETS_PER_USER_LEVEL: Record<LevelTag, MaxKraftSet[]> = {
+const MAX_STRENGTH_SETS_PER_USER_LEVEL: Record<LevelTag, MaxStrengthSet[]> = {
   PROFESSIONAL: [
     { startWeight: 75, maximumWeight: 75 },
     { startWeight: 77.5, maximumWeight: 80 },
     { startWeight: 80, maximumWeight: 85 },
     { startWeight: 80, maximumWeight: 90 },
   ],
-  ADVANCED: MAX_KRAFT_ADVANCED_SETS,
-  BEGINNER: MAX_KRAFT_ADVANCED_SETS,
+  ADVANCED: MAX_STRENGTH_ADVANCED_SETS,
+  BEGINNER: MAX_STRENGTH_ADVANCED_SETS,
 };
 
-const MAX_KRAFT_FLOOR_WEIGHT_PERCENTAGE = 65;
+const MAX_STRENGTH_FLOOR_WEIGHT_PERCENTAGE = 65;
 
 const SPORTS_SORTED = [
-  "HANDBALL_SPORT",
-  "FOOTBALL_SPORT",
-  "VOLLEYBALL_SPORT",
-  "BASKETBALL_SPORT",
-  "ICE_HOCKEY_SPORT",
-  "HOCKEY_SPORT",
-  "AMERICAN_FOOTBALL_SPORT",
-  "RUGBY_SPORT",
-  "OTHER_SPORT",
+  "SPORT_HANDBALL",
+  "SPORT_FOOTBALL",
+  "SPORT_VOLLEYBALL",
+  "SPORT_BASKETBALL",
+  "SPORT_ICE_HOCKEY",
+  "SPORT_HOCKEY",
+  "SPORT_AMERICAN_FOOTBALL",
+  "SPORT_RUGBY",
+  "SPORT_OTHER",
 ] as const;
 
 const SPORTS = {
-  HANDBALL_SPORT: "HANDBALL_SPORT",
-  FOOTBALL_SPORT: "FOOTBALL_SPORT",
-  VOLLEYBALL_SPORT: "VOLLEYBALL_SPORT",
-  BASKETBALL_SPORT: "BASKETBALL_SPORT",
-  ICE_HOCKEY_SPORT: "ICE_HOCKEY_SPORT",
-  HOCKEY_SPORT: "HOCKEY_SPORT",
-  AMERICAN_FOOTBALL_SPORT: "AMERICAN_FOOTBALL_SPORT",
-  RUGBY_SPORT: "RUGBY_SPORT",
-  OTHER_SPORT: "OTHER_SPORT",
+  SPORT_HANDBALL: "SPORT_HANDBALL",
+  SPORT_FOOTBALL: "SPORT_FOOTBALL",
+  SPORT_VOLLEYBALL: "SPORT_VOLLEYBALL",
+  SPORT_BASKETBALL: "SPORT_BASKETBALL",
+  SPORT_ICE_HOCKEY: "SPORT_ICE_HOCKEY",
+  SPORT_HOCKEY: "SPORT_HOCKEY",
+  SPORT_AMERICAN_FOOTBALL: "SPORT_AMERICAN_FOOTBALL",
+  SPORT_RUGBY: "SPORT_RUGBY",
+  SPORT_OTHER: "SPORT_OTHER",
 } as const;
 
 export const WorkoutConstants = {
   AGE_GROUPS,
   AGE_GROUPS_MAX_AGE,
+  ATHLETIC_WARMUP_TILES,
   BIG_MUSCLES,
   DAILY_TRAINING_FOCUS_IMAGES,
   DEACTIVATED_EQUIPMENT,
@@ -1145,19 +1159,17 @@ export const WorkoutConstants = {
   EXERCISE_DIRECTIONS,
   EXERCISING_BENCH_EXERCISES,
   HEART_RATE_DEFAULT_AGE,
-  INCLINE_BENCH_CONVERSION_FACTORS,
   IGNORE_SORENESS_SKILLS,
   LEVELS,
-  MAX_KRAFT_FLOOR_WEIGHT_PERCENTAGE,
-  MAX_KRAFT_REPETITIONS_PER_AGE_LEVEL_AND_WEIGHT,
-  MAX_KRAFT_REPETITIONS_WARMUP,
-  MAX_KRAFT_SETS_PER_USER_LEVEL,
+  MAX_STRENGTH_FLOOR_WEIGHT_PERCENTAGE,
+  MAX_STRENGTH_REPETITIONS_PER_AGE_LEVEL_AND_WEIGHT,
+  MAX_STRENGTH_REPETITIONS_WARMUP,
+  MAX_STRENGTH_SETS_PER_USER_LEVEL,
   MAX_VALUE_CONVERSION_FACTORS,
   MAX_VALUE_TYPES,
   MAX_VALUES_EXPIRATION_TIME_IN_MS,
   MUSCLES,
   NO_INCREASE_SKILL_TYPE,
-  NO_INCREASE_WORKOUT_PLAN_TYPE,
   PAUSE_EXERCISE_ID,
   PREVENTION_TILES,
   QUICKSTART_TILES,

@@ -6,10 +6,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "pnpm generate:notice && tsc -b && vite build",
+    "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc -b",
+    "test": "vitest run",
     "test:e2e": "playwright test",
     "start": "node server.js",
     "generate:sbom": "node scripts/generate-sbom.mjs",
@@ -17,16 +18,16 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.86.0",
-    "express": "5.2.1",
+    "express": "5.3.0",
     "i18next": "25.6.2",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "react-i18next": "16.3.2",
-    "react-router": "^8.2.0"
+    "react-router": "^8.4.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
-    "@playwright/test": "^1.62.1",
+    "@playwright/test": "1.62.1",
     "@tailwindcss/vite": "^4.1.17",
     "@types/node": "^24.10.1",
     "@types/react": "~19.2.0",
@@ -39,7 +40,11 @@
     "tailwindcss": "^4.1.17",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
-    "vite": "^7.3.5"
+    "vite": "^7.3.7",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": "24.x"
   },
   "packageManager": "pnpm@11.15.0+sha512.266f8957a30d2be6e9468e5e66bcdedd35a794175f71b067ba8504d686cce1d0c0f429b33c323c3c569ad4891e667574a49ff71d1b89a22cc66f13c65818c578"
 }

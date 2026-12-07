@@ -28,6 +28,7 @@ import {
   EXERCISE_DIRECTIONS_VALUES_MAP,
   MaxValuesType,
 } from "../models/MaxValues";
+import type { BlockValues } from "@/schemas/aiwl.schema";
 import type { SkillCode } from "@/schemas/generator.schema";
 import { TrainingTimeType } from "../models/Training";
 import { UserExerciseDataType } from "../models/UserExerciseData";
@@ -66,27 +67,21 @@ const getMaxValueType = (exercise: ExerciseType): MaxValueTypeName => {
   if (!isOneSided) {
     return isDumbbell ? MAX_VALUE_TYPES.DUMBBELLS : MAX_VALUE_TYPES.BARBELL;
   }
-  if (isDumbbell) {
-    return isUpperBody
-      ? MAX_VALUE_TYPES.ONE_SIDED_UPPER
-      : MAX_VALUE_TYPES.ONE_SIDED_LOWER;
+  if (isUpperBody) {
+    return MAX_VALUE_TYPES.ONE_SIDED_UPPER;
   }
-  return MAX_VALUE_TYPES.ONE_SIDED_BARBELL;
+  return isDumbbell
+    ? MAX_VALUE_TYPES.ONE_SIDED_LOWER
+    : MAX_VALUE_TYPES.ONE_SIDED_BARBELL;
 };
 
-/** Share of the movement direction's barbell 1RM that applies to the exercise. */
-const getConversionFactor = (exercise: ExerciseType) => {
-  const equipment = getTagValues(exercise.tags, TagGroups.EQUIPMENT);
-  const isDumbbell = equipment.includes(WorkoutConstants.EQUIPMENT.DUMBBELL);
-  const directions = getTagValues(exercise.tags, TagGroups.EXERCISE_DIRECTION);
-  if (isInclineBenchPress(equipment, directions)) {
-    const factors = WorkoutConstants.INCLINE_BENCH_CONVERSION_FACTORS;
-    return isDumbbell ? factors.dumbbellPerHand : factors.barbell;
-  }
-  return WorkoutConstants.MAX_VALUE_CONVERSION_FACTORS[
-    getMaxValueType(exercise)
-  ];
-};
+/**
+ * Share of the movement direction's barbell 1RM that applies to the exercise:
+ * the factor the catalog authors for it, else the generic equipment conversion.
+ */
+const getConversionFactor = (exercise: ExerciseType) =>
+  exercise.conversionFactor ??
+  WorkoutConstants.MAX_VALUE_CONVERSION_FACTORS[getMaxValueType(exercise)];
 
 /**
  * Returns the equipment adjusted max of the exercise, derived from the barbell
@@ -126,6 +121,14 @@ const roundToStepTiesDown = (value: number, step: number) => {
   return value - lower > step / 2 + ROUNDING_TOLERANCE ? lower + step : lower;
 };
 
+const EMPTY_BAR_WEIGHT = 20;
+export const STRENGTH_TEST_SKILL = "TEST";
+
+const isBarbell = (exercise: Pick<ExerciseType, "tags"> | undefined) =>
+  getTagValues(exercise?.tags ?? [], TagGroups.EQUIPMENT).includes(
+    WorkoutConstants.EQUIPMENT.BARBELL,
+  );
+
 const getWeightRoundingStep = (
   value: number,
   exercise: Pick<ExerciseType, "tags"> | undefined,
@@ -134,19 +137,18 @@ const getWeightRoundingStep = (
   if (equipment.includes(WorkoutConstants.EQUIPMENT.DUMBBELL)) {
     return value > 10 ? 2 : 1;
   }
-  if (equipment.includes(WorkoutConstants.EQUIPMENT.BARBELL)) {
-    return 2.5;
-  }
-  return 1;
+  return isBarbell(exercise) ? 2.5 : 1;
 };
 
 /**
  * Rounds a load by the exercise's equipment: dumbbell per hand 1 kg (2 kg above
- * 10 kg), barbell total load 2.5 kg, other weights 1 kg. Exact ties round down.
+ * 10 kg), barbell total load 2.5 kg and at least the empty bar, other weights
+ * 1 kg. Exact ties round down. Strength test loads skip the empty bar minimum.
  */
 export const roundWeightValue = (
   value: number,
   exercise: Pick<ExerciseType, "tags"> | undefined,
+  { emptyBarMinimum = true }: { emptyBarMinimum?: boolean } = {},
 ) => {
   if (!isFinite(value)) {
     Logger.logError(
@@ -154,8 +156,53 @@ export const roundWeightValue = (
     );
     return 0;
   }
-  return roundToStepTiesDown(value, getWeightRoundingStep(value, exercise));
+  const rounded = roundToStepTiesDown(
+    value,
+    getWeightRoundingStep(value, exercise),
+  );
+  return emptyBarMinimum && isBarbell(exercise)
+    ? Math.max(rounded, EMPTY_BAR_WEIGHT)
+    : rounded;
 };
+
+const isDoneSet = (entry: UserExerciseDataType) =>
+  entry.completed === true && entry.skipped !== true;
+
+const isStrengthTestSet = (entry: UserExerciseDataType) =>
+  entry.skill === STRENGTH_TEST_SKILL || entry.repetition === -1;
+
+const movedWeightOfSet = (
+  entry: UserExerciseDataType,
+  exercisesData: ExerciseType[],
+  maxValues: MaxValuesType,
+) => {
+  if (!isDoneSet(entry) || isStrengthTestSet(entry)) return 0;
+  if (isPauseExercise(entry.exerciseId)) return 0;
+  if (!entry.weight || !entry.repetition) return 0;
+  const exercise = exercisesData.find((e) => e.id === entry.exerciseId);
+  if (!exercise) return 0;
+  const load = deriveWeightForExercise(
+    entry.weight,
+    entry.weightType,
+    exercise,
+    maxValues,
+  );
+  return (load ?? 0) * entry.repetition;
+};
+
+/**
+ * Moved weight of a workout in kg: load times repetitions summed over the sets
+ * the athlete did. Skipped, open, rest and strength test sets add 0.
+ */
+export const calculateMovedWeight = (
+  exerciseList: UserExerciseDataType[],
+  exercisesData: ExerciseType[],
+  maxValues: MaxValuesType,
+): number =>
+  exerciseList.reduce(
+    (total, entry) => total + movedWeightOfSet(entry, exercisesData, maxValues),
+    0,
+  );
 
 export const calculateWorkoutTotals = (
   time: TrainingTimeType,
@@ -173,7 +220,6 @@ export const calculateWorkoutTotals = (
   let pauseDuration = 0;
   let count = 0;
   let xp = 0;
-  let weight = 0;
   let height = 0;
   if (exerciseList) {
     for (let exercise of exerciseList) {
@@ -197,26 +243,6 @@ export const calculateWorkoutTotals = (
               +exercise.repetition * WorkoutConstants.REP_DURATION_IN_S;
           }
 
-          //weight
-          if (exercise.weight && exercise.repetition) {
-            let exerciseData = exercisesData.filter(
-              (e) => e.id === exercise.exerciseId,
-            )[0];
-            let exerciseWeight = exercise.weight;
-            if (exercise.weightType && exercise.weightType === "weightFMax") {
-              // calculate weight value based on gven percentage in weight and max Value from test for given exercise
-              let maxValue =
-                getMaxValueForExercise(exerciseData, maxValues) ?? 0;
-              exerciseWeight = roundWeightValue(
-                (exerciseWeight / 100) * maxValue,
-                exerciseData,
-              );
-            } else {
-              // given weight is absolute, so just round it
-              exerciseWeight = roundWeightValue(exerciseWeight, exerciseData);
-            }
-            weight += exerciseWeight * exercise.repetition;
-          }
           //height
           if (exercise.height && exercise.repetition) {
             height += exercise.height * exercise.repetition;
@@ -255,38 +281,31 @@ export const calculateWorkoutTotals = (
     duration: duration,
     count: count,
     xp: xp,
-    weight: weight,
+    weight: calculateMovedWeight(exerciseList ?? [], exercisesData, maxValues),
     height: height,
   };
 };
 
-export const isInclineBenchPress = (
-  equipment: string[],
-  exerciseDirections: string[],
-) => {
-  if (equipment.indexOf(WorkoutConstants.EQUIPMENT.INCLINE_BENCH) > -1) {
-    // possibly reduce weight for inclined press
-    if (
-      equipment
-        .filter((eq) => eq.indexOf("BENCH") > -1)
-        .filter(
-          (bench) =>
-            bench !== WorkoutConstants.EQUIPMENT.INCLINE_BENCH &&
-            bench !== WorkoutConstants.EQUIPMENT.ADJUSTABLE_BENCH,
-        ).length === 0
-    ) {
-      // no other banks
-      if (
-        exerciseDirections.indexOf(
-          WorkoutConstants.EXERCISE_DIRECTIONS.HORIZONTAL_PUSH,
-        ) > -1
-      ) {
-        return true;
-      }
-    }
-  }
-  return false;
-};
+/**
+ * Applies the values mode of an AIWL block to an intensity: "skill" takes
+ * repetitions and durations from the skill range, "exercise" from the
+ * exercise. Without a mode the intensity config decides.
+ */
+export function withValuesMode(
+  intensity: IntensityData,
+  values: BlockValues | undefined,
+): IntensityData;
+export function withValuesMode(
+  intensity: IntensityData | null,
+  values: BlockValues | undefined,
+): IntensityData | null;
+export function withValuesMode(
+  intensity: IntensityData | null,
+  values: BlockValues | undefined,
+): IntensityData | null {
+  if (!intensity || values === undefined) return intensity;
+  return { ...intensity, overridesExerciseRepsAndDuration: values === "skill" };
+}
 
 const overridesExerciseValue = (
   skillIntensity: IntensityData,
@@ -499,7 +518,7 @@ export const getStartValues = (
  * @param skillTree
  * @param previousBranchId - the branch to replace OR the first both side branch to replace a single sided branch
  * @param oldBranch
- * @param level
+ * @param targetLevelFor - target level of each candidate branch
  * @param branchIdsInUse - all branch ids in training to prevent doubles
  * @param equipment - available on given training day
  * @param ageGroup - of active user
@@ -511,7 +530,7 @@ export const getEquivalentBranchWithGivenLevel = (
   skillTree: SkillTreeType,
   previousBranchId: string,
   oldBranch: ExerciseBranchType | SkillBranchType,
-  level: number,
+  targetLevelFor: (branchId: string) => number,
   branchIdsInUse: string[],
   equipment: string[],
   ageGroup: string,
@@ -541,25 +560,11 @@ export const getEquivalentBranchWithGivenLevel = (
     if (availableBranches.hasOwnProperty(id)) {
       let tags = availableBranches[id].tags;
       let levels = availableBranches[id].levels;
+      const level = targetLevelFor(id);
       let matchValue = 1;
-      // has matching level
+      // no exercise at the target level: fall back at most two levels
       if (!levels[level]) {
-        let downgrade = 0.8;
-        let availableLevel = level;
-        let lowerLevelFound = false;
-        while (availableLevel > 1 && downgrade > 0) {
-          availableLevel--;
-          if (levels[availableLevel]) {
-            lowerLevelFound = true;
-            break;
-          }
-          downgrade -= 0.2;
-        }
-        if (lowerLevelFound) {
-          matchValue = matchValue * downgrade;
-        } else {
-          matchValue = 0;
-        }
+        matchValue = levels[level - 1] || levels[level - 2] ? 0.8 : 0;
       }
       // matches age and gender
       if (id === previousBranchId || branchIdsInUse.includes(id)) {
@@ -577,8 +582,7 @@ export const getEquivalentBranchWithGivenLevel = (
       }
       // side
       let branchSide = getTagValues(tags, TagGroups.SIDE);
-      if (side.length > 0 && prevRegions.length === 0) {
-        // switching allowed for prevention
+      if (side.length > 0) {
         if (side.indexOf("ONE") > -1 && branchSide.indexOf("BOTH") > -1) {
           // switch from one to both
           matchValue = matchValue * 0.8;
@@ -704,6 +708,22 @@ export const deriveWeightForExercise = (
   // given weight is absolute, so just round it
   return roundWeightValue(weight, exercise);
 };
+
+/** Rounded load of a set list entry. */
+export const deriveEntryWeight = (
+  { weight, weightType, skill }: EntryWeight,
+  exercise: ExerciseType,
+  maxValues: MaxValuesType,
+) =>
+  skill === STRENGTH_TEST_SKILL
+    ? roundWeightValue(weight, exercise, { emptyBarMinimum: false })
+    : deriveWeightForExercise(weight, weightType, exercise, maxValues);
+
+interface EntryWeight {
+  weight: number;
+  weightType?: string;
+  skill?: string;
+}
 
 /**
  * Applies a calculated max value result to the appropriate directions in maxValues.

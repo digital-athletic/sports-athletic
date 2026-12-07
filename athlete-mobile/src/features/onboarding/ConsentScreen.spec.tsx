@@ -38,6 +38,11 @@ jest.mock("@/config/featureFlags", () => ({
   },
 }));
 
+jest.mock("@/constants/AppConstants", () => ({
+  ...jest.requireActual("@/constants/AppConstants"),
+  LINK_PRIVACY: "https://example.com/privacy",
+}));
+
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
@@ -52,62 +57,72 @@ beforeEach(() => {
 });
 
 describe("ConsentScreen", () => {
-  it("renders the consent title and subtitle", () => {
-    render(<ConsentScreen />);
+  it("renders the consent title and subtitle", async () => {
+    await render(<ConsentScreen />);
 
     expect(screen.getByText("Data Protection")).toBeTruthy();
     expect(
       screen.getByText(
-        "To continue using the app, please accept our privacy policy.",
+        "Before you continue to use the app, you must agree to the privacy policy.",
       ),
     ).toBeTruthy();
   });
 
-  it("renders a continue button", () => {
-    render(<ConsentScreen />);
+  it("renders a continue button", async () => {
+    await render(<ConsentScreen />);
 
     expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
   });
 
-  it("shows error when submitting without accepting privacy", async () => {
-    render(<ConsentScreen />);
+  it("shows the privacy policy on the WebView route in the native app", async () => {
+    await render(<ConsentScreen />);
 
-    fireEvent.press(screen.getByRole("button", { name: "Continue" }));
+    await fireEvent.press(screen.getByText("privacy policy"));
+
+    expect(mockPush).toHaveBeenCalledWith(
+      "/webview?url=https%3A%2F%2Fexample.com%2Fprivacy",
+    );
+  });
+
+  it("shows error when submitting without accepting privacy", async () => {
+    await render(<ConsentScreen />);
+
+    await fireEvent.press(screen.getByRole("button", { name: "Continue" }));
 
     await waitFor(() => {
       expect(mockSetConsentStatus).not.toHaveBeenCalled();
     });
     expect(
       screen.getByText(
-        "Please accept our terms and conditions and privacy regulations.",
+        "You cannot continue without your agreement. Tick the box to agree to the terms.",
       ),
     ).toBeTruthy();
   });
 
   it("shows error when submitting without accepting analytics", async () => {
-    render(<ConsentScreen />);
+    await render(<ConsentScreen />);
 
-    fireEvent.press(screen.getAllByRole("checkbox")[0]);
-    fireEvent.press(screen.getByRole("button", { name: "Continue" }));
+    await fireEvent.press(screen.getAllByRole("checkbox")[0]);
+    await fireEvent.press(screen.getByRole("button", { name: "Continue" }));
 
     await waitFor(() => {
       expect(mockSetConsentStatus).not.toHaveBeenCalled();
     });
     expect(
       screen.getByText(
-        "Please agree to help improve the app by sharing usage data.",
+        "You cannot continue without your agreement. Tick the box for usage data.",
       ),
     ).toBeTruthy();
   });
 
   it("saves consent when both privacy and analytics are accepted", async () => {
     mockSaveConsentToProfile.mockResolvedValue(undefined);
-    render(<ConsentScreen />);
+    await render(<ConsentScreen />);
 
     const checkboxes = screen.getAllByRole("checkbox");
-    fireEvent.press(checkboxes[0]);
-    fireEvent.press(checkboxes[1]);
-    fireEvent.press(screen.getByRole("button", { name: "Continue" }));
+    await fireEvent.press(checkboxes[0]);
+    await fireEvent.press(checkboxes[1]);
+    await fireEvent.press(screen.getByRole("button", { name: "Continue" }));
 
     await waitFor(() => {
       expect(mockSaveConsentToProfile).toHaveBeenCalledWith({
@@ -122,34 +137,36 @@ describe("ConsentScreen", () => {
 
   it("shows save error and does not proceed when saveConsentToProfile fails", async () => {
     mockSaveConsentToProfile.mockRejectedValue(new Error("Network error"));
-    render(<ConsentScreen />);
+    await render(<ConsentScreen />);
 
     const checkboxes = screen.getAllByRole("checkbox");
-    fireEvent.press(checkboxes[0]);
-    fireEvent.press(checkboxes[1]);
-    fireEvent.press(screen.getByRole("button", { name: "Continue" }));
+    await fireEvent.press(checkboxes[0]);
+    await fireEvent.press(checkboxes[1]);
+    await fireEvent.press(screen.getByRole("button", { name: "Continue" }));
 
     await waitFor(() => {
       expect(mockSetConsentStatus).not.toHaveBeenCalled();
     });
     expect(
       screen.getByText(
-        "Your consent could not be saved. Please check your connection and try again.",
+        "The app could not save your agreement. Check your internet connection and try again.",
       ),
     ).toBeTruthy();
   });
 
   it("rapid double-press fires saveConsentToProfile exactly once", async () => {
     mockSaveConsentToProfile.mockImplementation(() => new Promise(() => {}));
-    render(<ConsentScreen />);
+    await render(<ConsentScreen />);
 
     const checkboxes = screen.getAllByRole("checkbox");
-    fireEvent.press(checkboxes[0]);
-    fireEvent.press(checkboxes[1]);
+    await fireEvent.press(checkboxes[0]);
+    await fireEvent.press(checkboxes[1]);
 
     const button = screen.getByRole("button", { name: "Continue" });
-    fireEvent.press(button);
-    fireEvent.press(button); // second press before re-render
+    // fireEvent resolves with the press handler's promise, which never settles here.
+    void fireEvent.press(button);
+    await waitFor(() => expect(button).toBeDisabled());
+    await fireEvent.press(button);
 
     await waitFor(() => {
       expect(mockSaveConsentToProfile).toHaveBeenCalledTimes(1);

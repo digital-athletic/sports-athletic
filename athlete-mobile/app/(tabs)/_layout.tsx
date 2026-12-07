@@ -1,8 +1,10 @@
 import { useTheme } from "@/theme/theme";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
+import IconCalendarStats from "@tabler/icons-react-native/IconCalendarStats";
+import IconChartBar from "@tabler/icons-react-native/IconChartBar";
+import IconUser from "@tabler/icons-react-native/IconUser";
 
 /**
  * Main Tab Navigator Layout
@@ -13,15 +15,20 @@ import { Platform } from "react-native";
 export default function TabLayout() {
   const { colors } = useTheme();
   const { t } = useTranslation();
+  const activeTintColor = colors.primary;
+  const inactiveTintColor = colors.onSurfaceVariant;
+  // The tab bar callback may pass numeric and null colors, which the icons reject.
+  const iconColor = (focused: boolean) =>
+    focused ? activeTintColor : inactiveTintColor;
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.darkGrey1,
+        tabBarActiveTintColor: activeTintColor,
+        tabBarInactiveTintColor: inactiveTintColor,
         tabBarStyle: {
-          backgroundColor: colors.white,
+          backgroundColor: colors.surface,
         },
         tabBarLabelStyle: {
           fontSize: 11,
@@ -33,8 +40,8 @@ export default function TabLayout() {
         name="(home)"
         options={{
           title: t("tabs.training"),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="walk" size={size} color={color} />
+          tabBarIcon: ({ focused, size }) => (
+            <IconCalendarStats size={size} color={iconColor(focused)} />
           ),
         }}
       />
@@ -42,8 +49,8 @@ export default function TabLayout() {
         name="statistics"
         options={{
           title: t("tabs.statistics"),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="stats-chart" size={size} color={color} />
+          tabBarIcon: ({ focused, size }) => (
+            <IconChartBar size={size} color={iconColor(focused)} />
           ),
         }}
       />
@@ -51,8 +58,8 @@ export default function TabLayout() {
         name="(more)"
         options={{
           title: t("tabs.profile"),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={size} color={color} />
+          tabBarIcon: ({ focused, size }) => (
+            <IconUser size={size} color={iconColor(focused)} />
           ),
         }}
       />

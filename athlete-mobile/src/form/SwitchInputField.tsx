@@ -7,6 +7,7 @@ import { StyleSheet, Switch } from "react-native";
 interface SwitchInputFieldProps {
   value: boolean;
   descriptionText: string;
+  accessibilityLabel?: string;
   onChange: (value: boolean) => void;
   showError?: boolean;
   size?: "small" | "normal";
@@ -20,6 +21,7 @@ interface SwitchInputFieldProps {
 export const SwitchInputField: FC<SwitchInputFieldProps> = ({
   value,
   descriptionText,
+  accessibilityLabel,
   onChange,
   size = "normal",
   color,
@@ -29,24 +31,24 @@ export const SwitchInputField: FC<SwitchInputFieldProps> = ({
 
   const scaleStyle = size === "small" ? styles.smallSwitch : undefined;
   const trackColor = color || colors.primary;
-  const thumbTintColor = thumbColor || colors.lightGrey3;
+  const thumbTintColor = thumbColor || colors.outline;
 
   return (
     <Box padding="l">
       <Box flexDirection="row" alignItems="center" justifyContent="flex-start">
         <Switch
           trackColor={{
-            false: colors.darkGrey1,
+            false: colors.onSurfaceVariant,
             true: trackColor,
           }}
           thumbColor={thumbTintColor}
           value={value}
           onValueChange={onChange}
           style={scaleStyle}
-          accessibilityLabel="switch-input"
+          accessibilityLabel={accessibilityLabel ?? descriptionText}
         />
         <Box flex={1} marginLeft="m">
-          <Text variant="body" color="darkGrey3">
+          <Text variant="body" color="onSurface">
             {descriptionText}
           </Text>
         </Box>

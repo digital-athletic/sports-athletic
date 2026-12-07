@@ -4,10 +4,15 @@ import {
   isISODate,
   formatDateForDisplay,
   addDays,
+  ageOnDate,
   calculateAgeFromBirthday,
+  dateOfAge,
+  daysBetweenISODates,
   dateToHHMM,
   HHMMToDate,
   getDateOneYearFromNow,
+  formatPlannedMinutes,
+  secondsToMMSS,
 } from "./date";
 
 describe("date utils", () => {
@@ -208,6 +213,46 @@ describe("date utils", () => {
     });
   });
 
+  describe("dateOfAge", () => {
+    it("returns the birthday in the year the athlete reaches the age", () => {
+      expect(dateOfAge("2010-06-15", 16)).toBe("2026-06-15");
+    });
+
+    it("keeps 29 February when the athlete reaches the age in a leap year", () => {
+      expect(dateOfAge("2012-02-29", 16)).toBe("2028-02-29");
+    });
+
+    it("moves 29 February to 1 March when the athlete reaches the age in a common year", () => {
+      expect(dateOfAge("2012-02-29", 14)).toBe("2026-03-01");
+    });
+  });
+
+  describe("daysBetweenISODates", () => {
+    it("counts the calendar days from the first date to the second", () => {
+      expect(daysBetweenISODates("2026-11-02", "2027-03-07")).toBe(125);
+    });
+
+    it("returns a negative count when the second date comes first", () => {
+      expect(daysBetweenISODates("2026-11-02", "2026-10-01")).toBe(-32);
+    });
+
+    it("returns zero for the same date", () => {
+      expect(daysBetweenISODates("2026-11-02", "2026-11-02")).toBe(0);
+    });
+
+    // The daylight saving changes of Europe/Berlin, which shorten and lengthen
+    // the local day; under a timezone without daylight saving the days last 24 hours
+    it.each([
+      ["2027-03-28", "2027-03-29"],
+      ["2027-10-31", "2027-11-01"],
+    ])(
+      "counts the day from %s to %s across a daylight saving change as one day",
+      (from, to) => {
+        expect(daysBetweenISODates(from, to)).toBe(1);
+      },
+    );
+  });
+
   describe("dateToHHMM", () => {
     it("formats time in 24-hour format", () => {
       const date = new Date(2024, 0, 1, 14, 30);
@@ -227,6 +272,34 @@ describe("date utils", () => {
     it("handles end of day", () => {
       const date = new Date(2024, 0, 1, 23, 59);
       expect(dateToHHMM(date)).toBe("23:59");
+    });
+  });
+
+  describe("formatPlannedMinutes", () => {
+    it("formats whole minutes without seconds", () => {
+      expect(formatPlannedMinutes(1800)).toBe("30");
+    });
+
+    it("formats a remainder of seconds as mm:ss", () => {
+      expect(formatPlannedMinutes(630)).toBe("10:30");
+    });
+  });
+
+  describe("secondsToMMSS", () => {
+    it("formats zero as 00:00", () => {
+      expect(secondsToMMSS(0)).toBe("00:00");
+    });
+
+    it("splits seconds into minutes and seconds", () => {
+      expect(secondsToMMSS(75)).toBe("01:15");
+    });
+
+    it("drops fractions of a second", () => {
+      expect(secondsToMMSS(9.9)).toBe("00:09");
+    });
+
+    it("shows negative values as 00:00", () => {
+      expect(secondsToMMSS(-5)).toBe("00:00");
     });
   });
 
@@ -270,5 +343,23 @@ describe("date utils", () => {
 
       expect(result.getFullYear()).toBe(new Date().getFullYear() + 1);
     });
+  });
+});
+
+describe("ageOnDate: age on a given day", () => {
+  it("is one year less on the day before the birthday", () => {
+    expect(ageOnDate("2012-06-15", "2027-06-14")).toBe(14);
+  });
+
+  it("counts the new year on the birthday", () => {
+    expect(ageOnDate("2012-06-15", "2027-06-15")).toBe(15);
+  });
+
+  it("keeps the new age on the day after the birthday", () => {
+    expect(ageOnDate("2012-06-15", "2027-06-16")).toBe(15);
+  });
+
+  it("returns null for an invalid birthday", () => {
+    expect(ageOnDate("not a date", "2027-06-15")).toBeNull();
   });
 });

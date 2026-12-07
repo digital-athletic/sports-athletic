@@ -3,26 +3,34 @@ import { useRouter } from "expo-router";
 import { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { TouchableOpacity } from "react-native";
-import { Ionicon } from "./Ionicon";
+import { AppIcon } from "./AppIcon";
+import IconArrowLeft from "@tabler/icons-react-native/IconArrowLeft";
 
 interface BackHeaderProps {
   onBack?: () => void;
+  testID?: string;
 }
 
-export const BackHeader: FC<BackHeaderProps> = ({ onBack }) => {
+export const BackHeader: FC<BackHeaderProps> = ({ onBack, testID }) => {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
 
-  const onPress = onBack ?? router.back;
+  const onPress = onBack ?? (() => router.back());
 
   return (
     <TouchableOpacity
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={t("common.back")}
+      testID={testID}
     >
-      <Ionicon name="arrow-back" size={30} color={theme.colors.black} />
+      <AppIcon
+        icon={IconArrowLeft}
+        size={30}
+        color={theme.colors.onSurface}
+        decorative
+      />
     </TouchableOpacity>
   );
 };

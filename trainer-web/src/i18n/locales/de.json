@@ -17,7 +17,7 @@
   "login": {
     "title": "Anmelden",
     "email": "E-Mail",
-    "sendCode": "Code senden",
+    "sendCode": "Anmelden",
     "verifyTitle": "E-Mail bestätigen",
     "verifyCode": "Bestätigen",
     "otpSentMessage": "Wir haben einen 6-stelligen Code gesendet an",
@@ -33,6 +33,7 @@
     "description": "Wählen Sie ein Team aus oder erstellen Sie ein neues.",
     "players": "{{count}} Spieler",
     "noTeam": "Sie sind noch kein Mitglied eines Teams.",
+    "memberHint": "Als Mitglied nutzen Sie dieses Team in der App. Hier gibt es nichts zu verwalten.",
     "createTeam": "Team erstellen",
     "joinTeam": "Team beitreten",
     "or": "oder",
@@ -70,13 +71,13 @@
     },
     "members": {
       "title": "Teammitglieder",
-      "owner": "Eigentümer",
-      "coOwner": "Co-Eigentümer",
+      "owner": "Eigentümer*in",
+      "coOwner": "Begleiter*in",
       "member": "Mitglied",
       "you": "(Sie)",
       "joined": "Beigetreten",
       "noMembers": "Noch keine Teammitglieder",
-      "promote": "Zum Co-Eigentümer machen",
+      "promote": "Zur Begleiter*in machen",
       "demote": "Zu Mitglied machen",
       "remove": "Entfernen",
       "removeConfirmTitle": "Mitglied entfernen?",
@@ -93,6 +94,17 @@
       "confirmTitle": "Team löschen?",
       "confirmMessage": "Sind Sie sicher, dass Sie dieses Team dauerhaft löschen möchten? Alle Mitglieder werden entfernt. Dies kann nicht rückgängig gemacht werden.",
       "success": "Team wurde gelöscht"
+    },
+    "guidance": {
+      "title": "Hinweise für Athleten",
+      "description": "Athleten sehen das auf der Teamseite in der App.",
+      "guidanceLabel": "Hinweise (optional)",
+      "guidancePlaceholder": "Zum Beispiel: Teamtraining Mo und Do 18:00. Ergänzen Sie einen eigenen Krafttag.",
+      "characterCount": "{{count}} / {{max}} Zeichen",
+      "weeklyTargetLabel": "Wochenziel (optional)",
+      "weeklyTargetHint": "Trainingstage pro Woche, 1 bis 7. Leer lassen für kein Ziel.",
+      "saved": "Gespeichert",
+      "error": "Speichern fehlgeschlagen. Bitte erneut versuchen."
     }
   },
   "errors": {
@@ -111,6 +123,8 @@
     "TEAM_NOT_FOUND": "Team nicht gefunden",
     "MEMBER_USER_ID_REQUIRED": "Mitglieder-Benutzer-ID ist erforderlich",
     "NOT_TEAM_OWNER": "Nur der Teameigentümer kann diese Aktion durchführen",
+    "GUIDANCE_TOO_LONG": "Die Hinweise dürfen höchstens 1.000 Zeichen lang sein.",
+    "WEEKLY_TARGET_OUT_OF_RANGE": "Das Wochenziel muss eine ganze Zahl von 1 bis 7 sein.",
     "NOT_A_TRAINER": "Sie sind nicht berechtigt, Gruppen zu erstellen. Bitte kontaktieren Sie das Sports Athletic Team.",
     "NOT_AN_ADMIN": "Sie haben keinen Admin-Zugang.",
     "USER_NOT_FOUND": "Kein Benutzer mit dieser E-Mail-Adresse gefunden.",
@@ -118,6 +132,8 @@
     "CANNOT_REMOVE_SELF": "Sie können sich nicht selbst entfernen. Nutzen Sie stattdessen Team verlassen.",
     "CANNOT_CHANGE_OWNER_ROLE": "Die Rolle des Teameigentümers kann nicht geändert werden.",
     "MEMBER_NOT_FOUND": "Mitglied nicht in diesem Team gefunden",
+    "TEAM_WORKOUT_NOT_FOUND": "Workout in diesem Team nicht gefunden",
+    "INVALID_WORKOUT_TEMPLATE": "Das Workout braucht AIWL-Version 1, einen englischen Namen und mindestens einen Block.",
     "INTERNAL_ERROR": "Ein interner Fehler ist aufgetreten"
   },
   "dashboard": {
@@ -126,7 +142,8 @@
       "team": "Mannschaft",
       "evaluations": "Auswertungen",
       "settings": "Einstellungen",
-      "management": "Teamverwaltung"
+      "management": "Teamverwaltung",
+      "workouts": "Workouts"
     },
     "players": {
       "title": "Deine Spieler",
@@ -199,7 +216,9 @@
   "footer": {
     "imprint": "Impressum",
     "privacyPolicy": "Datenschutzerklärung",
-    "thirdPartyNotices": "Open-Source-Lizenzen"
+    "thirdPartyNotices": "Open-Source-Lizenzen",
+    "accessibilityStatement": "Barrierefreiheit",
+    "accessibilityFeedback": "Barriere melden"
   },
   "thirdPartyNotices": {
     "title": "Open-Source-Lizenzen",
@@ -214,5 +233,89 @@
       "success": "3 Beispiel-Trainingseinträge erfolgreich erstellt!",
       "notLoggedIn": "Sie müssen angemeldet sein, um Beispieldaten zu generieren"
     }
+  },
+  "workouts": {
+    "title": "Team-Workouts",
+    "description": "Veröffentlichte Workouts erscheinen in der App deiner Athleten. Neue Workouts sind zuerst Entwürfe. Einen Entwurf sehen nur du und deine Begleiter*innen, und ihr könnt ihn in der App testen.",
+    "new": "Neues Workout",
+    "edit": "Bearbeiten",
+    "empty": "Dieses Team hat noch keine Workouts.",
+    "emptyOwner": "Dieses Team hat noch keine Workouts. Erstelle das erste.",
+    "publish": "Veröffentlichen",
+    "moveToDraft": "Zurück zu Entwurf",
+    "status": {
+      "draft": "Entwurf"
+    },
+    "deleteConfirmTitle": "Workout löschen?",
+    "deleteConfirmMessage": "„{{name}}“ wird für das ganze Team entfernt.",
+    "list": {
+      "exercises_one": "{{count}} Übung",
+      "exercises_other": "{{count}} Übungen",
+      "minutes_one": "{{count}} Minute",
+      "minutes_other": "{{count}} Minuten"
+    },
+    "builder": {
+      "titleNew": "Neues Workout",
+      "titleEdit": "Workout bearbeiten",
+      "name": "Name",
+      "namePlaceholder": "z. B. Stabilität am Dienstag",
+      "sections": "Abschnitte",
+      "noSections": "Noch keine Abschnitte. Füge den ersten hinzu.",
+      "addSection": "Abschnitt hinzufügen",
+      "sectionNumber": "Abschnitt {{number}}",
+      "skill": "Training",
+      "exercises": "Übungen",
+      "minutes": "Minuten",
+      "range": "{{min}} bis {{max}}",
+      "moveUp": "Abschnitt {{number}} nach oben",
+      "moveDown": "Abschnitt {{number}} nach unten",
+      "removeSection": "Entfernen",
+      "tagGroups": {
+        "regions": "Körperregionen (optional)",
+        "prevention": "Präventionsbereiche (optional)"
+      },
+      "warmUp": "Warm-up",
+      "coolDown": "Cooldown / Stretching"
+    },
+    "errors": {
+      "NAME_REQUIRED": "Gib einen Namen ein.",
+      "NAME_TOO_LONG": "Der Name darf höchstens {{max}} Zeichen haben.",
+      "SECTION_REQUIRED": "Füge mindestens einen Abschnitt hinzu.",
+      "TOO_MANY_SECTIONS": "Ein Workout darf höchstens {{max}} Abschnitte haben, Warm-up und Cooldown mitgezählt.",
+      "UNKNOWN_SKILL": "Abschnitt {{number}}: Wähle ein Training.",
+      "AMOUNT_OUT_OF_RANGE": "Abschnitt {{number}}: Gib {{min}} bis {{max}} {{unit}} ein.",
+      "TAG_NOT_ALLOWED": "Abschnitt {{number}}: Das Training bietet den gewählten Bereich nicht an.",
+      "WARM_UP_OUT_OF_RANGE": "Warm-up: Gib {{min}} bis {{max}} Übungen ein.",
+      "COOL_DOWN_OUT_OF_RANGE": "Cooldown: Gib {{min}} bis {{max}} Übungen ein."
+    },
+    "skills": {
+      "MOB": "Mobilität",
+      "GKS": "Ganzkörperstabilität",
+      "BAS": "Beinachsenstabilität",
+      "PREV": "Prävention",
+      "SWR1": "Hypertrophie / Muskelaufbau",
+      "SK": "Schnellkraft",
+      "PLYO_MEDIUM": "Plyometrie",
+      "WUSKSA": "Schnelligkeits-Warm-up",
+      "BR": "Faszienrolle",
+      "CARDIO_1_SHORT": "Cardio Zone 1: Sprintintervalle (5 bis 10 Sek. Belastung / 80 Sek. Pause)",
+      "CARDIO_1_LAKTAT": "Cardio Zone 1: Laktatintervalle (30 Sek. Belastung / 4 Min. Pause)",
+      "CARDIO_2": "Cardio Zone 2: Intervalltraining 1 (1 Min. Belastung / 1 Min. Pause)",
+      "CARDIO_3": "Cardio Zone 3: Intervalltraining 2 (2 Min. Belastung / 1 Min. Pause)",
+      "CARDIO_4": "Cardio Zone 4: Grundlagenausdauer",
+      "CARDIO_5": "Cardio Zone 5: Regenerationslauf"
+    },
+    "tags": {
+      "REGION_UPPER_BODY": "Oberkörper",
+      "REGION_LOWER_BODY": "Unterkörper",
+      "REGION_CORE": "Rumpf",
+      "REGION_FULL_BODY": "Ganzkörper",
+      "PREVENTION_SHOULDER": "Schulter",
+      "PREVENTION_KNEE_HIP": "Knie und Hüfte",
+      "PREVENTION_SPINE": "Wirbelsäule",
+      "PREVENTION_ANKLE": "Sprunggelenk",
+      "PREVENTION_WRIST_ELBOW": "Handgelenk und Ellbogen"
+    },
+    "publishedNotice": "„{{name}}“ ist veröffentlicht und den Spieler*innen des Teams zugewiesen."
   }
 }

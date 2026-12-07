@@ -1,4 +1,5 @@
 import { Hint } from "@/common/Hint";
+import { TallLandscapeColumns } from "@/common/TallLandscapeColumns";
 import { TrainingPlanStatusWidget } from "@/features/training/TrainingPlanStatusWidget";
 import type { TrainingSectionType } from "@/features/training/models/TrainingSection";
 import { useUserWorkoutStore } from "@/store/userWorkoutStore";
@@ -11,9 +12,9 @@ import { SectionPrefix } from "@/features/training/models/SectionPrefix";
 import { VideoPlayer } from "@/video/VideoPlayer";
 import { useResponsiveProp } from "@shopify/restyle";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { type FC, useEffect, useMemo, useState } from "react";
+import { type FC, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SECTIONS_DATA, SECTIONS_VIDEOS } from "../../../assets/data/sections";
+import { loadSections } from "@/data/loadSections";
 
 /**
  * Section Details Screen
@@ -26,21 +27,26 @@ const SectionDetailsScreen: FC = () => {
   const { t, i18n } = useTranslation();
   const { trainingPlan } = useUserWorkoutStore();
   const params = useLocalSearchParams<{ activeSection?: string }>();
+  const { SECTIONS_DATA, SECTIONS_VIDEOS } = loadSections();
 
-  const [activeSection, setActiveSection] = useState(0);
-
-  const titleFontSize = useResponsiveProp({ phone: 20, tablet: 24 });
-
-  const trainingSections: TrainingSectionType[] = useMemo(
-    () => trainingPlan?.sections ?? [],
-    [trainingPlan],
+  const [activeSection, setActiveSection] = useState(
+    params.activeSection ? Number(params.activeSection) : 0,
   );
 
-  useEffect(() => {
+  // Follow the route param whenever it changes to a new section.
+  const [prevParamSection, setPrevParamSection] = useState(
+    params.activeSection,
+  );
+  if (prevParamSection !== params.activeSection) {
+    setPrevParamSection(params.activeSection);
     if (params.activeSection) {
       setActiveSection(Number(params.activeSection));
     }
-  }, [params.activeSection]);
+  }
+
+  const titleFontSize = useResponsiveProp({ phone: 20, tablet: 24 });
+
+  const trainingSections: TrainingSectionType[] = trainingPlan?.sections ?? [];
 
   // Calculate current phase - preserved for future use (e.g., test user skip phase buttons)
   // const currentPhase = useMemo(() => {
@@ -70,7 +76,7 @@ const SectionDetailsScreen: FC = () => {
       case "SWR1":
       case "SWR2":
         return "SWR";
-      case "MAX_KRAFT":
+      case "MAX_STRENGTH":
       case "MAX":
         return "MAX";
       case "SK":
@@ -112,9 +118,8 @@ const SectionDetailsScreen: FC = () => {
       SECTIONS_DATA[prefix].target.default;
 
     const messageElements: React.ReactNode[] = [];
-    let i = 0;
 
-    for (; i < targetData.normal.length; i++) {
+    for (let i = 0; i < targetData.normal.length; i++) {
       messageElements.push(
         <Text key={`normal_${i}`} variant="body">
           {targetData.normal[i]}
@@ -127,10 +132,11 @@ const SectionDetailsScreen: FC = () => {
       );
     }
 
-    if (targetData.highlight[i]) {
+    const lastIndex = targetData.normal.length;
+    if (targetData.highlight[lastIndex]) {
       messageElements.push(
-        <Text key={`highlight_${i}`} variant="body" fontWeight="bold">
-          {targetData.highlight[i]}
+        <Text key={`highlight_${lastIndex}`} variant="body" fontWeight="bold">
+          {targetData.highlight[lastIndex]}
         </Text>,
       );
     }
@@ -172,13 +178,18 @@ const SectionDetailsScreen: FC = () => {
         <Text variant="body" marginBottom="s">
           {valueString}
         </Text>
-        {description && <Text variant="body">{description}</Text>}
+        {!!description && <Text variant="body">{description}</Text>}
       </Box>
     );
   };
 
-  const renderSectionDetails = () => {
-    if (!trainingSections[activeSection]) {
+  const activeTrainingSection = trainingSections[activeSection];
+  const activePrefix = activeTrainingSection
+    ? getSectionPrefix(activeTrainingSection.type)
+    : undefined;
+
+  const renderSectionVideo = () => {
+    if (!activePrefix) {
       return (
         <Box padding="m" justifyContent="center" alignItems="center">
           <Text variant="body">
@@ -188,20 +199,24 @@ const SectionDetailsScreen: FC = () => {
       );
     }
 
-    const prefix = getSectionPrefix(trainingSections[activeSection].type);
-
     return (
-      <Box flex={1}>
+      <>
         <Text variant="title" padding="m" fontSize={titleFontSize}>
-          {t(`training.sectionDetails.sectionTitles.${prefix}`)}
+          {t(`training.sectionDetails.sectionTitles.${activePrefix}`)}
         </Text>
-        {renderVideo(prefix)}
-        {renderTarget(prefix)}
-        {renderCaption(prefix)}
-        {renderSpeed(prefix)}
-      </Box>
+        {renderVideo(activePrefix)}
+      </>
     );
   };
+
+  const renderSectionTexts = () =>
+    activePrefix && (
+      <>
+        {renderTarget(activePrefix)}
+        {renderCaption(activePrefix)}
+        {renderSpeed(activePrefix)}
+      </>
+    );
 
   const handleBack = () => {
     router.back();
@@ -209,8 +224,10 @@ const SectionDetailsScreen: FC = () => {
 
   return (
     <>
-      {/* A full width 16:9 player is taller than the landscape screen;
-          fullscreen covers watching sideways. */}
+      {/* Phones stay in portrait: a full width 16:9 video would be taller than a
+          landscape screen. To watch in landscape, open the player's fullscreen
+          and turn the device. Android 16 ignores this lock on tablets, so there
+          the video moves next to the text. */}
       <Stack.Screen
         options={{
           title: t("training.sectionDetails.title"),
@@ -218,20 +235,35 @@ const SectionDetailsScreen: FC = () => {
           orientation: "portrait",
         }}
       />
-      <ScrollBox flex={1} backgroundColor="white">
-        <Box flex={1} minHeight={140} paddingTop="m" paddingHorizontal="m">
-          <TrainingPlanStatusWidget
-            trainingSections={trainingSections}
-            goToSectionDetails={setActiveSection}
-            activeSection={activeSection}
-          />
-        </Box>
-
-        {renderSectionDetails()}
-
-        <Box padding="m" paddingBottom="xl">
-          <Button onPress={handleBack}>{t("common.back")}</Button>
-        </Box>
+      <ScrollBox
+        flex={1}
+        backgroundColor="surface"
+        contentInsetAdjustmentBehavior="automatic"
+      >
+        <TallLandscapeColumns
+          first={
+            <>
+              <Box
+                flex={1}
+                minHeight={140}
+                paddingTop="m"
+                paddingHorizontal="m"
+              >
+                <TrainingPlanStatusWidget
+                  trainingSections={trainingSections}
+                  goToSectionDetails={setActiveSection}
+                  activeSection={activeSection}
+                />
+              </Box>
+              {renderSectionVideo()}
+            </>
+          }
+        >
+          {renderSectionTexts()}
+          <Box padding="m" paddingBottom="xl">
+            <Button onPress={handleBack}>{t("common.back")}</Button>
+          </Box>
+        </TallLandscapeColumns>
       </ScrollBox>
     </>
   );

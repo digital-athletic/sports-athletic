@@ -1,6 +1,9 @@
 import { CenteredLoading } from "@/common/CenteredLoading";
+import { ContentColumn } from "@/common/ContentColumn";
+import { TrainingExerciseSheet } from "@/features/training/TrainingExerciseSheet";
 import { TrainingListHeader } from "@/features/training/TrainingListHeader";
 import { TrainingListRows } from "@/features/training/TrainingListRows";
+import { TrainingProgressBar } from "@/features/training/TrainingProgressBar";
 import { useTrainingListScreen } from "@/features/training/hooks/useTrainingListScreen";
 import { Box } from "@/theme/Box";
 import { Button } from "@/theme/Button";
@@ -23,16 +26,17 @@ const TrainingList: FC<TrainingListProps> = () => {
     hasHydrated,
     exerciseList,
     repsDraft,
-    rows,
-    allCompleted,
+    blocks,
+    featuredEntryKey,
+    progress,
     isFinishing,
     handleFinish,
-    handleComplete,
-    handleSkip,
-    handleSubmitReps,
-    setRepsForRow,
     handleShowInfo,
-    handleAbort,
+    handleStart,
+    handleRetake,
+    handleDiscard,
+    resumeSecondsOf,
+    sheetProps,
   } = useTrainingListScreen();
 
   if (!hasHydrated || !exerciseList || exerciseList.length === 0) {
@@ -41,38 +45,44 @@ const TrainingList: FC<TrainingListProps> = () => {
 
   return (
     <>
-      <TrainingListHeader onAbort={handleAbort} />
+      <TrainingListHeader onBack={handleDiscard} />
       <Box
         flex={1}
-        backgroundColor="white"
+        backgroundColor="surface"
         style={{ paddingBottom: insets.bottom }}
       >
         <TrainingListRows
-          rows={rows}
+          blocks={blocks}
           exerciseList={exerciseList}
           repsDraft={repsDraft}
-          onComplete={handleComplete}
-          onSkip={handleSkip}
-          onSubmitReps={handleSubmitReps}
-          onChangeReps={setRepsForRow}
+          featuredEntryKey={featuredEntryKey}
+          resumeSecondsOf={resumeSecondsOf}
+          onStart={handleStart}
+          onRetake={handleRetake}
           onShowInfo={handleShowInfo}
         />
         <Box
           paddingHorizontal="l"
           paddingVertical="m"
           borderTopWidth={1}
-          borderTopColor="lightGrey1"
+          borderTopColor="surfaceContainerLow"
         >
-          <Button
-            onPress={handleFinish}
-            disabled={!allCompleted || isFinishing}
-            style={{ opacity: allCompleted && !isFinishing ? 1 : 0.5 }}
-            testID="training-list-finish-button"
-          >
-            {t("training.list.finishTraining")}
-          </Button>
+          <ContentColumn>
+            <Box marginBottom="m">
+              <TrainingProgressBar progress={progress} />
+            </Box>
+            <Button
+              onPress={handleFinish}
+              disabled={isFinishing}
+              style={{ opacity: isFinishing ? 0.5 : 1 }}
+              testID="training-list-finish-button"
+            >
+              {t("training.list.finishTraining")}
+            </Button>
+          </ContentColumn>
         </Box>
       </Box>
+      <TrainingExerciseSheet {...sheetProps} />
     </>
   );
 };

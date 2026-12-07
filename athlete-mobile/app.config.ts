@@ -63,7 +63,6 @@ export default (): ExpoConfig => ({
     policy: "appVersion",
   },
   plugins: [
-    "expo-font",
     "expo-asset",
     [
       "expo-audio",
@@ -72,6 +71,7 @@ export default (): ExpoConfig => ({
       },
     ],
     "expo-video",
+    "expo-image",
     "expo-router",
     [
       "expo-splash-screen",
@@ -85,6 +85,8 @@ export default (): ExpoConfig => ({
     "expo-localization",
     "expo-dev-client",
     "expo-system-ui",
+    "expo-sharing",
+    "expo-status-bar",
     [
       "@react-native-community/datetimepicker",
       {
@@ -115,5 +117,6 @@ export default (): ExpoConfig => ({
   },
   experiments: {
     typedRoutes: true,
+    reactCompiler: true,
   },
 });

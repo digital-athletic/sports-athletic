@@ -1,15 +1,12 @@
 import { Box } from "@/theme/Box";
 import { ScrollBox } from "@/theme/ScrollBox";
 import { Text } from "@/theme/Text";
-import { type FC, useMemo } from "react";
+import { type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { useActiveSectionIndex } from "./hooks";
 import { type TrainingSectionType } from "./models/TrainingSection";
 import { SectionLegend } from "./SectionLegend";
-import { TrainingSectionTile } from "./TrainingSectionTile";
-
-// Design constants from legacy - match original dimensions
-const SECTION_TILE_WIDTH = 120; // Matches DesignConstants.SIZES.SECTION_TILE_WIDTH for narrow screens
+import { SECTION_TILE_WIDTH, TrainingSectionTile } from "./TrainingSectionTile";
 
 interface TrainingPlanStatusWidgetProps {
   trainingSections: TrainingSectionType[];
@@ -26,11 +23,10 @@ export const TrainingPlanStatusWidget: FC<TrainingPlanStatusWidgetProps> = ({
   const { t } = useTranslation();
   const calculatedActiveSection = useActiveSectionIndex(trainingSections);
 
-  const scrollOffset = useMemo(() => {
-    const sectionToHighlight =
-      activeSection !== undefined ? activeSection : calculatedActiveSection;
-    return sectionToHighlight > 0 ? sectionToHighlight * SECTION_TILE_WIDTH : 0;
-  }, [activeSection, calculatedActiveSection]);
+  const sectionToHighlight =
+    activeSection !== undefined ? activeSection : calculatedActiveSection;
+  const scrollOffset =
+    sectionToHighlight > 0 ? sectionToHighlight * SECTION_TILE_WIDTH : 0;
 
   if (trainingSections.length === 0) {
     return (
@@ -40,37 +36,34 @@ export const TrainingPlanStatusWidget: FC<TrainingPlanStatusWidgetProps> = ({
         alignItems="center"
         alignSelf="stretch"
         padding="s"
-        backgroundColor="white"
+        backgroundColor="surfaceContainerLowest"
       >
         <Text variant="small">{t("training.status.noSections")}</Text>
       </Box>
     );
   }
 
-  const sections: React.ReactElement[] = [];
-  let weekCount = 1;
-
-  for (let i = 0; i < trainingSections.length; i++) {
-    const isActive =
-      (activeSection !== undefined
-        ? activeSection
-        : calculatedActiveSection) === i;
-    sections.push(
-      <TrainingSectionTile
-        key={`section_${i}`}
-        section={trainingSections[i]}
-        sectionIndex={i}
-        weekCount={weekCount}
-        isActive={isActive}
-        onPress={() => goToSectionDetails(i)}
-      />,
-    );
-    weekCount += trainingSections[i].numOfWeeks;
+  const sectionStartWeeks: number[] = [];
+  let nextStartWeek = 1;
+  for (const section of trainingSections) {
+    sectionStartWeeks.push(nextStartWeek);
+    nextStartWeek += section.numOfWeeks;
   }
+
+  const sections = trainingSections.map((section, i) => (
+    <TrainingSectionTile
+      key={`section_${i}`}
+      section={section}
+      sectionIndex={i}
+      weekCount={sectionStartWeeks[i]}
+      isActive={sectionToHighlight === i}
+      onPress={() => goToSectionDetails(i)}
+    />
+  ));
 
   return (
     <ScrollBox
-      flex={1}
+      flexGrow={1}
       contentContainerStyle={{ paddingVertical: 5 }}
       horizontal
       showsHorizontalScrollIndicator={false}

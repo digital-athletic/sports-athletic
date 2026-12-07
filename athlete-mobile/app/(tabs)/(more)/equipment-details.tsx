@@ -1,5 +1,7 @@
 import { BackHeader } from "@/common/BackHeader";
-import { Ionicon } from "@/common/Ionicon";
+import { AppIcon } from "@/common/AppIcon";
+import { ColumnScrollBox } from "@/common/ColumnScrollBox";
+import { ContentColumn } from "@/common/ContentColumn";
 import { PlaceType, WorkoutConstants } from "@/constants/workoutConstants";
 import { useUpdateTrainingPlan } from "@/features/training/hooks/useUpdateTrainingPlan";
 import { Logger } from "@/services/Logger";
@@ -8,20 +10,20 @@ import { useTrainingScheduleStore } from "@/store/trainingScheduleStore";
 import { useUserWorkoutStore } from "@/store/userWorkoutStore";
 import { Box } from "@/theme/Box";
 import { Button } from "@/theme/Button";
-import { ScrollBox } from "@/theme/ScrollBox";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, StyleSheet, TouchableOpacity } from "react-native";
+import { Alert } from "@/common/Alert";
+import { StyleSheet, TouchableOpacity } from "react-native";
+import IconCircleCheckFilled from "@tabler/icons-react-native/IconCircleCheckFilled";
 
 export default function EquipmentDetailsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams();
   const { colors } = useTheme();
-  const { getPlaceEquipment, setPlaceEquipment } = usePlacesStore();
   const { trainingDays } = useTrainingScheduleStore();
   const { trainingPlan } = useUserWorkoutStore();
   const { updateTrainingPlan } = useUpdateTrainingPlan();
@@ -29,34 +31,31 @@ export default function EquipmentDetailsScreen() {
   const placeParam = params.placeId as string | undefined;
   const placeId: PlaceType = (placeParam as PlaceType) ?? "STUDIO";
 
-  const [placeEquipment, setLocalPlaceEquipment] = useState<string[]>(
-    getPlaceEquipment(placeId),
+  const storedPlaceEquipment = usePlacesStore(
+    (state) => state.places[placeId].equipment,
   );
+  const setPlaceEquipment = usePlacesStore((state) => state.setPlaceEquipment);
 
-  const hasChanges = useMemo((): boolean => {
-    const currentEquipment = [...placeEquipment].sort();
-    const savedEquipment = [...getPlaceEquipment(placeId)].sort();
+  const [placeEquipment, setLocalPlaceEquipment] =
+    useState<string[]>(storedPlaceEquipment);
 
-    return (
-      currentEquipment.length !== savedEquipment.length ||
-      currentEquipment.some((eq, i) => eq !== savedEquipment[i])
-    );
-  }, [placeEquipment, placeId, getPlaceEquipment]);
+  const currentEquipment = [...placeEquipment].sort();
+  const savedEquipment = [...storedPlaceEquipment].sort();
+  const hasChanges =
+    currentEquipment.length !== savedEquipment.length ||
+    currentEquipment.some((eq, i) => eq !== savedEquipment[i]);
 
-  const handleToggleEquipment = useCallback(
-    (equipmentId: string, wasActive: boolean) => {
-      setLocalPlaceEquipment((prev) => {
-        if (wasActive) {
-          return prev.filter((eq) => eq !== equipmentId);
-        } else {
-          return [...prev, equipmentId];
-        }
-      });
-    },
-    [],
-  );
+  const handleToggleEquipment = (equipmentId: string, wasActive: boolean) => {
+    setLocalPlaceEquipment((prev) => {
+      if (wasActive) {
+        return prev.filter((eq) => eq !== equipmentId);
+      } else {
+        return [...prev, equipmentId];
+      }
+    });
+  };
 
-  const handleSaveChanges = useCallback(() => {
+  const handleSaveChanges = () => {
     setPlaceEquipment(placeId, placeEquipment);
 
     // Check if place is used in any active training day
@@ -71,15 +70,7 @@ export default function EquipmentDetailsScreen() {
     }
 
     router.back();
-  }, [
-    placeId,
-    placeEquipment,
-    setPlaceEquipment,
-    trainingDays,
-    trainingPlan,
-    updateTrainingPlan,
-    router,
-  ]);
+  };
 
   const equipmentKeys = (
     Object.keys(
@@ -140,12 +131,16 @@ export default function EquipmentDetailsScreen() {
           ),
         }}
       />
-      <ScrollBox flex={1} backgroundColor="white">
+      <ColumnScrollBox
+        flex={1}
+        backgroundColor="surface"
+        contentInsetAdjustmentBehavior="automatic"
+      >
         <Box padding="m">
-          <Text variant="title" color="darkGrey3">
+          <Text variant="title" color="onSurface">
             {t(equipmentCountKey)}
           </Text>
-          <Text variant="body" color="darkGrey1" marginBottom="s">
+          <Text variant="body" color="onSurfaceVariant" marginBottom="s">
             {t("equipment.xEquipmentPiecesSelected", {
               count: placeEquipment.length,
             })}
@@ -160,7 +155,7 @@ export default function EquipmentDetailsScreen() {
                 style={[
                   styles.equipmentItem,
                   {
-                    borderTopColor: colors.lightGrey2,
+                    borderTopColor: colors.outlineVariant,
                   },
                 ]}
                 onPress={() => handleToggleEquipment(equipmentId, isActive)}
@@ -169,45 +164,50 @@ export default function EquipmentDetailsScreen() {
                 accessibilityState={{ selected: isActive }}
               >
                 {isActive ? (
-                  <Ionicon
-                    name="checkmark-circle"
+                  <AppIcon
+                    icon={IconCircleCheckFilled}
                     size={28}
                     color={colors.primary}
+                    decorative
                   />
                 ) : (
                   <Box
                     width={28}
                     height={28}
                     borderRadius="xl"
-                    backgroundColor="lightGrey2"
+                    backgroundColor="surfaceContainerHigh"
                   />
                 )}
-                <Text variant="button" color="darkGrey3" marginLeft="m">
+                <Text variant="button" color="onSurface" marginLeft="m">
                   {t(`equipment.items.${equipmentId}`)}
                 </Text>
               </TouchableOpacity>
             );
           })}
         </Box>
-      </ScrollBox>
+      </ColumnScrollBox>
       {hasChanges && (
         <Box
           position="absolute"
-          right={16}
+          left={0}
+          right={0}
           bottom={16}
-          width="40%"
-          minHeight={56}
+          pointerEvents="box-none"
         >
-          <Button onPress={handleSaveChanges}>
-            <Box alignItems="center">
-              <Text variant="button" color="white">
-                {t("common.save")}
-              </Text>
-              <Text variant="small" color="white">
-                {t("equipment.planWillBeUpdated")}
-              </Text>
+          <ContentColumn alignItems="flex-end" pointerEvents="box-none">
+            <Box width="40%" minHeight={56} style={{ marginRight: 16 }}>
+              <Button onPress={handleSaveChanges}>
+                <Box alignItems="center">
+                  <Text variant="button" color="onPrimary">
+                    {t("common.save")}
+                  </Text>
+                  <Text variant="small" color="onPrimary">
+                    {t("equipment.planWillBeUpdated")}
+                  </Text>
+                </Box>
+              </Button>
             </Box>
-          </Button>
+          </ContentColumn>
         </Box>
       )}
     </>

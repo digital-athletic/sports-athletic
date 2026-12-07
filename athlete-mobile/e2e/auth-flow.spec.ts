@@ -16,7 +16,7 @@ test.describe("Auth Flow: signed out user", () => {
     await page.goto("/");
     await expect(sendCodeButton).toBeVisible({ timeout: 5000 });
     await expect(page.getByPlaceholder("E-Mail")).toBeVisible();
-    await expect(page.getByText(/sign up/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign up" })).toBeVisible();
     await expect(page.getByText("Data Protection")).not.toBeVisible({
       timeout: 3000,
     });
@@ -39,9 +39,23 @@ test.describe("Auth Flow: signed out user", () => {
 
     await new BasePage(page).login("test@example.com");
 
-    await expect(page.getByText(/let's get started/i)).toBeVisible({
-      timeout: 5000,
-    });
+    await expect(page.getByRole("button", { name: "Get started" })).toBeVisible(
+      {
+        timeout: 5000,
+      },
+    );
+  });
+
+  test("sees an error dialog for an invalid email address", async ({
+    page,
+  }) => {
+    await mockSupabaseAuth(page);
+
+    await page.goto("/");
+    await page.getByPlaceholder("E-Mail").fill("max.mustermann");
+    await page.getByRole("button", { name: "Send code" }).click();
+
+    await expect(page.getByText("E-mail address not valid")).toBeVisible();
   });
 });
 
@@ -93,7 +107,9 @@ test.describe("Auth Flow: signed in user without stored consent", () => {
     await expect(page.locator('[role="progressbar"]')).toBeVisible();
 
     releaseProfile();
-    await expect(page.getByText(/let's get started/i)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Get started" }),
+    ).toBeVisible();
     await expect(page.locator('[role="progressbar"]')).not.toBeVisible();
   });
 });
@@ -122,10 +138,14 @@ test.describe("Auth Flow: session persistence", () => {
     await mockSupabaseAuth(page);
 
     await page.goto("/");
-    await expect(page.getByText(/let's get started/i)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Get started" }),
+    ).toBeVisible();
     await page.reload();
 
-    await expect(page.getByText(/let's get started/i)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Get started" }),
+    ).toBeVisible();
     await expect(page.locator("body")).not.toContainText("Send code");
   });
 });

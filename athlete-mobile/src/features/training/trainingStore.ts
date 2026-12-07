@@ -8,15 +8,13 @@ import { persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
 import { ActiveTrainingType } from "./models/ActiveTraining";
 import { type MaxValuesType } from "./models/MaxValues";
-import type { FocusArea } from "./models/Training";
-import { TrainingSelectionType, TrainingTimeType } from "./models/Training";
+import type { SkillCode } from "@/schemas/generator.schema";
+import type { FocusArea, TrainingViewMode } from "@/schemas/sync.schema";
+import { TrainingTimeType } from "./models/Training";
 import { UserExerciseDataType } from "./models/UserExerciseData";
 import { UserProgressType } from "./models/UserProgress";
 
-export type TrainingViewMode = "SEQUENTIAL" | "LIST";
-
 export type State = {
-  selection: TrainingSelectionType | null;
   exerciseList: UserExerciseDataType[] | null;
   progressBefore: UserProgressType | null;
   equipment: string[];
@@ -42,7 +40,6 @@ const createInitialTrainingTime = (): TrainingTimeType => ({
 });
 
 const createInitialState = (): State => ({
-  selection: null,
   exerciseList: null,
   progressBefore: null,
   equipment: [],
@@ -54,13 +51,12 @@ const createInitialState = (): State => ({
 });
 
 type Actions = {
-  setTrainingSelection: (selection: TrainingSelectionType | null) => void;
   setExerciseList: (list: UserExerciseDataType[] | null) => void;
   setExerciseFeedback: (
     exerciseId: string,
+    skill: SkillCode,
     feedback: ExerciseDifficultyType,
   ) => void;
-  setExerciseSkipped: (exerciseId: string) => void;
   updateExerciseProgress: (
     exerciseId: string,
     weight?: number,
@@ -75,12 +71,16 @@ type Actions = {
   setTempMaxValues: (values: MaxValuesType | null) => void;
   setTrainingStartTime: (time: number) => void;
   setTrainingEndTime: (time: number) => void;
+  resetTrainingEndTime: () => void;
   addPauseTime: (pauseTime: number) => void;
   addSkillTime: (focusArea: FocusArea, skillTime: number) => void;
   clearTraining: () => void;
+  discardTrainingSession: () => void;
   setHasHydrated: (hydrated: boolean) => void;
   setTrainingViewMode: (mode: TrainingViewMode | null) => void;
   markExerciseCompleted: (index: number) => void;
+  markExerciseSkipped: (index: number) => void;
+  reopenSkippedSets: (indices: number[]) => void;
 };
 
 export type TrainingState = State & Actions;
@@ -109,18 +109,14 @@ export const useTrainingStore = create<TrainingState>()(
     immer((set) => ({
       ...createInitialState(),
 
-      setTrainingSelection: (selection) =>
-        set((state) => {
-          state.selection = selection;
-        }),
       setExerciseList: (list) =>
         set((state) => {
           state.exerciseList = list;
         }),
-      setExerciseFeedback: (exerciseId, feedback) =>
+      setExerciseFeedback: (exerciseId, skill, feedback) =>
         set((state) => {
           const exercise = state.exerciseList?.findLast(
-            (item) => item.exerciseId === exerciseId,
+            (item) => item.exerciseId === exerciseId && item.skill === skill,
           );
           if (exercise) {
             if (exercise.feedback) {
@@ -128,15 +124,6 @@ export const useTrainingStore = create<TrainingState>()(
             } else {
               exercise.feedback = { difficulty: feedback };
             }
-          }
-        }),
-      setExerciseSkipped: (exerciseId) =>
-        set((state) => {
-          const exercise = state.exerciseList?.find(
-            (item) => item.exerciseId === exerciseId,
-          );
-          if (exercise) {
-            exercise.skipped = true;
           }
         }),
       updateExerciseProgress: (
@@ -185,6 +172,10 @@ export const useTrainingStore = create<TrainingState>()(
         set((state) => {
           state.time.end = time;
         }),
+      resetTrainingEndTime: () =>
+        set((state) => {
+          state.time.end = undefined;
+        }),
       addPauseTime: (pauseTime) =>
         set((state) => {
           state.time.pause += pauseTime;
@@ -204,6 +195,18 @@ export const useTrainingStore = create<TrainingState>()(
           state.tempMaxValues = initialState.tempMaxValues;
           state.trainingViewMode = initialState.trainingViewMode;
         }),
+      // Keeps the generated plan so the overview shows it again unstarted.
+      discardTrainingSession: () =>
+        set((state) => {
+          state.exerciseList?.forEach((exercise) => {
+            delete exercise.completed;
+            delete exercise.skipped;
+            delete exercise.feedback;
+          });
+          state.time = createInitialTrainingTime();
+          state.tempMaxValues = null;
+          state.trainingViewMode = null;
+        }),
       setHasHydrated: (hydrated) =>
         set((state) => {
           state._hasHydrated = hydrated;
@@ -219,6 +222,25 @@ export const useTrainingStore = create<TrainingState>()(
             exercise.completed = true;
           }
         }),
+      // Rests share exerciseId and skill, so only the index finds the right one.
+      markExerciseSkipped: (index) =>
+        set((state) => {
+          const exercise = state.exerciseList?.[index];
+          if (exercise) {
+            exercise.skipped = true;
+          }
+        }),
+      // A skip saves no progression, so clearing both flags fully undoes it.
+      reopenSkippedSets: (indices) =>
+        set((state) => {
+          indices.forEach((index) => {
+            const exercise = state.exerciseList?.[index];
+            if (exercise?.skipped) {
+              delete exercise.completed;
+              delete exercise.skipped;
+            }
+          });
+        }),
     })),
     {
       name: "training-storage",
@@ -226,7 +248,6 @@ export const useTrainingStore = create<TrainingState>()(
       version: STORE_VERSIONS.TRAINING,
       migrate: migrateTrainingStore,
       partialize: (state) => ({
-        selection: state.selection,
         exerciseList: state.exerciseList,
         progressBefore: state.progressBefore,
         equipment: state.equipment,

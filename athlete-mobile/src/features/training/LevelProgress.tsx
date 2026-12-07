@@ -5,6 +5,7 @@ import { useTheme } from "@/theme/theme";
 import { useResponsiveProp } from "@shopify/restyle";
 import { type FC, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { StyleSheet } from "react-native";
 import {
   calculateUserLevel,
   getXpForNextLevel,
@@ -34,23 +35,23 @@ export const LevelProgress: FC<LevelProgressProps> = ({
   const { t } = useTranslation();
   const { colors } = useTheme();
 
-  const [value, setValue] = useState(0);
-  const [level, setLevel] = useState(1);
-  const [levelMax, setLevelMax] = useState(1);
+  const [value, setValue] = useState(() => getXpInLevel(startValue));
+  const [level, setLevel] = useState(() => calculateUserLevel(startValue));
+  const [levelMax, setLevelMax] = useState(() => getXpForNextLevel(startValue));
+
+  // Reset to the start values whenever a new start/end pair comes in.
+  const [prevProps, setPrevProps] = useState({ startValue, endValue });
+  if (prevProps.startValue !== startValue || prevProps.endValue !== endValue) {
+    setPrevProps({ startValue, endValue });
+    setValue(getXpInLevel(startValue));
+    setLevel(calculateUserLevel(startValue));
+    setLevelMax(getXpForNextLevel(startValue));
+  }
 
   const elementHeight = useResponsiveProp({ phone: 48, tablet: 56 }) ?? 48;
   const fontSize = useResponsiveProp({ phone: 16, tablet: 18 });
 
   useEffect(() => {
-    // Initialize with start values
-    const startXpInLevel = getXpInLevel(startValue);
-    const startLevel = calculateUserLevel(startValue);
-    const startLevelMax = getXpForNextLevel(startValue);
-
-    setValue(startXpInLevel);
-    setLevel(startLevel);
-    setLevelMax(startLevelMax);
-
     // TODO: Animate to end values after 2 seconds
     const timer = setTimeout(() => {
       const endXpInLevel = getXpInLevel(endValue);
@@ -72,17 +73,21 @@ export const LevelProgress: FC<LevelProgressProps> = ({
       right={0}
       bottom={0}
       left={0}
-      backgroundColor="overlay"
       justifyContent="center"
       alignItems="stretch"
     >
+      <Box
+        style={StyleSheet.absoluteFill}
+        backgroundColor="scrim"
+        opacity={0.8}
+      />
       <Box
         flex={1}
         marginVertical="xxl"
         marginHorizontal="m"
         padding="m"
         borderRadius="m"
-        backgroundColor="white"
+        backgroundColor="surfaceContainerLowest"
         justifyContent="center"
         alignItems="stretch"
       >
@@ -93,7 +98,7 @@ export const LevelProgress: FC<LevelProgressProps> = ({
             <Text
               variant="body"
               fontSize={fontSize}
-              style={{ color: colors.darkGrey3 }}
+              style={{ color: colors.onSurface }}
             >
               {t("common.levelProgress.congratulations")}
             </Text>
@@ -104,7 +109,7 @@ export const LevelProgress: FC<LevelProgressProps> = ({
             <Text
               variant="body"
               fontSize={fontSize}
-              style={{ color: colors.darkGrey3 }}
+              style={{ color: colors.onSurface }}
             >
               {value} / {levelMax}
             </Text>
@@ -115,7 +120,7 @@ export const LevelProgress: FC<LevelProgressProps> = ({
             <Text
               variant="body"
               fontSize={fontSize}
-              style={{ color: colors.darkGrey3 }}
+              style={{ color: colors.onSurface }}
             >
               {t("common.levelProgress.level", { level })}
             </Text>
@@ -127,7 +132,7 @@ export const LevelProgress: FC<LevelProgressProps> = ({
             height={elementHeight}
             borderRadius="m"
             borderWidth={1}
-            borderColor="darkGrey1"
+            borderColor="onSurfaceVariant"
             flexDirection="row"
           >
             {/* Filled Portion */}

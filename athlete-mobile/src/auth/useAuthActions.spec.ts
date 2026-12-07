@@ -114,6 +114,13 @@ jest.mock("@/store/placesStore", () => ({
   }),
 }));
 
+const mockResetPerformanceTestValues = jest.fn();
+jest.mock("@/store/performanceTestValuesStore", () => ({
+  usePerformanceTestValuesStore: () => ({
+    reset: mockResetPerformanceTestValues,
+  }),
+}));
+
 const mockResetSettings = jest.fn();
 const mockSetConsentStatus = jest.fn();
 jest.mock("@/store/userSettingsStore", () => ({
@@ -131,10 +138,10 @@ jest.mock("@/store/userSettingsStore", () => ({
   },
 }));
 
-const mockClearSyncQueue = jest.fn();
+const mockClearUserItems = jest.fn();
 jest.mock("@/store/syncQueueStore", () => ({
   useSyncQueueStore: () => ({
-    clearSyncQueue: mockClearSyncQueue,
+    clearUserItems: mockClearUserItems,
   }),
 }));
 
@@ -152,6 +159,22 @@ jest.mock("@/features/training/synchronizationStore", () => ({
   }),
 }));
 
+const mockClearCustomWorkouts = jest.fn();
+jest.mock("@/store/customWorkoutsStore", () => ({
+  useCustomWorkoutsStore: () => ({
+    clearCustomWorkouts: mockClearCustomWorkouts,
+  }),
+}));
+
+const mockClearDrawnWorkouts = jest.fn();
+jest.mock("@/store/drawnWorkoutsStore", () => {
+  // Built on each call: the mock function is defined after the hoisted mock.
+  const readState = () => ({ clearDrawnWorkouts: mockClearDrawnWorkouts });
+  return {
+    useDrawnWorkoutsStore: Object.assign(readState, { getState: readState }),
+  };
+});
+
 function storeCallCounts() {
   return {
     clearAuth: mockClearAuth.mock.calls.length,
@@ -162,10 +185,14 @@ function storeCallCounts() {
     clearWorkoutHistory: mockClearWorkoutHistory.mock.calls.length,
     resetTrainingSchedule: mockResetTrainingSchedule.mock.calls.length,
     resetPlaces: mockResetPlaces.mock.calls.length,
+    resetPerformanceTestValues:
+      mockResetPerformanceTestValues.mock.calls.length,
     resetSettings: mockResetSettings.mock.calls.length,
-    clearSyncQueue: mockClearSyncQueue.mock.calls.length,
+    clearUserItems: mockClearUserItems.mock.calls.length,
     clearTraining: mockClearTraining.mock.calls.length,
     resetSynchronization: mockResetSynchronization.mock.calls.length,
+    clearCustomWorkouts: mockClearCustomWorkouts.mock.calls.length,
+    clearDrawnWorkouts: mockClearDrawnWorkouts.mock.calls.length,
   };
 }
 
@@ -178,10 +205,13 @@ const ALL_STORES_CALLED_ONCE = {
   clearWorkoutHistory: 1,
   resetTrainingSchedule: 1,
   resetPlaces: 1,
+  resetPerformanceTestValues: 1,
   resetSettings: 1,
-  clearSyncQueue: 1,
+  clearUserItems: 1,
   clearTraining: 1,
   resetSynchronization: 1,
+  clearCustomWorkouts: 1,
+  clearDrawnWorkouts: 1,
 };
 
 const ALL_STORES_NOT_CALLED = Object.fromEntries(
@@ -189,7 +219,7 @@ const ALL_STORES_NOT_CALLED = Object.fromEntries(
 ) as typeof ALL_STORES_CALLED_ONCE;
 
 async function confirmLogout() {
-  const { result } = renderHook(() => useLogout());
+  const { result } = await renderHook(() => useLogout());
   await act(async () => {
     result.current.logout();
   });
@@ -202,7 +232,7 @@ async function confirmLogout() {
 }
 
 async function confirmDeleteAccount() {
-  const { result } = renderHook(() => useDeleteAccount());
+  const { result } = await renderHook(() => useDeleteAccount());
   await act(async () => {
     result.current.deleteAccount();
   });
@@ -224,7 +254,7 @@ describe("useLogout", () => {
 
   it("should show no-connection alert when offline", async () => {
     mockIsOnline = false;
-    const { result } = renderHook(() => useLogout());
+    const { result } = await renderHook(() => useLogout());
     await act(async () => {
       result.current.logout();
     });
@@ -237,7 +267,7 @@ describe("useLogout", () => {
 
   it("should not call supabaseLogout when offline", async () => {
     mockIsOnline = false;
-    const { result } = renderHook(() => useLogout());
+    const { result } = await renderHook(() => useLogout());
     await act(async () => {
       result.current.logout();
     });
@@ -246,7 +276,7 @@ describe("useLogout", () => {
   });
 
   it("should show confirmation dialog when online", async () => {
-    const { result } = renderHook(() => useLogout());
+    const { result } = await renderHook(() => useLogout());
     await act(async () => {
       result.current.logout();
     });
@@ -332,6 +362,29 @@ describe("useLogout", () => {
     expect(mockTakeSnapshot).not.toHaveBeenCalled();
   });
 
+  it("clears the drawn workouts right after the auth and before the navigation", async () => {
+    await confirmLogout();
+
+    await waitFor(() => {
+      expect(mockClearDrawnWorkouts).toHaveBeenCalled();
+    });
+    const [clearAuthOrder] = mockClearAuth.mock.invocationCallOrder;
+    const [clearDrawnWorkoutsOrder] =
+      mockClearDrawnWorkouts.mock.invocationCallOrder;
+    const [replaceOrder] = mockReplace.mock.invocationCallOrder;
+    expect(clearDrawnWorkoutsOrder).toBeGreaterThan(clearAuthOrder);
+    expect(clearDrawnWorkoutsOrder).toBeLessThan(replaceOrder);
+  });
+
+  it("keeps the imported trainings on logout", async () => {
+    await confirmLogout();
+
+    await waitFor(() => {
+      expect(mockClearAuth).toHaveBeenCalled();
+    });
+    expect(mockClearCustomWorkouts).not.toHaveBeenCalled();
+  });
+
   it("navigates to onboarding when confirmed", async () => {
     await confirmLogout();
 
@@ -354,12 +407,13 @@ describe("useDeleteAccount", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockIsOnline = true;
+    mockAuthUserId = "user-abc";
     mockSupabaseDeleteAccount.mockResolvedValue(undefined);
     mockSupabaseLogout.mockResolvedValue(undefined);
   });
 
   it("should show confirmation dialog when deleteAccount is called", async () => {
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
     await act(async () => {
       result.current.deleteAccount();
     });
@@ -376,7 +430,7 @@ describe("useDeleteAccount", () => {
 
   it("should show no-connection alert when offline", async () => {
     mockIsOnline = false;
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
     await act(async () => {
       result.current.deleteAccount();
     });
@@ -389,7 +443,7 @@ describe("useDeleteAccount", () => {
 
   it("should not call supabaseDeleteAccount when offline", async () => {
     mockIsOnline = false;
-    const { result } = renderHook(() => useDeleteAccount());
+    const { result } = await renderHook(() => useDeleteAccount());
     await act(async () => {
       result.current.deleteAccount();
     });
@@ -420,6 +474,14 @@ describe("useDeleteAccount", () => {
       expect(mockClearAuth).toHaveBeenCalled();
     });
     expect(storeCallCounts()).toEqual(ALL_STORES_CALLED_ONCE);
+  });
+
+  it("clears only the sync queue items of the deleted user", async () => {
+    await confirmDeleteAccount();
+
+    await waitFor(() => {
+      expect(mockClearUserItems).toHaveBeenCalledWith("user-abc");
+    });
   });
 
   it("should clear auth before navigating to onboarding when confirmed", async () => {

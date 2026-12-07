@@ -15,6 +15,8 @@ import {
 import {
   calculateWeightStep,
   getLowestPermittedWeight,
+  isLowestLoadReached,
+  isTargetLoadReached,
   getResetDuration,
   getResetRepetition,
   getTargetWeight,
@@ -119,10 +121,12 @@ describe("exerciseDataUtils", () => {
     });
 
     it("returns false for NO_INCREASE skill types", () => {
-      // WU is in NO_INCREASE_SKILL_TYPE list
-      expect(shouldProcessExerciseValues("PLAN", "WU" as SkillCode)).toBe(
-        false,
-      );
+      expect(shouldProcessExerciseValues("PLAN", "WUSPEZIAL")).toBe(false);
+    });
+
+    it("returns false for a skill whose template has no progression", () => {
+      // the WU template sets progression to false
+      expect(shouldProcessExerciseValues("PLAN", "WU")).toBe(false);
     });
 
     it("returns true for valid type and skill", () => {
@@ -148,14 +152,23 @@ describe("exerciseDataUtils", () => {
     });
 
     it("returns false for PLAN training with a NO_INCREASE skill", () => {
-      // WU is in NO_INCREASE_SKILL_TYPE list
-      expect(isFeedbackEligibleSkill(withType("PLAN"), "WU" as SkillCode)).toBe(
-        false,
-      );
+      // the WU template sets progression to false
+      expect(isFeedbackEligibleSkill(withType("PLAN"), "WU")).toBe(false);
     });
 
     it("returns true for PLAN training with an eligible skill", () => {
       expect(isFeedbackEligibleSkill(withType("PLAN"), "SWR1")).toBe(true);
+    });
+
+    it.each([
+      "CARDIO_1_SHORT",
+      "CARDIO_1_LAKTAT",
+      "CARDIO_2",
+      "CARDIO_3",
+      "CARDIO_4",
+      "CARDIO_5",
+    ] as const)("returns false for the cardio skill %s", (skill) => {
+      expect(isFeedbackEligibleSkill(withType("PLAN"), skill)).toBe(false);
     });
 
     it("returns false for a NO_INCREASE workout type", () => {
@@ -166,9 +179,15 @@ describe("exerciseDataUtils", () => {
     });
 
     it("returns true for a non-PLAN, non-NO_INCREASE workout type", () => {
-      expect(
-        isFeedbackEligibleSkill(withType("QUICK"), "WU" as SkillCode),
-      ).toBe(true);
+      expect(isFeedbackEligibleSkill(withType("PREVKNEE"), "PREVKNEE")).toBe(
+        true,
+      );
+    });
+
+    it("returns false for the special warm-up inside a prevention workout", () => {
+      expect(isFeedbackEligibleSkill(withType("PREVKNEE"), "WUSPEZIAL")).toBe(
+        false,
+      );
     });
   });
 
@@ -697,51 +716,207 @@ describe("exerciseDataUtils", () => {
     });
   });
 
+  describe("calculateStandardExerciseAdjustment: target load and consecutive too hard", () => {
+    const weighted = (
+      tags: string[],
+      weight: NonNullable<ExerciseType["values"]>["weight"],
+      isJump = false,
+    ) =>
+      createExercise({
+        isAdvanceByReps: true,
+        isJump,
+        tags: ["EQ_TYPE_WEIGHTS", ...tags],
+        values: {
+          repetition: {
+            startValue: { m: { beginner: "8" } },
+            targetValue: { m: { beginner: "12" } },
+          },
+          weight,
+        },
+      });
+    const absoluteKg = (target: string) => ({
+      startValue: {
+        m: { beginner: "10" },
+        type: { type: "weightAbsolute" as const },
+      },
+      targetValue: {
+        m: { beginner: target },
+        type: { type: "weightAbsolute" as const },
+      },
+    });
+    const percent = {
+      startValue: {
+        m: { beginner: "70" },
+        type: { type: "weightFMax" as const },
+      },
+      targetValue: {},
+    };
+    const noChange = { type: "NO_CHANGE", reason: "in_between_zone" };
+    const adjustWith =
+      (intensity: IntensityData) =>
+      (
+        exercise: ExerciseType,
+        weight: number,
+        feedback: "SUCCEEDED" | "TOO_HARD",
+        progress: { tooHardCount?: number } = {},
+      ) =>
+        calculateStandardExerciseAdjustment(
+          weight,
+          0,
+          12,
+          exercise,
+          createContext({ maxValue: 100 }),
+          intensity,
+          feedback,
+          progress,
+        );
+    const adjust = adjustWith(createIntensity());
+
+    describe("target load", () => {
+      const dumbbell = weighted(["EQ_DUMBBELL"], absoluteKg("15"));
+
+      it("levels up when 14 kg performed meets a 15 kg target that rounds to 14 kg", () => {
+        expect(adjust(dumbbell, 14, "SUCCEEDED").type).toBe("LEVEL_UP");
+      });
+
+      it("levels up when the weight reaches the rounded target", () => {
+        const barbell = weighted(["EQ_BARBELL"], absoluteKg("42.5"));
+
+        expect(adjust(barbell, 42.5, "SUCCEEDED").type).toBe("LEVEL_UP");
+      });
+
+      it("levels up when a clamped increase cannot change the load", () => {
+        const barbell = weighted(["EQ_BARBELL"], absoluteKg("40"));
+
+        expect(adjust(barbell, 39.5, "SUCCEEDED").type).toBe("LEVEL_UP");
+      });
+
+      it("increases the weight while the next load stays below the target", () => {
+        const barbell = weighted(["EQ_BARBELL"], absoluteKg("50"));
+
+        expect(adjust(barbell, 40, "SUCCEEDED").type).toBe("INCREASE_WEIGHT");
+      });
+    });
+
+    describe("consecutive too hard on fixed kilograms", () => {
+      const fixed = weighted(["EQ_DUMBBELL"], absoluteKg("20"));
+
+      it("keeps the exercise after the first too hard", () => {
+        expect(adjust(fixed, 12, "TOO_HARD", { tooHardCount: 1 })).toEqual(
+          noChange,
+        );
+      });
+
+      it("levels down on the first too hard when no lower load exists", () => {
+        const emptyBar = weighted(["EQ_BARBELL"], absoluteKg("40"));
+
+        expect(adjust(emptyBar, 20, "TOO_HARD", { tooHardCount: 1 }).type).toBe(
+          "LEVEL_DOWN",
+        );
+      });
+
+      it("levels down on the first too hard without additional weight", () => {
+        expect(adjust(fixed, 0, "TOO_HARD", { tooHardCount: 1 }).type).toBe(
+          "LEVEL_DOWN",
+        );
+      });
+
+      it("levels down after the second too hard in a row", () => {
+        expect(adjust(fixed, 12, "TOO_HARD", { tooHardCount: 2 }).type).toBe(
+          "LEVEL_DOWN",
+        );
+      });
+
+      it("keeps a percentage weight above its lowest load after the second too hard", () => {
+        const result = adjustWith(
+          createIntensity({ lowestPermittedWeight: 65 }),
+        )(weighted(["EQ_BARBELL"], percent), 70, "TOO_HARD", {
+          tooHardCount: 2,
+        });
+
+        expect(result).toEqual(noChange);
+      });
+    });
+
+    describe("consecutive too hard on loaded jumps", () => {
+      const jump = weighted(["EQ_BARBELL"], percent, true);
+      const adjustJump = adjustWith(
+        createIntensity({ lowestPermittedWeight: 70 }),
+      );
+
+      it.each([1, 2])(
+        "keeps the exercise after %i too hard",
+        (tooHardCount) => {
+          expect(adjustJump(jump, 80, "TOO_HARD", { tooHardCount })).toEqual(
+            noChange,
+          );
+        },
+      );
+
+      it("levels down after the third too hard in a row", () => {
+        expect(adjustJump(jump, 80, "TOO_HARD", { tooHardCount: 3 }).type).toBe(
+          "LEVEL_DOWN",
+        );
+      });
+
+      it("levels down on the first too hard at the lowest load", () => {
+        expect(adjustJump(jump, 70, "TOO_HARD", { tooHardCount: 1 }).type).toBe(
+          "LEVEL_DOWN",
+        );
+      });
+    });
+  });
+
   describe("calculateWeightStep", () => {
     const barbell = createExercise({ tags: ["EQ_BARBELL"] });
     const plain = createExercise();
     const absolute = { weightType: "weightAbsolute" } as const;
     const percent = { weightType: "weightFMax" } as const;
 
-    it("raises the underlying weight by 2.5 percent", () => {
-      expect(
-        calculateWeightStep(38, "INCREASE", barbell, absolute),
-      ).toBeCloseTo(38.95);
+    it("rounds the increased load", () => {
+      expect(calculateWeightStep(40, "INCREASE", plain, absolute)).toBe(41);
     });
 
-    it("lowers the underlying weight by 2.5 percent", () => {
-      expect(calculateWeightStep(40, "DECREASE", plain, absolute)).toBeCloseTo(
-        39,
-      );
+    it("rounds the reduced load", () => {
+      expect(calculateWeightStep(40, "DECREASE", plain, absolute)).toBe(39);
     });
 
-    it("steps a percentage weight from the underlying percentage", () => {
+    it("steps from the rounded load of the current weight", () => {
+      // 38 kg rounds to 37.5 kg, 37.5 kg x 1.025 rounds to 37.5 kg again, so the step forces 40 kg
+      expect(calculateWeightStep(38, "INCREASE", barbell, absolute)).toBe(40);
+    });
+
+    it("stores a percentage weight as the percentage of the rounded load", () => {
+      // 70 % of 121 kg rounds to 85 kg, 85 kg x 1.025 rounds to 87.5 kg
       expect(
         calculateWeightStep(70, "INCREASE", barbell, {
           ...percent,
           maxValue: 121,
         }),
-      ).toBeCloseTo(71.75);
+      ).toBeCloseTo((87.5 / 121) * 100);
     });
 
-    it("clamps an increase at the target weight", () => {
+    it("clamps the exact increase at the target before rounding", () => {
+      // 75 kg x 1.025 is 76.875 kg; the step clamps it to the 76 kg target, which rounds to 75 kg
       expect(
-        calculateWeightStep(76, "INCREASE", barbell, {
+        calculateWeightStep(75, "INCREASE", barbell, {
           ...percent,
-          maxValue: 121,
-          targetWeight: 77.5,
+          maxValue: 100,
+          targetWeight: 76,
         }),
-      ).toBe(77.5);
+      ).toBe(75);
     });
 
-    it("clamps a reduction at the lowest permitted weight", () => {
+    it("clamps the exact reduction at the lowest permitted weight before rounding", () => {
+      // 66 % of 121 kg rounds to 80 kg; 80 kg x 0.975 is 78 kg, clamped to the
+      // 78.65 kg lowest load, which rounds to 77.5 kg
       expect(
         calculateWeightStep(66, "DECREASE", barbell, {
           ...percent,
           maxValue: 121,
           lowestWeight: 65,
         }),
-      ).toBe(65);
+      ).toBeCloseTo((77.5 / 121) * 100);
     });
 
     it.each([
@@ -751,7 +926,7 @@ describe("exerciseDataUtils", () => {
       "never raises a weight below the lowest permitted weight %s F-Max",
       (_, maxValue) => {
         expect(
-          calculateWeightStep(5, "DECREASE", barbell, {
+          calculateWeightStep(5, "DECREASE", plain, {
             ...percent,
             maxValue,
             lowestWeight: 50,
@@ -764,11 +939,25 @@ describe("exerciseDataUtils", () => {
       ["INCREASE", 42.5],
       ["DECREASE", 37.5],
     ] as const)(
-      "uses the next real load for %s when rounding hides the step",
+      "uses the next real load for %s when the step rounds to the current load",
       (direction, expected) => {
-        expect(
-          calculateWeightStep(40, direction, barbell, absolute),
-        ).toBeCloseTo(expected);
+        expect(calculateWeightStep(40, direction, barbell, absolute)).toBe(
+          expected,
+        );
+      },
+    );
+
+    it.each([
+      ["INCREASE", 14],
+      ["DECREASE", 10],
+    ] as const)(
+      "uses the next real dumbbell load for %s from 12 kg",
+      (direction, expected) => {
+        const dumbbell = createExercise({ tags: ["EQ_DUMBBELL"] });
+
+        expect(calculateWeightStep(12, direction, dumbbell, absolute)).toBe(
+          expected,
+        );
       },
     );
 
@@ -779,6 +968,111 @@ describe("exerciseDataUtils", () => {
           maxValue: 100,
         }),
       ).toBeCloseTo(42.5);
+    });
+
+    it("changes the load on every step of the worked example", () => {
+      const up = calculateWeightStep(40, "INCREASE", barbell, absolute);
+      const upAgain = calculateWeightStep(up, "INCREASE", barbell, absolute);
+      const down = calculateWeightStep(upAgain, "DECREASE", barbell, absolute);
+
+      expect([up, upAgain, down]).toEqual([42.5, 45, 42.5]);
+    });
+
+    it("lets the target win over the guaranteed load change", () => {
+      expect(
+        calculateWeightStep(40, "INCREASE", barbell, {
+          ...absolute,
+          targetWeight: 40,
+        }),
+      ).toBe(40);
+    });
+
+    it("forces the next load up to the rounded target", () => {
+      expect(
+        calculateWeightStep(40, "INCREASE", barbell, {
+          ...absolute,
+          targetWeight: 42,
+        }),
+      ).toBe(42.5);
+    });
+
+    it("does not force a reduction below the lowest permitted load", () => {
+      expect(
+        calculateWeightStep(40, "DECREASE", barbell, {
+          ...absolute,
+          lowestWeight: 40,
+        }),
+      ).toBe(40);
+    });
+  });
+
+  describe("load boundaries: no step without a load change", () => {
+    const barbell = createExercise({ tags: ["EQ_BARBELL"] });
+    const percent = { weightType: "weightFMax" } as const;
+
+    it("reaches the target when the exact step exceeds it but rounds to the current load", () => {
+      expect(
+        isTargetLoadReached(75, barbell, {
+          ...percent,
+          maxValue: 100,
+          targetWeight: 76,
+        }),
+      ).toBe(true);
+    });
+
+    it("reaches the target when the next dumbbell load lies above it", () => {
+      const dumbbell = createExercise({ tags: ["EQ_DUMBBELL"] });
+
+      // 12 kg is 12 % of 100 kg; the next load of 14 kg exceeds the 13 % target
+      expect(
+        isTargetLoadReached(12, dumbbell, {
+          ...percent,
+          maxValue: 100,
+          targetWeight: 13,
+        }),
+      ).toBe(true);
+    });
+
+    it("keeps the target open while an increase changes the load", () => {
+      expect(
+        isTargetLoadReached(70, barbell, {
+          ...percent,
+          maxValue: 100,
+          targetWeight: 76,
+        }),
+      ).toBe(false);
+    });
+
+    it("reaches the lowest load when the rounded lowest load lies above it", () => {
+      // 65 % of 123 kg is 79.95 kg and rounds to 80 kg, which is 65.04 %
+      expect(
+        isLowestLoadReached((80 / 123) * 100, barbell, {
+          ...percent,
+          maxValue: 123,
+          lowestWeight: 65,
+        }),
+      ).toBe(true);
+    });
+
+    it("reaches the lowest load at the empty bar", () => {
+      // 20 kg of a 25 kg F-Max is 80 %, above the 65 % lowest load
+      expect(
+        isLowestLoadReached(80, barbell, {
+          ...percent,
+          maxValue: 25,
+          lowestWeight: 65,
+        }),
+      ).toBe(true);
+    });
+
+    it("keeps the lowest load open while a reduction changes the load", () => {
+      expect(
+        isLowestLoadReached(70, barbell, {
+          ...percent,
+          maxValue: 100,
+          lowestWeight: 65,
+        }),
+      ).toBe(false);
     });
   });
 
@@ -859,6 +1153,20 @@ describe("exerciseDataUtils", () => {
           targetWeight,
         }),
       ).toBeGreaterThan(60);
+    });
+
+    it("rounds an authored kg target to a loadable weight", () => {
+      const dumbbell = {
+        ...kgExercise({ beginner: 15 }),
+        tags: ["EQ_DUMBBELL"],
+      };
+
+      expect(
+        getTargetWeight(percentIntensity, dumbbell, {
+          userLevel: "beginner",
+          genderTag: "m",
+        }),
+      ).toBe(14);
     });
   });
 

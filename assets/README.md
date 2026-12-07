@@ -4,7 +4,7 @@ The exercise videos and pictures of Sports Athletic are published on
 [Zenodo](https://zenodo.org) under CC BY-SA 4.0, one Zenodo record per
 exercise, as a public, citable archive.
 
-This folder is the `assets` pnpm workspace package (not to be confused
+This folder is the `assets` pnpm package (not to be confused
 with the app folder `athlete-mobile/assets/`). It holds the mirror script
 that copies the files to Zenodo and the manifest that tracks them.
 
@@ -15,7 +15,7 @@ that copies the files to Zenodo and the manifest that tracks them.
 | `manifest.sandbox.zenodo.org.json` | The same for the Zenodo sandbox (sandbox.zenodo.org). Git-ignored.                                                                                                        |
 | `zenodo.config.json`               | Creators, license, language and the description footer for every Zenodo record.                                                                                           |
 | `.env.default`                     | Template for one env file per Zenodo instance (`.env.sandbox.zenodo.org`, `.env.zenodo.org`, both git-ignored).                                                           |
-| `Dockerfile`                       | Runtime for the script (`node:24.18.0`, like the apps).                                                                                                                   |
+| `Dockerfile`                       | Runtime for the script (`node:24.22.1`, like the apps).                                                                                                                   |
 
 ## Where the files live: transition from Supabase to Zenodo
 
@@ -70,7 +70,7 @@ owner or curator of the Zenodo community.
 ## Running it
 
 The script runs in the `assets` container (`assets/Dockerfile`), which has
-the same Node version as the apps (`node:24.18.0`). Node type stripping
+the same Node version as the apps (`node:24.22.1`). Node type stripping
 runs the TypeScript directly. The service has the `tools` profile, so
 `docker compose up` does not start it:
 

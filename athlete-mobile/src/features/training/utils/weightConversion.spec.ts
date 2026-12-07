@@ -10,6 +10,7 @@ import {
 } from "../models/MaxValues";
 import {
   calculateAdjustedMaxValues,
+  deriveWeightForExercise,
   getMaxValueForExercise,
   getValueByGenderAndLevel,
 } from "./workoutUtils";
@@ -65,6 +66,48 @@ describe("getMaxValueForExercise: equipment conversion of the barbell 1RM", () =
     );
   });
 
+  it("applies the conversion factor the catalog authors for the exercise", () => {
+    const exercise = {
+      ...exerciseWithTags("x", [
+        "EQ_DUMBBELL",
+        "EXERCISE_DIRECTION_KNEE",
+        "SIDE_BOTH",
+      ]),
+      conversionFactor: 0.5,
+    };
+    expect(getMaxValueForExercise(exercise, maxValues)).toBeCloseTo(50, 6);
+  });
+
+  it("converts a single arm upper body barbell exercise at 42.5%", () => {
+    const exercise = exerciseWithTags("x", [
+      "EQ_BARBELL",
+      "EXERCISE_DIRECTION_HORIZONTAL_PULL",
+      "REGION_UPPER_BODY",
+      "SIDE_ONE",
+    ]);
+    expect(getMaxValueForExercise(exercise, maxValues)).toBeCloseTo(42.5, 6);
+  });
+
+  it("converts a single leg barbell exercise at 45%", () => {
+    const exercise = exerciseWithTags("x", [
+      "EQ_BARBELL",
+      "EXERCISE_DIRECTION_KNEE",
+      "REGION_LOWER_BODY",
+      "SIDE_ONE",
+    ]);
+    expect(getMaxValueForExercise(exercise, maxValues)).toBeCloseTo(45, 6);
+  });
+
+  it("applies the generic rule to incline bench tags without an authored factor", () => {
+    const exercise = exerciseWithTags("x", [
+      "EQ_DUMBBELL",
+      "EQ_INCLINE_BENCH",
+      "EXERCISE_DIRECTION_HORIZONTAL_PUSH",
+      "SIDE_BOTH",
+    ]);
+    expect(getMaxValueForExercise(exercise, maxValues)).toBeCloseTo(42.5, 6);
+  });
+
   it("returns undefined for an exercise without a tested movement direction", () => {
     const lowerBodyExercise = exerciseWithTags("x", [
       "EQ_BARBELL",
@@ -95,6 +138,23 @@ describe("calculateAdjustedMaxValues: equipment conversion", () => {
   });
 });
 
+describe("catalog conversion factors", () => {
+  it.each([
+    ...["346", "347", "348", "349"].map((id) => ({ id, factor: 0.9 })),
+    ...["350", "351", "352", "353", "354", "382", "393", "394"].map((id) => ({
+      id,
+      factor: 0.3825,
+    })),
+    { id: "292", factor: 1 },
+  ])("exercise $id carries the factor $factor", ({ id, factor }) => {
+    expect(getExerciseById(id)?.conversionFactor).toBe(factor);
+  });
+
+  it("leaves the dumbbell jump squat 294 on the standard dumbbell conversion", () => {
+    expect(getExerciseById("294")?.conversionFactor).toBeUndefined();
+  });
+});
+
 describe("jump squat: authored loads from the squat 1RM", () => {
   it.each([
     { level: "beginner", start: 5, target: 10 },
@@ -116,4 +176,61 @@ describe("jump squat: authored loads from the squat 1RM", () => {
       }
     },
   );
+});
+
+describe("catalog conversion factors: prescribed weight end to end", () => {
+  const oneRepMax = { ...DEFAULT_MAX_VALUE, barbell: 100 };
+  const maxValues: MaxValuesType = {
+    ...DEFAULT_MAX_VALUES,
+    horizontalPush: oneRepMax,
+    kneeDominant: oneRepMax,
+  };
+
+  const prescribedWeight = (id: string, percentOfOneRepMax: number) =>
+    deriveWeightForExercise(
+      percentOfOneRepMax,
+      "weightFMax",
+      getExerciseById(id)!,
+      maxValues,
+    );
+
+  // 100 kg bench press 1RM: barbell 90 kg, dumbbell 38.25 kg per hand rounded to 2 kg steps
+  it.each([
+    { id: "346", expected: 90 },
+    { id: "350", expected: 38 },
+  ])(
+    "incline bench press $id at 100% of the adjusted max: $expected kg",
+    ({ id, expected }) => {
+      expect(prescribedWeight(id, 100)).toBe(expected);
+    },
+  );
+
+  // 100 kg squat 1RM: the barbell carries the total load but never less than
+  // the empty bar, each dumbbell 42.5% of the 1RM
+  it.each([
+    { level: "beginner", start: 20, target: 20, perDumbbell: [2, 4] },
+    { level: "advanced", start: 20, target: 20, perDumbbell: [4, 8] },
+    { level: "professional", start: 20, target: 20, perDumbbell: [4, 8] },
+  ] as const)(
+    "$level jump squat: the empty bar of $start kg on the barbell, $perDumbbell kg per dumbbell",
+    ({ level, start, target, perDumbbell }) => {
+      const load = (id: string, value: "startValue" | "targetValue") => {
+        const percent = getValueByGenderAndLevel(
+          getExerciseById(id)?.values?.weight?.[value],
+          "m",
+          level,
+        );
+        return prescribedWeight(id, Number(percent));
+      };
+
+      expect(load("292", "startValue")).toBe(start);
+      expect(load("292", "targetValue")).toBe(target);
+      expect(load("294", "startValue")).toBe(perDumbbell[0]);
+      expect(load("294", "targetValue")).toBe(perDumbbell[1]);
+    },
+  );
+
+  it("converts 10% of a 100 kg squat 1RM into 4 kg per dumbbell", () => {
+    expect(prescribedWeight("294", 10)).toBe(4);
+  });
 });

@@ -14,17 +14,17 @@ import { Button } from "@/theme/Button";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Alert,
-  Keyboard,
-  Pressable,
-  StyleSheet,
-  TextInput,
-} from "react-native";
+import { Alert } from "@/common/Alert";
+import { StyleSheet, TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BackHeader } from "@/common/BackHeader";
+import { ColumnScrollBox } from "@/common/ColumnScrollBox";
+import { ContentColumn } from "@/common/ContentColumn";
+import { OnboardingHeadline } from "@/features/onboarding/OnboardingHeadline";
+import { KeyboardDismissArea } from "@/common/KeyboardDismissArea";
+import { liveRegionProps, useAnnounce } from "@/common/announce";
 
 const RESEND_COOLDOWN_SECONDS = 60;
 const OTP_LENGTH = 6;
@@ -72,7 +72,10 @@ export function EmailVerificationScreen() {
     };
   }, []);
 
-  const startCooldown = useCallback(() => {
+  useAnnounce(verificationError);
+  useAnnounce(resent ? t("onboarding.emailResent") : null);
+
+  const startCooldown = () => {
     setCooldown(RESEND_COOLDOWN_SECONDS);
     cooldownRef.current = setInterval(() => {
       setCooldown((prev) => {
@@ -84,34 +87,36 @@ export function EmailVerificationScreen() {
         return prev - 1;
       });
     }, 1000);
-  }, []);
+  };
 
-  const handleResend = async () => {
+  const handleResend = () => {
     if (resending || cooldown > 0) return;
     setResending(true);
     setResent(false);
 
-    try {
-      if (mode === "REGISTER") {
-        await requestRegistrationOtp(email ?? "", analyticsConsent);
-      } else {
-        await requestLoginOtp(email ?? "");
-      }
-      setResent(true);
-      startCooldown();
-    } catch (error: unknown) {
-      const code = getErrorCode(error);
-      const message =
-        code === "auth/too-many-requests"
-          ? t("onboarding.errorMessageTooManyRequests")
-          : t("onboarding.alertAnErrorOccuredTitle");
-      Alert.alert(t("onboarding.alertErrorTitle"), message);
-    } finally {
-      setResending(false);
-    }
+    const request =
+      mode === "REGISTER"
+        ? requestRegistrationOtp(email ?? "", analyticsConsent)
+        : requestLoginOtp(email ?? "");
+    return request
+      .then(() => {
+        setResent(true);
+        startCooldown();
+      })
+      .catch((error: unknown) => {
+        const code = getErrorCode(error);
+        const message =
+          code === "auth/too-many-requests"
+            ? t("onboarding.errorMessageTooManyRequests")
+            : t("onboarding.alertAnErrorOccuredTitle");
+        Alert.alert(t("onboarding.alertErrorTitle"), message);
+      })
+      .finally(() => {
+        setResending(false);
+      });
   };
 
-  const handleVerifyOtp = async () => {
+  const handleVerifyOtp = () => {
     if (verifying || otpCode.length !== OTP_LENGTH) return;
     setVerifying(true);
     setVerificationError(null);
@@ -130,7 +135,7 @@ export function EmailVerificationScreen() {
       return;
     }
 
-    try {
+    const verify = async () => {
       const { data, error } = await supabase.auth.verifyOtp({
         email: email ?? "",
         token: otpCode,
@@ -144,153 +149,163 @@ export function EmailVerificationScreen() {
       }
 
       if (data.session) {
-        try {
-          await initializeFromSupabase();
-        } catch {
-          // Session is valid but local store init failed — auth listener will recover.
-        }
+        await initializeFromSupabase().catch(() => {
+          // Session is valid but local store init failed. The auth listener will recover.
+        });
         if (mode === "REGISTER") {
-          try {
-            await saveConsentToProfile({
-              privacyAccepted: termsConsent,
-              analyticsAccepted: analyticsConsent,
+          await saveConsentToProfile({
+            privacyAccepted: termsConsent,
+            analyticsAccepted: analyticsConsent,
+          })
+            .then(() => {
+              setAnonymisedDataUse(analyticsConsent);
+              acceptConsent();
+            })
+            .catch(() => {
+              // Fail closed: without a server consent record we must not grant access.
+              // The consent gate (Stack.Protected) will intercept the navigation below
+              // and route the user to ConsentScreen where they can retry.
+              setConsentStatus("missing");
+            })
+            .finally(() => {
+              clearPendingConsent();
             });
-            setAnonymisedDataUse(analyticsConsent);
-            acceptConsent();
-          } catch {
-            // Fail closed: without a server consent record we must not grant access.
-            // The consent gate (Stack.Protected) will intercept the navigation below
-            // and route the user to ConsentScreen where they can retry.
-            setConsentStatus("missing");
-          } finally {
-            clearPendingConsent();
-          }
           router.replace("/anamnesis");
         }
       } else {
         setVerificationError(t("onboarding.alertAnErrorOccuredTitle"));
       }
-    } finally {
+    };
+
+    return verify().finally(() => {
       setVerifying(false);
-    }
+    });
   };
 
   return (
-    <Pressable style={{ flex: 1 }} onPress={Keyboard.dismiss}>
+    <KeyboardDismissArea>
       <Box
         flex={1}
-        backgroundColor="white"
-        paddingHorizontal="l"
-        style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
+        backgroundColor="surface"
+        style={{ paddingTop: insets.top }}
       >
-        <Box paddingVertical="s">
+        <Box paddingHorizontal="l" paddingVertical="s" alignItems="flex-start">
           <BackHeader onBack={() => router.replace("/onboarding")} />
         </Box>
 
-        <Box flex={1} justifyContent="center" alignItems="center">
-          <Text variant="title" textAlign="center" marginBottom="m">
-            {t("onboarding.confirmEmailAddressTitle")}
-          </Text>
-
-          <Text variant="body" textAlign="center" marginBottom="s">
-            {t("onboarding.confirmEmailAddressMessage")}
-          </Text>
-
-          <Text
-            variant="body"
-            textAlign="center"
-            marginBottom="l"
-            color="primary"
-          >
-            {email}
-          </Text>
-
-          <Text variant="body" textAlign="center" marginBottom="s">
-            {t("onboarding.enterVerificationCode")}
-          </Text>
-
-          <TextInput
-            value={otpCode}
-            onChangeText={(text) => {
-              setOtpCode(text.replace(/[^0-9]/g, ""));
-              if (verificationError) setVerificationError(null);
-            }}
-            maxLength={OTP_LENGTH}
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
-            autoComplete="one-time-code"
-            placeholder="_ _ _ _ _ _"
-            accessibilityLabel={t("onboarding.verificationCodeInput")}
-            style={[
-              styles.otpInput,
-              {
-                color: colors.darkGrey3,
-                backgroundColor: colors.lightGrey2,
-                borderColor: verificationError
-                  ? colors.error
-                  : colors.lightGrey2,
-                borderRadius: borderRadii.m,
-                padding: spacing.m,
-              },
-            ]}
-          />
-
-          {verificationError && (
-            <Text
-              variant="description"
-              textAlign="center"
-              marginBottom="s"
-              color="error"
-              accessibilityRole="alert"
-            >
-              {verificationError}
+        <ColumnScrollBox
+          flex={1}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ padding: spacing.l, gap: spacing.xl }}
+        >
+          <Box gap="s">
+            <OnboardingHeadline
+              eyebrow={t("onboarding.verifyEyebrow")}
+              heading={t("onboarding.confirmEmailAddressTitle")}
+              description={t("onboarding.confirmEmailAddressMessage")}
+            />
+            <Text variant="subtitle" color="onSurface" fontWeight="700">
+              {email}
             </Text>
-          )}
+          </Box>
+
+          <Box gap="s">
+            <Text variant="label">{t("onboarding.verificationCodeInput")}</Text>
+            <TextInput
+              value={otpCode}
+              onChangeText={(text) => {
+                setOtpCode(text.replace(/[^0-9]/g, ""));
+                if (verificationError) setVerificationError(null);
+              }}
+              maxLength={OTP_LENGTH}
+              keyboardType="number-pad"
+              textContentType="oneTimeCode"
+              autoComplete="one-time-code"
+              autoCorrect={false}
+              spellCheck={false}
+              placeholder="_ _ _ _ _ _"
+              placeholderTextColor={colors.onSurfaceVariant}
+              accessibilityLabel={t("onboarding.verificationCodeInput")}
+              style={[
+                styles.otpInput,
+                {
+                  color: colors.onSurface,
+                  backgroundColor: colors.surfaceContainerLowest,
+                  borderColor: verificationError
+                    ? colors.error
+                    : colors.outline,
+                  borderRadius: borderRadii.xl,
+                },
+              ]}
+            />
+            {verificationError ? (
+              <Text
+                variant="small"
+                color="error"
+                accessibilityRole="alert"
+                {...liveRegionProps}
+              >
+                {verificationError}
+              </Text>
+            ) : (
+              <Text variant="small" color="onSurfaceVariant">
+                {t("onboarding.enterVerificationCode")}
+              </Text>
+            )}
+          </Box>
 
           <Button
+            variant="cta"
             onPress={handleVerifyOtp}
             disabled={verifying || otpCode.length !== OTP_LENGTH}
-            marginBottom="m"
             accessibilityRole="button"
           >
             {t("onboarding.verifyCode")}
           </Button>
+        </ColumnScrollBox>
 
-          {resent && (
+        <Box
+          paddingHorizontal="l"
+          paddingTop="m"
+          borderTopWidth={StyleSheet.hairlineWidth}
+          borderTopColor="outlineVariant"
+          style={{ paddingBottom: Math.max(insets.bottom, spacing.l) }}
+        >
+          <ContentColumn gap="s">
             <Text
-              variant="description"
+              variant="small"
               textAlign="center"
-              marginBottom="m"
-              color="success"
+              color={resent ? "success" : "onSurfaceVariant"}
+              {...(resent ? liveRegionProps : {})}
             >
-              {t("onboarding.emailResent")}
+              {resent
+                ? t("onboarding.emailResent")
+                : t("onboarding.noCodeReceived")}
             </Text>
-          )}
-
-          <Button
-            variant="secondary"
-            onPress={handleResend}
-            disabled={resending || cooldown > 0}
-            marginBottom="m"
-            accessibilityRole="button"
-          >
-            {cooldown > 0
-              ? `${t("onboarding.resendEmail")} (${cooldown}s)`
-              : t("onboarding.resendEmail")}
-          </Button>
+            <Button
+              variant="ctaOutline"
+              onPress={handleResend}
+              disabled={resending || cooldown > 0}
+              accessibilityRole="button"
+            >
+              {cooldown > 0
+                ? `${t("onboarding.resendEmail")} (${cooldown}s)`
+                : t("onboarding.resendEmail")}
+            </Button>
+          </ContentColumn>
         </Box>
       </Box>
-    </Pressable>
+    </KeyboardDismissArea>
   );
 }
 
 const styles = StyleSheet.create({
   otpInput: {
     width: "100%",
+    height: 64,
     fontSize: 24,
     letterSpacing: 12,
     textAlign: "center",
-    borderWidth: 1,
-    marginBottom: 15,
+    borderWidth: 1.5,
   },
 });

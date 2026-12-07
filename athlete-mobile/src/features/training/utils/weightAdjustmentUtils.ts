@@ -47,12 +47,25 @@ const getAuthoredWeightType = (
 /**
  * Resolves the target weight in the unit of the exercise weight. Authored
  * targets may use the other unit; they convert through the exercise F-Max.
+ * A target in kilograms rounds to a loadable weight first.
  */
 export function getTargetWeight(
   intensity: IntensityData,
   exerciseData: ExerciseType,
   athlete: WeightAthlete,
 ): number | undefined {
+  const target = convertTargetWeight(intensity, exerciseData, athlete);
+  return typeof target === "number" &&
+    getWeightType(exerciseData, intensity) === "weightAbsolute"
+    ? roundWeightValue(target, exerciseData)
+    : target;
+}
+
+const convertTargetWeight = (
+  intensity: IntensityData,
+  exerciseData: ExerciseType,
+  athlete: WeightAthlete,
+): number | undefined => {
   const { userLevel, genderTag, maxValue } = athlete;
   const target = getExerciseTargetValue(
     intensity,
@@ -78,7 +91,7 @@ export function getTargetWeight(
   return weightType === "weightFMax"
     ? (target / maxValue) * 100
     : (target / 100) * maxValue;
-}
+};
 
 /**
  * The lowest permitted load is authored in percent of F-Max. A start weight in
@@ -124,10 +137,37 @@ export interface WeightStepOptions {
   maxValue?: number;
 }
 
+const toLoad = (
+  weight: number,
+  { weightType, maxValue }: WeightStepOptions,
+): number | undefined => {
+  if (weightType !== "weightFMax") return weight;
+  return maxValue ? (weight / 100) * maxValue : undefined;
+};
+
+const toWeight = (
+  load: number,
+  { weightType, maxValue }: WeightStepOptions,
+): number =>
+  weightType === "weightFMax" && maxValue ? (load / maxValue) * 100 : load;
+
+// 0.5 kg divides every equipment rounding step.
+const getNeighbourLoad = (
+  load: number,
+  sign: 1 | -1,
+  exerciseData: ExerciseType,
+): number | undefined => {
+  for (let offset = 0.5; offset <= 10; offset += 0.5) {
+    const candidate = roundWeightValue(load + sign * offset, exerciseData);
+    if (candidate !== load && candidate >= 0) return candidate;
+  }
+  return undefined;
+};
+
 /**
- * One weight step changes the underlying weight by x1.025 or x0.975 within the
- * load bounds. When rounding would hide the step, the underlying weight moves
- * to the next available load in that direction.
+ * One weight step multiplies the rounded current load by 1.025 or 0.975, clamps
+ * the exact result to the bounds and rounds it. When rounding returns the
+ * current load, the step takes the next available load inside the bound.
  */
 export function calculateWeightStep(
   currentWeight: number,
@@ -136,29 +176,91 @@ export function calculateWeightStep(
   options: WeightStepOptions,
 ): number {
   const sign = direction === "INCREASE" ? 1 : -1;
-  // A weight already below the lowest load must not jump up to it on a decrease.
-  const clamp = (weight: number) =>
-    sign > 0
-      ? Math.min(weight, options.targetWeight ?? Infinity)
-      : Math.max(weight, Math.min(options.lowestWeight ?? 0, currentWeight));
-  const next = clamp(currentWeight * (1 + sign * 0.025));
-
-  const { maxValue } = options;
-  const isPercentage = options.weightType === "weightFMax";
-  if (isPercentage && !maxValue) return next;
-  const toLoad = (weight: number) =>
-    isPercentage && maxValue ? (weight / 100) * maxValue : weight;
-  const currentLoad = roundWeightValue(toLoad(currentWeight), exerciseData);
-  if (roundWeightValue(toLoad(next), exerciseData) !== currentLoad) return next;
-
-  // 0.5 kg divides every equipment rounding step.
-  for (let offset = 0.5; offset <= 10; offset += 0.5) {
-    const load = roundWeightValue(currentLoad + sign * offset, exerciseData);
-    if (load !== currentLoad && load >= 0) {
-      return clamp(isPercentage && maxValue ? (load / maxValue) * 100 : load);
-    }
+  const factor = 1 + sign * 0.025;
+  const currentLoad = toLoad(currentWeight, options);
+  // A percentage without F-Max has no load to round.
+  if (currentLoad === undefined) {
+    return clampToBounds(currentWeight * factor, currentWeight, sign, options);
   }
-  return next;
+
+  const loadBounds: WeightStepOptions = {
+    ...options,
+    targetWeight: toLoad(options.targetWeight ?? Infinity, options),
+    lowestWeight: toLoad(options.lowestWeight ?? 0, options),
+  };
+  const clamp = (load: number, from: number) =>
+    clampToBounds(load, from, sign, loadBounds);
+  const round = (load: number) => roundWeightValue(load, exerciseData);
+  const rounded = round(currentLoad);
+  const load = round(clamp(rounded * factor, rounded));
+  if ((load - rounded) * sign > 0) return toWeight(load, options);
+
+  // The bound wins over the forced load: the athlete stays on the rounded load.
+  const forced = getNeighbourLoad(rounded, sign, exerciseData);
+  return toWeight(
+    forced !== undefined && round(clamp(forced, rounded)) === forced
+      ? forced
+      : rounded,
+    options,
+  );
+}
+
+// A value already below the lowest weight must not jump up to it on a decrease.
+const clampToBounds = (
+  value: number,
+  from: number,
+  sign: 1 | -1,
+  { targetWeight, lowestWeight }: WeightStepOptions,
+): number =>
+  sign > 0
+    ? Math.min(value, targetWeight ?? Infinity)
+    : Math.max(value, Math.min(lowestWeight ?? 0, from));
+
+const isStepWithoutChange = (
+  weight: number,
+  direction: "INCREASE" | "DECREASE",
+  exerciseData: ExerciseType,
+  options: WeightStepOptions,
+): boolean => {
+  const load = toLoad(weight, options);
+  const nextLoad = toLoad(
+    calculateWeightStep(weight, direction, exerciseData, options),
+    options,
+  );
+  if (load === undefined || nextLoad === undefined) return false;
+  return (
+    roundWeightValue(nextLoad, exerciseData) ===
+    roundWeightValue(load, exerciseData)
+  );
+};
+
+/**
+ * The target load counts as reached when the weight reaches it or when an
+ * increase cannot change the load.
+ */
+export function isTargetLoadReached(
+  weight: number,
+  exerciseData: ExerciseType,
+  options: WeightStepOptions,
+): boolean {
+  const { targetWeight } = options;
+  if (typeof targetWeight !== "number") return false;
+  if (weight >= targetWeight) return true;
+  return isStepWithoutChange(weight, "INCREASE", exerciseData, options);
+}
+
+/**
+ * The lowest load counts as reached when the weight reaches it or when a
+ * reduction cannot change the load, for example at the empty bar.
+ */
+export function isLowestLoadReached(
+  weight: number,
+  exerciseData: ExerciseType,
+  options: WeightStepOptions,
+): boolean {
+  const { lowestWeight } = options;
+  if (typeof lowestWeight === "number" && weight <= lowestWeight) return true;
+  return isStepWithoutChange(weight, "DECREASE", exerciseData, options);
 }
 
 /**

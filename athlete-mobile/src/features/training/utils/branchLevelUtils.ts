@@ -7,7 +7,15 @@ import type { SkillCode } from "@/schemas/generator.schema";
 import { UserExerciseDataType } from "@/features/training/models/UserExerciseData";
 import { hasWeights } from "@/features/training/utils/equipmentUtils";
 import { getRegionsForPreventionSkills } from "@/features/training/utils/preventionUtils";
-import { getSkillTree } from "@/features/training/utils/skillTreeUtils";
+import {
+  getSkillTree,
+  resolveBranchLevel,
+} from "@/features/training/utils/skillTreeUtils";
+import {
+  getRaisedSubstituteLevel,
+  getSubstitutionTargetLevel,
+  type SubstituteLevel,
+} from "@/features/training/utils/substitutionLevelUtils";
 import { getEquivalentBranchWithGivenLevel } from "@/features/training/utils/workoutUtils";
 import { BranchDataMapType } from "@/store/exerciseProgressStore";
 import { getTagValues } from "@/utils/tagUtils";
@@ -32,6 +40,7 @@ export interface BranchLevelUpdateInput {
   exerciseId: string;
   skill: SkillCode;
   ageGroup: string;
+  userLevel: string;
 }
 
 export type BranchLevelResult =
@@ -45,6 +54,8 @@ export type BranchLevelResult =
       type: "BRANCH_SUBSTITUTION";
       previousBranchId: string;
       equivalentBranches: ExerciseBranchType[];
+      /** Substitutes whose stored level lies below their target level */
+      substituteLevels: SubstituteLevel[];
       sectionIndex: number;
       weekday: number;
       skill: SkillCode;
@@ -60,41 +71,30 @@ export type BranchLevelResult =
     };
 
 /**
- * Find the current level for a branch from branchData or as fallback from branch levels.
+ * Find the current level for a branch from branchData, otherwise from the
+ * entry level of the user's fitness level.
  */
 export function findCurrentBranchLevel(
   branchId: string,
-  exerciseId: string,
   branch: SkillBranchType,
   branchData: BranchDataMapType,
+  userLevel: string,
 ): number {
   const userBranchData = branchData[branchId];
   if (userBranchData) {
     return userBranchData.level;
   }
 
-  // Fallback: look for exercise id in branch levels
-  const levelKeys = Object.keys(branch.levels).map(Number);
-  return levelKeys.reduce<number>((currentLevel, level) => {
-    // Start with lowest level
-    if (currentLevel === -1) {
-      return level;
-    }
-    // If branchLevel is not matching yet, but level is
-    if (
-      currentLevel !== level &&
-      branch.levels[level] &&
-      branch.levels[level].exerciseId === exerciseId
-    ) {
-      return level;
-    }
-    return currentLevel;
-  }, -1);
+  return (
+    resolveBranchLevel(branch, userLevel) ??
+    Math.min(...Object.keys(branch.levels).map(Number))
+  );
 }
 
 /**
- * Find the next exercise in the same branch, skipping levels with the same exercise ID.
- * Returns the new exercise ID and level, or null if not found.
+ * Walks from targetLevel in the earned direction to the first authored level
+ * holding a different exercise, passing over missing levels and repeated exercises.
+ * Returns null when the branch is exhausted in that direction.
  */
 export function findNextExerciseInBranch(
   branch: SkillBranchType,
@@ -102,37 +102,24 @@ export function findNextExerciseInBranch(
   targetLevel: number,
   levelUp: boolean,
 ): { exerciseId: string; level: number } | null {
-  if (!branch.levels || !branch.levels[targetLevel]) {
+  const authoredLevels = Object.keys(branch.levels ?? {}).map(Number);
+  if (authoredLevels.length === 0) {
     return null;
   }
 
-  let newLevel = targetLevel;
-  let newExerciseId = branch.levels[newLevel]?.exerciseId;
+  const lowest = Math.min(...authoredLevels);
+  const highest = Math.max(...authoredLevels);
+  const step = levelUp ? 1 : -1;
 
-  // Skip levels with the same exercise
-  while (
-    newLevel > 1 &&
-    branch.levels[newLevel] &&
-    newExerciseId &&
-    newExerciseId === currentExerciseId
+  for (
+    let level = targetLevel;
+    level >= lowest && level <= highest;
+    level += step
   ) {
-    if (levelUp) {
-      newLevel++;
-    } else {
-      newLevel--;
+    const exerciseId = branch.levels[level]?.exerciseId;
+    if (exerciseId && exerciseId !== currentExerciseId) {
+      return { exerciseId, level };
     }
-    if (branch.levels[newLevel]) {
-      newExerciseId = branch.levels[newLevel].exerciseId;
-    }
-  }
-
-  if (newExerciseId && newExerciseId !== currentExerciseId) {
-    return { exerciseId: newExerciseId, level: newLevel };
-  }
-
-  // If we still have the same exercise after skipping, check if there's a valid exercise
-  if (newExerciseId) {
-    return { exerciseId: newExerciseId, level: newLevel };
   }
 
   return null;
@@ -188,7 +175,7 @@ export function calculateBranchLevelUpdate(
   context: BranchLevelContext,
   planContext: TrainingPlanContext,
 ): BranchLevelResult {
-  const { levelUp, branchId, exerciseId, skill, ageGroup } = input;
+  const { levelUp, branchId, exerciseId, skill, ageGroup, userLevel } = input;
   const { skillTrees, branchData, equipment, gender, exerciseList } = context;
   const { type, sectionIndex, weekday } = planContext;
 
@@ -202,20 +189,18 @@ export function calculateBranchLevelUpdate(
     return { type: "BRANCH_NOT_FOUND", branchId };
   }
 
-  // Find current level
   const branchLevel = findCurrentBranchLevel(
     branchId,
-    exerciseId,
     branch,
     branchData,
+    userLevel,
   );
-  const newLevel = branchLevel + levelChange;
 
   // Try to find next exercise in same branch
   const nextInBranch = findNextExerciseInBranch(
     branch,
     exerciseId,
-    newLevel,
+    branchLevel + levelChange,
     levelUp,
   );
 
@@ -233,8 +218,8 @@ export function calculateBranchLevelUpdate(
     return { type: "NO_CHANGE", reason: "no_matching_branch_found", branchId };
   }
 
-  // Search for equivalent branch with new level
-  const searchLevel = Math.max(1, newLevel);
+  const targetLevelFor = (candidateId: string) =>
+    getSubstitutionTargetLevel(candidateId, branchData, userLevel);
   const prevRegions = getRegionsForPreventionSkills([skill]);
 
   let skillTree = getSkillTree(skillTrees, skill, [], false);
@@ -252,7 +237,7 @@ export function calculateBranchLevelUpdate(
     skillTree,
     branchId,
     branch,
-    searchLevel,
+    targetLevelFor,
     branchIdsInUse,
     equipment,
     ageGroup,
@@ -273,8 +258,8 @@ export function calculateBranchLevelUpdate(
       skillTree,
       branchId,
       match,
-      searchLevel,
-      branchIdsInUse,
+      targetLevelFor,
+      [...branchIdsInUse, match.branchId],
       equipment,
       ageGroup,
       gender,
@@ -292,6 +277,10 @@ export function calculateBranchLevelUpdate(
         type: "BRANCH_SUBSTITUTION",
         previousBranchId: branchId,
         equivalentBranches,
+        substituteLevels: equivalentBranches.flatMap(
+          (substitute) =>
+            getRaisedSubstituteLevel(substitute, branchData, userLevel) ?? [],
+        ),
         sectionIndex,
         weekday,
         skill,
@@ -304,7 +293,7 @@ export function calculateBranchLevelUpdate(
 }
 
 export interface BranchLevelCallbacks {
-  setBranchLevel: (branchId: string, level: number) => void;
+  setBranchLevel: (branchId: string, level: number, exerciseId: string) => void;
   replaceBranchInTrainingPlan: (
     sectionIndex: number,
     weekday: number,
@@ -323,9 +312,16 @@ export function applyBranchLevelUpdate(
 ): void {
   switch (result.type) {
     case "SAME_BRANCH":
-      callbacks.setBranchLevel(result.branchId, result.newLevel);
+      callbacks.setBranchLevel(
+        result.branchId,
+        result.newLevel,
+        result.exerciseId,
+      );
       break;
     case "BRANCH_SUBSTITUTION":
+      for (const { branchId, level, exerciseId } of result.substituteLevels) {
+        callbacks.setBranchLevel(branchId, level, exerciseId);
+      }
       callbacks.replaceBranchInTrainingPlan(
         result.sectionIndex,
         result.weekday,

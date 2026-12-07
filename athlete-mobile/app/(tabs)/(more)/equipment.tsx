@@ -1,16 +1,36 @@
 import { BackHeader } from "@/common/BackHeader";
 import { Coaching } from "@/common/Coaching";
+import { ColumnScrollBox } from "@/common/ColumnScrollBox";
 import { PlaceType, WorkoutConstants } from "@/constants/workoutConstants";
 // Navigate to screen-based details instead of embedding component here
 import { PlaceSelection } from "@/features/equipment/PlaceSelection";
+import { TrainingDayType } from "@/features/training/models/TrainingDay";
 import { I18nKey } from "@/i18n";
 import { usePlacesStore } from "@/store/placesStore";
 import { useTrainingScheduleStore } from "@/store/trainingScheduleStore";
 import { Box } from "@/theme/Box";
-import { ScrollBox } from "@/theme/ScrollBox";
 import { Stack, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+
+const groupTrainingDaysByPlace = (trainingDays: TrainingDayType[]) => {
+  const trainingDaysAtPlaces: Record<PlaceType, I18nKey[]> = {
+    HOME: [],
+    OUTSIDE: [],
+    HALL: [],
+    STUDIO: [],
+  };
+
+  trainingDays.forEach((day) => {
+    if (day.active) {
+      trainingDaysAtPlaces[day.place].push(
+        WorkoutConstants.WEEKDAY_TRAINING_KEYS[day.weekday],
+      );
+    }
+  });
+
+  return trainingDaysAtPlaces;
+};
 
 /**
  * Equipment Screen
@@ -25,18 +45,8 @@ export default function EquipmentScreen() {
   const { places, setPlaceEquipment, getPlaceEquipment } = usePlacesStore();
   const { trainingDays } = useTrainingScheduleStore();
 
-  const [trainingDaysAtPlaces, setTrainingDaysAtPlaces] = useState<
-    Record<PlaceType, I18nKey[]>
-  >({
-    HOME: [],
-    OUTSIDE: [],
-    HALL: [],
-    STUDIO: [],
-  });
-
-  // Initialize training days at places
+  // Remove deactivated equipment from all places
   useEffect(() => {
-    // Remove deactivated equipment from all places
     const placeIds: PlaceType[] = ["HOME", "STUDIO", "HALL", "OUTSIDE"];
     placeIds.forEach((placeId) => {
       const equipment = getPlaceEquipment(placeId);
@@ -48,35 +58,16 @@ export default function EquipmentScreen() {
         setPlaceEquipment(placeId, cleanedEquipment);
       }
     });
+  }, [getPlaceEquipment, setPlaceEquipment]);
 
-    // Map training days to places
-    const daysAtPlaces: Record<PlaceType, I18nKey[]> = {
-      HOME: [],
-      OUTSIDE: [],
-      HALL: [],
-      STUDIO: [],
-    };
+  const trainingDaysAtPlaces = groupTrainingDaysByPlace(trainingDays);
 
-    trainingDays.forEach((day) => {
-      if (day.active) {
-        daysAtPlaces[day.place].push(
-          WorkoutConstants.WEEKDAY_TRAINING_KEYS[day.weekday],
-        );
-      }
+  const handleSelectPlace = (placeId: PlaceType) => {
+    router.push({
+      pathname: "/(tabs)/(more)/equipment-details",
+      params: { placeId },
     });
-
-    setTrainingDaysAtPlaces(daysAtPlaces);
-  }, [trainingDays, getPlaceEquipment, setPlaceEquipment]);
-
-  const handleSelectPlace = useCallback(
-    (placeId: PlaceType) => {
-      router.push({
-        pathname: "/(tabs)/(more)/equipment-details",
-        params: { placeId },
-      });
-    },
-    [router],
-  );
+  };
 
   // Save handled in equipmentDetails screen; keep screen simple here
 
@@ -89,19 +80,27 @@ export default function EquipmentScreen() {
           headerLeft: () => <BackHeader />,
         }}
       />
-      <ScrollBox flex={1} backgroundColor="white">
-        <Box backgroundColor="white">
+      <ColumnScrollBox
+        flex={1}
+        backgroundColor="surface"
+        contentInsetAdjustmentBehavior="automatic"
+      >
+        <Box backgroundColor="surface">
           <Box paddingTop="s" paddingHorizontal="m">
             <Coaching text={t("equipment.coachMessage")} />
           </Box>
-          <Box borderTopWidth={1} borderTopColor="lightGrey2" marginTop="s" />
+          <Box
+            borderTopWidth={1}
+            borderTopColor="outlineVariant"
+            marginTop="s"
+          />
           <PlaceSelection
             selectPlace={handleSelectPlace}
             places={places}
             trainingDaysAtPlaces={trainingDaysAtPlaces}
           />
         </Box>
-      </ScrollBox>
+      </ColumnScrollBox>
     </>
   );
 }

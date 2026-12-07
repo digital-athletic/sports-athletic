@@ -670,7 +670,7 @@
       "weight": {
         "startValue": {
           "default": {
-            "default": 2.5
+            "default": 2
           },
           "m": {},
           "w": {},
@@ -826,7 +826,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT_TEST",
+      "SKILL_MAX_STRENGTH_TEST",
       "SKILL_SWR"
     ],
     "isAdvanceByReps": true,
@@ -974,7 +974,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT"
+      "SKILL_MAX_STRENGTH"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -1085,7 +1085,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -1183,7 +1183,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -1796,8 +1796,8 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 12.5,
-            "advanced": 15,
+            "beginner": 12,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
@@ -2290,14 +2290,14 @@
         "targetValue": {
           "default": {},
           "m": {
-            "beginner": 12.5,
-            "advanced": 15,
+            "beginner": 12,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
             "beginner": 7,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "k": {},
           "type": {
@@ -2417,13 +2417,13 @@
         "targetValue": {
           "default": {},
           "m": {
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20,
-            "beginner": 12.5
+            "beginner": 12
           },
           "w": {
             "advanced": 10,
-            "professional": 12.5,
+            "professional": 12,
             "beginner": 7
           },
           "k": {},
@@ -2554,13 +2554,13 @@
           "default": {},
           "m": {
             "beginner": 10,
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
             "beginner": 8,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "k": {},
           "type": {
@@ -2627,7 +2627,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -2696,13 +2696,13 @@
           "default": {},
           "m": {
             "default": "",
-            "advanced": 15,
-            "professional": 25
+            "advanced": 14,
+            "professional": 24
           },
           "w": {
             "default": "",
             "advanced": 10,
-            "professional": 15
+            "professional": 14
           },
           "k": {},
           "type": {
@@ -2768,7 +2768,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -2832,12 +2832,12 @@
           "m": {
             "default": "",
             "advanced": "",
-            "professional": 25
+            "professional": 24
           },
           "w": {
             "default": "",
             "advanced": "",
-            "professional": 15
+            "professional": 14
           },
           "k": {},
           "type": {
@@ -3190,7 +3190,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT_TEST",
+      "SKILL_MAX_STRENGTH_TEST",
       "SKILL_SWR"
     ],
     "isAdvanceByReps": true,
@@ -3325,7 +3325,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT"
+      "SKILL_MAX_STRENGTH"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -3433,7 +3433,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -3554,7 +3554,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -3989,7 +3989,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -4113,7 +4113,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -4437,7 +4437,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -4561,7 +4561,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -6321,7 +6321,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT"
+      "SKILL_MAX_STRENGTH"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -6435,7 +6435,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -6560,7 +6560,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -6657,7 +6657,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT_TEST",
+      "SKILL_MAX_STRENGTH_TEST",
       "SKILL_SWR"
     ],
     "isAdvanceByReps": true,
@@ -6806,7 +6806,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT"
+      "SKILL_MAX_STRENGTH"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -6915,7 +6915,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -7035,7 +7035,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -7764,7 +7764,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -7885,7 +7885,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -8032,15 +8032,15 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 12.5,
-            "advanced": 17.5,
-            "professional": 25
+            "beginner": 12,
+            "advanced": 16,
+            "professional": 24
           },
           "w": {
             "default": "",
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 17.5
+            "advanced": 12,
+            "professional": 16
           },
           "k": {},
           "type": {
@@ -8267,7 +8267,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -8380,7 +8380,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -8394,7 +8394,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -8636,7 +8636,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -8887,7 +8887,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -8991,7 +8991,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -9007,7 +9007,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -9232,7 +9232,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -9481,7 +9481,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -9644,7 +9644,7 @@
           "m": {
             "beginner": 8,
             "advanced": 10,
-            "professional": 15
+            "professional": 14
           },
           "w": {
             "beginner": 6,
@@ -9668,14 +9668,14 @@
           "m": {
             "default": "",
             "beginner": 10,
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
             "default": "",
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "k": {
             "beginner": 6,
@@ -9830,9 +9830,9 @@
           },
           "w": {
             "beginner": "",
-            "advanced": 15,
+            "advanced": 20,
             "professional": 20,
-            "default": 15
+            "default": 20
           },
           "k": {},
           "type": {
@@ -10938,7 +10938,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT_TEST",
+      "SKILL_MAX_STRENGTH_TEST",
       "SKILL_SWR"
     ],
     "isAdvanceByReps": true,
@@ -11069,7 +11069,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT"
+      "SKILL_MAX_STRENGTH"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -11179,7 +11179,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -11299,7 +11299,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -11526,7 +11526,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -11645,7 +11645,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -11797,14 +11797,14 @@
         "startValue": {
           "default": {},
           "m": {
-            "advanced": 17.5,
+            "advanced": 16,
             "professional": 20,
-            "beginner": 15
+            "beginner": 14
           },
           "w": {
-            "advanced": 12.5,
-            "professional": 15,
-            "beginner": 12.5
+            "advanced": 12,
+            "professional": 14,
+            "beginner": 12
           },
           "k": {},
           "type": {
@@ -11815,14 +11815,14 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 25,
+            "beginner": 24,
             "advanced": 30,
             "professional": 40
           },
           "w": {
             "default": "",
             "beginner": 20,
-            "advanced": 25,
+            "advanced": 24,
             "professional": 30
           },
           "k": {},
@@ -11876,7 +11876,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -11899,7 +11899,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -12020,7 +12020,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -12044,7 +12044,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -12136,7 +12136,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_HIP_FLEXOR",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -12160,7 +12160,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -12275,7 +12275,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_HIP_FLEXOR",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -12300,7 +12300,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -13092,7 +13092,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT_TEST",
+      "SKILL_MAX_STRENGTH_TEST",
       "SKILL_SWR"
     ],
     "isAdvanceByReps": true,
@@ -13219,7 +13219,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT"
+      "SKILL_MAX_STRENGTH"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -13328,7 +13328,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -13448,7 +13448,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -14719,13 +14719,13 @@
         "startValue": {
           "default": {},
           "m": {
-            "beginner": 15,
-            "advanced": 25,
+            "beginner": 14,
+            "advanced": 24,
             "professional": 30
           },
           "w": {
             "beginner": 10,
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20
           },
           "k": {
@@ -14741,15 +14741,15 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 25,
+            "beginner": 24,
             "advanced": 30,
-            "professional": 35
+            "professional": 34
           },
           "w": {
             "default": "",
             "beginner": 20,
-            "advanced": 25,
-            "professional": 27.5
+            "advanced": 24,
+            "professional": 26
           },
           "k": {
             "beginner": 10,
@@ -14819,7 +14819,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -14855,13 +14855,13 @@
         "startValue": {
           "default": {},
           "m": {
-            "beginner": 15,
+            "beginner": 14,
             "advanced": 20,
             "professional": 30
           },
           "w": {
             "beginner": 10,
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20
           },
           "k": {
@@ -14878,19 +14878,19 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 25,
-            "advanced": 35,
+            "beginner": 24,
+            "advanced": 34,
             "professional": 40
           },
           "w": {
             "default": "",
             "beginner": 20,
-            "advanced": 25,
+            "advanced": 24,
             "professional": 30
           },
           "k": {
             "advanced": 10,
-            "professional": 15,
+            "professional": 14,
             "default": "",
             "beginner": 8
           },
@@ -14959,7 +14959,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -15005,15 +15005,15 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 15,
-            "advanced": 25,
+            "beginner": 14,
+            "advanced": 24,
             "professional": 30
           },
           "w": {
             "default": "",
             "beginner": 10,
-            "advanced": 17.5,
-            "professional": 22.5
+            "advanced": 16,
+            "professional": 22
           },
           "k": {},
           "type": {
@@ -18984,7 +18984,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -19571,7 +19571,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -19704,7 +19704,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -19841,7 +19841,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -20349,7 +20349,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -20450,7 +20450,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -20560,7 +20560,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -21131,7 +21131,7 @@
           },
           "m": {
             "advanced": 10,
-            "professional": 15,
+            "professional": 14,
             "beginner": "",
             "default": 6
           },
@@ -21423,19 +21423,19 @@
         },
         "targetValue": {
           "default": {
-            "default": 15
+            "default": 14
           },
           "m": {
             "default": "",
             "beginner": "",
-            "advanced": 15,
-            "professional": 25
+            "advanced": 14,
+            "professional": 24
           },
           "w": {
             "default": "",
             "beginner": "",
             "advanced": 10,
-            "professional": 15
+            "professional": 14
           },
           "k": {},
           "type": {
@@ -21519,7 +21519,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -21638,7 +21638,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -21655,7 +21655,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -21759,7 +21759,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -21777,7 +21777,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -21865,7 +21865,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -21991,7 +21991,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -22008,7 +22008,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -22119,7 +22119,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -22137,7 +22137,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -22219,7 +22219,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -22349,7 +22349,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -22366,7 +22366,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -22500,7 +22500,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -22871,7 +22871,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -23005,7 +23005,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -23157,7 +23157,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -23180,7 +23180,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -23260,7 +23260,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -23391,7 +23391,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -28055,7 +28055,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -28171,7 +28171,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -28292,7 +28292,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -28410,7 +28410,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -28534,7 +28534,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -28673,7 +28673,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -29383,7 +29383,7 @@
     "tags": [
       "EQ_TYPE_KG",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -30483,7 +30483,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT_TEST",
+      "SKILL_MAX_STRENGTH_TEST",
       "SKILL_SWR"
     ],
     "isAdvanceByReps": true,
@@ -30632,7 +30632,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT"
+      "SKILL_MAX_STRENGTH"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -30741,7 +30741,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -30861,7 +30861,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -31720,7 +31720,7 @@
             "beginner": 7,
             "advanced": 10,
             "default": "",
-            "professional": 12.5
+            "professional": 12
           },
           "w": {
             "beginner": 5,
@@ -31736,15 +31736,15 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 15,
-            "advanced": 15,
-            "professional": 15
+            "beginner": 14,
+            "advanced": 14,
+            "professional": 14
           },
           "w": {
             "default": "",
-            "beginner": 12.5,
-            "advanced": 12.5,
-            "professional": 12.5
+            "beginner": 12,
+            "advanced": 12,
+            "professional": 12
           },
           "k": {},
           "type": {
@@ -31871,7 +31871,7 @@
           "default": {},
           "m": {
             "advanced": 10,
-            "professional": 12.5,
+            "professional": 12,
             "beginner": 8
           },
           "w": {
@@ -31889,14 +31889,14 @@
           "m": {
             "default": "",
             "advanced": 20,
-            "professional": 25,
-            "beginner": 15
+            "professional": 24,
+            "beginner": 14
           },
           "w": {
             "default": "",
-            "advanced": 15,
-            "professional": 17.5,
-            "beginner": 12.5
+            "advanced": 14,
+            "professional": 16,
+            "beginner": 12
           },
           "k": {},
           "type": {
@@ -32555,14 +32555,14 @@
           "m": {
             "default": "",
             "beginner": 8,
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
             "default": "",
             "beginner": 5,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "k": {},
           "type": {
@@ -32768,7 +32768,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -32897,7 +32897,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -33265,7 +33265,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -33402,7 +33402,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -33615,7 +33615,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -33744,7 +33744,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -33988,7 +33988,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -34117,7 +34117,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -34341,7 +34341,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -34481,7 +34481,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -34583,7 +34583,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -34700,7 +34700,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -34777,7 +34777,7 @@
       "w": 2
     },
     "tags": [
-      "SKILL_SCHNELLKRAFT",
+      "SKILL_EXPLOSIVE_POWER",
       "EQ_TYPE_KG",
       "SIDE_ONE",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -34936,7 +34936,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -35016,7 +35016,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
@@ -35033,7 +35033,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -35129,7 +35129,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -35217,124 +35217,8 @@
     }
   },
   {
-    "id": "291",
-    "name": "Sprungkniebeuge mit LH SA",
-    "displayName": "LH-Sprungkniebeuge (SA)",
-    "level": {
-      "m": 3,
-      "w": 3
-    },
-    "tags": [
-      "AGE_ADULT",
-      "BLOCK_HIGH_BMI",
-      "BLOCK_HIP",
-      "BLOCK_KNEE",
-      "BLOCK_ANKLE",
-      "BLOCK_SPINE",
-      "EQ_BARBELL",
-      "EQ_POWER_RACK",
-      "EQ_TYPE_WEIGHTS",
-      "EXERCISE_DIRECTION_KNEE",
-      "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
-      "MUSCLE_QUADRICEPS",
-      "MUSCLE_LOWER_BACK",
-      "MUSCLE_CALF",
-      "MUSCLE_INVOLVEMENT_COMPLEX",
-      "MUSCLE_SECONDARY_OUTER_THIGH",
-      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
-      "MUSCLE_SECONDARY_INNER_THIGH",
-      "MUSCLE_SECONDARY_OBLIQUES",
-      "MUSCLE_SECONDARY_ANKLE",
-      "PLACE_STUDIO",
-      "POSITION_FIELD",
-      "REGION_LOWER_BODY",
-      "SEASON_PHASE_COMPETITION",
-      "SEASON_PHASE_PREPARATORY",
-      "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
-    ],
-    "isAdvanceByReps": true,
-    "isAdvanceByDuration": false,
-    "isJump": true,
-    "description": "LH auf Schultern oder Nacken ablegen und Handgelenke stabilisieren\r\nStange auf die Schultern ziehen, um sie dort während der Sprünge zu fixieren\r\nBau Spannung auf, als wolltest du die Stange in zwei Hälften brechen\r\nBeine hüftbreit mit parallelen bis leicht nach außen zeigenden Zehen\r\nDen ganzen Fuß belasten, mit stets geradem Rücken schnelle Kniebeugen bis 90° Kniewinkel ausführen und jedes mal so hoch wie möglich in die Luft springen\r\nNutz den Schwung, um gleich wieder hoch zu springen\r\nWichtig: Landung mit hüft- bis schulterbreiter Beinstellung in den Knien abfedern und Knie zeigen immer in die gleiche Richtung wie die Zehen",
-    "video": "exerciseVideos/291-video-636956140658521719.mp4",
-    "picture": "exercisePictures/291-picture-636956143126228191.jpg",
-    "otherSideExerciseId": null,
-    "values": {
-      "repetition": {
-        "startValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        },
-        "targetValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        }
-      },
-      "weight": {
-        "startValue": {
-          "default": {},
-          "m": {
-            "advanced": "*0"
-          },
-          "w": {},
-          "k": {}
-        },
-        "targetValue": {
-          "default": {
-            "default": "Maximal Gewicht bei Sprungkniebeuge (25"
-          },
-          "m": {
-            "default": "Maximal Gewicht bei Sprungkniebeuge (25"
-          },
-          "w": {
-            "default": "Maximal Gewicht bei Sprungkniebeuge (25"
-          },
-          "k": {
-            "default": "Maximal Gewicht bei Sprungkniebeuge (25"
-          },
-          "type": {
-            "type": "weightFMax"
-          }
-        }
-      },
-      "duration": {
-        "startValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        },
-        "targetValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        }
-      },
-      "height": {
-        "startValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        },
-        "targetValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        }
-      }
-    }
-  },
-  {
     "id": "292",
+    "conversionFactor": 1,
     "name": "Sprungkniebeuge mit LH SK",
     "displayName": "LH-Sprungkniebeuge (SK)",
     "level": {
@@ -35367,7 +35251,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -35483,125 +35367,6 @@
     }
   },
   {
-    "id": "293",
-    "name": "Sprungkniebeuge mit 2 KH SA",
-    "displayName": "KH-Sprungkniebeuge (SA)",
-    "level": {
-      "m": 3,
-      "w": 3
-    },
-    "tags": [
-      "AGE_ADULT",
-      "BLOCK_HIGH_BMI",
-      "BLOCK_HIP",
-      "BLOCK_KNEE",
-      "BLOCK_ANKLE",
-      "BLOCK_SPINE",
-      "EQ_DUMBBELL",
-      "EQ_TYPE_WEIGHTS",
-      "EXERCISE_DIRECTION_KNEE",
-      "MUSCLE_GLUTES",
-      "MUSCLE_QUADRICEPS",
-      "MUSCLE_LOWER_BACK",
-      "MUSCLE_CALF",
-      "MUSCLE_INVOLVEMENT_COMPLEX",
-      "MUSCLE_SECONDARY_OUTER_THIGH",
-      "MUSCLE_SECONDARY_FINGER_WRIST_MUSCLES",
-      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
-      "MUSCLE_SECONDARY_HAMSTRINGS",
-      "MUSCLE_SECONDARY_INNER_THIGH",
-      "MUSCLE_SECONDARY_OBLIQUES",
-      "MUSCLE_SECONDARY_ANKLE",
-      "PLACE_STUDIO",
-      "POSITION_FIELD",
-      "REGION_LOWER_BODY",
-      "SEASON_PHASE_COMPETITION",
-      "SEASON_PHASE_PREPARATORY",
-      "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
-    ],
-    "isAdvanceByReps": true,
-    "isAdvanceByDuration": false,
-    "isJump": true,
-    "description": "Beine hüftbreit mit parallelen bis leicht nach außen zeigenden Zehen\r\nSchnelle Kniebeugen bis 90° Kniewinkel und jedes mal möglichst hoch in die Luft springen; Stell dir dabei vor, dass du dich schnell auf einen Stuhl setzt\r\nKH durch Strecken der Ellenbogen und Herunterziehen und Halten der Schultern stabilisieren\r\nWichtig: Landung mit hüft- bis schulterbreiten Beinen in den Knien abfedern, Knie und Zehen zeigen immer in die gleiche Richtung",
-    "video": "exerciseVideos/293-video-636953548323556676.mp4",
-    "picture": "exercisePictures/293-picture-636953547787164305.jpg",
-    "otherSideExerciseId": null,
-    "values": {
-      "repetition": {
-        "startValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        },
-        "targetValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        }
-      },
-      "weight": {
-        "startValue": {
-          "default": {},
-          "m": {
-            "advanced": "*0"
-          },
-          "w": {
-            "advanced": "*0"
-          },
-          "k": {}
-        },
-        "targetValue": {
-          "default": {
-            "default": "Maximal Gewicht bei Sprungkniebeuge (25"
-          },
-          "m": {
-            "default": "Maximal Gewicht bei Sprungkniebeuge (25"
-          },
-          "w": {
-            "default": "Maximal Gewicht bei Sprungkniebeuge (25"
-          },
-          "k": {
-            "default": "Maximal Gewicht bei Sprungkniebeuge (25"
-          },
-          "type": {
-            "type": "weightFMax"
-          }
-        }
-      },
-      "duration": {
-        "startValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        },
-        "targetValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        }
-      },
-      "height": {
-        "startValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        },
-        "targetValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        }
-      }
-    }
-  },
-  {
     "id": "294",
     "name": "Sprungkniebeuge mit 2 KH SK",
     "displayName": "KH-Sprungkniebeuge (SK)",
@@ -35636,7 +35401,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -35758,6 +35523,7 @@
   },
   {
     "id": "295",
+    "conversionFactor": 0.3,
     "name": "gesprungener Ausfallschritt mit 2 KH li und re SK",
     "displayName": "gesprungener KH-Ausfallschritt li (SK)",
     "level": {
@@ -35790,7 +35556,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -35836,7 +35602,8 @@
         "startValue": {
           "default": {
             "default": "",
-            "advanced": "",
+            "beginner": 5,
+            "advanced": 10,
             "professional": 10
           },
           "m": {
@@ -35855,7 +35622,8 @@
         "targetValue": {
           "default": {
             "default": "",
-            "advanced": "",
+            "beginner": 10,
+            "advanced": 20,
             "professional": 20
           },
           "m": {
@@ -35871,123 +35639,6 @@
           },
           "type": {
             "type": "weightFMax"
-          }
-        }
-      },
-      "duration": {
-        "startValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        },
-        "targetValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        }
-      },
-      "height": {
-        "startValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        },
-        "targetValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        }
-      }
-    }
-  },
-  {
-    "id": "296",
-    "name": "gesprungener Ausfallschritt mit 2 KH li und re SA",
-    "displayName": "gesprungener KH-Ausfallschritt li (SA)",
-    "level": {
-      "m": 3,
-      "w": 3
-    },
-    "tags": [
-      "AGE_ADULT",
-      "BLOCK_HIGH_BMI",
-      "BLOCK_HIP",
-      "BLOCK_KNEE",
-      "BLOCK_ANKLE",
-      "BLOCK_SPINE",
-      "EQ_DUMBBELL",
-      "EQ_TYPE_WEIGHTS",
-      "EXERCISE_DIRECTION_KNEE",
-      "MUSCLE_GLUTES",
-      "MUSCLE_QUADRICEPS",
-      "MUSCLE_CALF",
-      "MUSCLE_INVOLVEMENT_COMPLEX",
-      "MUSCLE_SECONDARY_OUTER_THIGH",
-      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
-      "MUSCLE_SECONDARY_HAMSTRINGS",
-      "MUSCLE_SECONDARY_INNER_THIGH",
-      "MUSCLE_SECONDARY_OBLIQUES",
-      "MUSCLE_SECONDARY_LOWER_BACK",
-      "PLACE_STUDIO",
-      "REGION_LOWER_BODY",
-      "SEASON_PHASE_COMPETITION",
-      "SEASON_PHASE_PREPARATORY",
-      "SIDE_ONE",
-      "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
-    ],
-    "isAdvanceByReps": true,
-    "isAdvanceByDuration": false,
-    "isJump": true,
-    "description": "Das vordere Bein hat v.a. mit der Ferse Bodenkontakt, das hintere nur mit den Zehen\r\nVorderes Knie ist stets hinter den Zehen\r\nOberkörper aufrecht, hinteres Knie fast bis zum Boden absenken, dann möglichst hoch in die Luft springen\r\nWichtig: saubere und stabile Landung",
-    "video": "exerciseVideos/296-video-636954101087998446.mp4",
-    "picture": "exercisePictures/296-picture-636954101530678140.jpg",
-    "otherSideExerciseId": "881",
-    "values": {
-      "repetition": {
-        "startValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        },
-        "targetValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        }
-      },
-      "weight": {
-        "startValue": {
-          "default": {},
-          "m": {
-            "advanced": "*0"
-          },
-          "w": {
-            "advanced": "*0"
-          },
-          "k": {}
-        },
-        "targetValue": {
-          "default": {
-            "default": "Maximal Gewicht bei gesprungener Ausfallschritt mit 2 KH (60% von F Max Kniebeuge und davon max. 25%; aufgeteilt auf 2 KH):"
-          },
-          "m": {
-            "default": "Maximal Gewicht bei gesprungener Ausfallschritt mit 2 KH (60% von F Max Kniebeuge und davon max. 25%; aufgeteilt auf 2 KH):"
-          },
-          "w": {
-            "default": "Maximal Gewicht bei gesprungener Ausfallschritt mit 2 KH (60% von F Max Kniebeuge und davon max. 25%; aufgeteilt auf 2 KH):"
-          },
-          "k": {
-            "default": "Maximal Gewicht bei gesprungener Ausfallschritt mit 2 KH (60% von F Max Kniebeuge und davon max. 25%; aufgeteilt auf 2 KH):"
-          },
-          "type": {
-            "type": "Unknown"
           }
         }
       },
@@ -36052,7 +35703,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT_TEST",
+      "SKILL_MAX_STRENGTH_TEST",
       "SKILL_SWR"
     ],
     "isAdvanceByReps": true,
@@ -36182,7 +35833,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT"
+      "SKILL_MAX_STRENGTH"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -36292,7 +35943,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -36413,7 +36064,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -37096,7 +36747,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -37226,7 +36877,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -38061,7 +37712,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT_TEST",
+      "SKILL_MAX_STRENGTH_TEST",
       "SKILL_SWR"
     ],
     "isAdvanceByReps": true,
@@ -38319,7 +37970,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT_TEST",
+      "SKILL_MAX_STRENGTH_TEST",
       "SKILL_SWR"
     ],
     "isAdvanceByReps": true,
@@ -38445,7 +38096,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT"
+      "SKILL_MAX_STRENGTH"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -38551,7 +38202,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -38668,7 +38319,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -38968,7 +38619,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -39088,7 +38739,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -40009,13 +39660,13 @@
           "default": {},
           "m": {
             "beginner": 10,
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
             "beginner": 8,
             "advanced": 10,
-            "professional": 15
+            "professional": 14
           },
           "k": {
             "beginner": 5,
@@ -40038,7 +39689,7 @@
           },
           "w": {
             "default": "",
-            "beginner": 15,
+            "beginner": 14,
             "advanced": 20,
             "professional": 30
           },
@@ -40136,12 +39787,12 @@
         "startValue": {
           "default": {},
           "m": {
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
             "advanced": 10,
-            "professional": 15
+            "professional": 14
           },
           "k": {},
           "type": {
@@ -40154,13 +39805,13 @@
           },
           "m": {
             "default": "",
-            "advanced": 25,
+            "advanced": 24,
             "professional": 30
           },
           "w": {
             "default": "",
             "advanced": 20,
-            "professional": 25
+            "professional": 24
           },
           "k": {
             "default": ""
@@ -40415,7 +40066,7 @@
             "default": 6
           },
           "m": {
-            "professional": 12.5,
+            "professional": 12,
             "advanced": 8,
             "beginner": ""
           },
@@ -40431,18 +40082,18 @@
         },
         "targetValue": {
           "default": {
-            "default": 15
+            "default": 14
           },
           "m": {
             "default": "",
             "beginner": "",
             "professional": 30,
-            "advanced": 15
+            "advanced": 14
           },
           "w": {
             "default": "",
             "professional": 20,
-            "advanced": 12.5,
+            "advanced": 12,
             "beginner": ""
           },
           "k": {
@@ -40580,13 +40231,13 @@
           },
           "m": {
             "advanced": 10,
-            "professional": 15,
+            "professional": 14,
             "beginner": "",
             "default": 8
           },
           "w": {
             "advanced": 8,
-            "professional": 12.5,
+            "professional": 12,
             "beginner": "",
             "default": 8
           },
@@ -40604,15 +40255,15 @@
             "professional": ""
           },
           "m": {
-            "default": 15,
-            "advanced": 25,
-            "professional": 35,
+            "default": 14,
+            "advanced": 24,
+            "professional": 34,
             "beginner": ""
           },
           "w": {
-            "default": 12.5,
-            "advanced": 17.5,
-            "professional": 25,
+            "default": 12,
+            "advanced": 16,
+            "professional": 24,
             "beginner": ""
           },
           "k": {
@@ -40750,7 +40401,7 @@
           "m": {
             "beginner": 8,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "w": {
             "beginner": 5,
@@ -41165,14 +40816,14 @@
         "targetValue": {
           "default": {},
           "m": {
-            "beginner": 12.5,
-            "advanced": 15,
+            "beginner": 12,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "k": {
             "default": "",
@@ -41300,14 +40951,14 @@
         "targetValue": {
           "default": {},
           "m": {
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20,
             "default": ""
           },
           "w": {
             "default": "",
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "k": {
             "default": ""
@@ -41373,7 +41024,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT_TEST",
+      "SKILL_MAX_STRENGTH_TEST",
       "SKILL_SWR"
     ],
     "isAdvanceByReps": true,
@@ -41506,7 +41157,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT"
+      "SKILL_MAX_STRENGTH"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -41612,7 +41263,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -41745,7 +41396,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -41815,6 +41466,7 @@
   },
   {
     "id": "346",
+    "conversionFactor": 0.9,
     "name": "LH Schrägbankdrücken SWR",
     "displayName": "LH-Schrägbankdrücken",
     "level": {
@@ -41949,6 +41601,7 @@
   },
   {
     "id": "347",
+    "conversionFactor": 0.9,
     "name": "LH Schrägbankdrücken Max-K",
     "displayName": "LH-Schrägbankdrücken (Max-K)",
     "level": {
@@ -41971,7 +41624,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT"
+      "SKILL_MAX_STRENGTH"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -42053,6 +41706,7 @@
   },
   {
     "id": "348",
+    "conversionFactor": 0.9,
     "name": "LH Schrägbankdrücken SK",
     "displayName": "LH-Schrägbankdrücken (SK)",
     "level": {
@@ -42077,7 +41731,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -42185,6 +41839,7 @@
   },
   {
     "id": "349",
+    "conversionFactor": 0.9,
     "name": "LH Schrägbankdrücken SA",
     "displayName": "LH-Schrägbankdrücken (SA)",
     "level": {
@@ -42210,7 +41865,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -42280,6 +41935,7 @@
   },
   {
     "id": "350",
+    "conversionFactor": 0.3825,
     "name": "KH Schrägbankdrücken SWR",
     "displayName": "KH-Schrägbankdrücken",
     "level": {
@@ -42415,6 +42071,7 @@
   },
   {
     "id": "351",
+    "conversionFactor": 0.3825,
     "name": "KH Schrägbankdrücken Max-K",
     "displayName": "KH-Schrägbankdrücken (Max-K)",
     "level": {
@@ -42441,7 +42098,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT"
+      "SKILL_MAX_STRENGTH"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -42523,6 +42180,7 @@
   },
   {
     "id": "352",
+    "conversionFactor": 0.3825,
     "name": "KH Schrägbankdrücken SK",
     "displayName": "KH-Schrägbankdrücken (SK)",
     "level": {
@@ -42548,7 +42206,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -42656,6 +42314,7 @@
   },
   {
     "id": "353",
+    "conversionFactor": 0.3825,
     "name": "KH Schrägbankdrücken SA",
     "displayName": "KH-Schrägbankdrücken (SA)",
     "level": {
@@ -42682,7 +42341,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -42752,6 +42411,7 @@
   },
   {
     "id": "354",
+    "conversionFactor": 0.3825,
     "name": "KH Schrägbankdrücken eng SWR (Präv)",
     "displayName": "enges KH-Schrägbankdrücken",
     "level": {
@@ -42920,7 +42580,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_MAX_KRAFT_TEST",
+      "SKILL_MAX_STRENGTH_TEST",
       "SKILL_SWR"
     ],
     "isAdvanceByReps": true,
@@ -43463,7 +43123,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -43630,7 +43290,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -43740,7 +43400,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -43757,7 +43417,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -43841,7 +43501,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -44004,7 +43664,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -44113,7 +43773,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -44129,7 +43789,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -44215,7 +43875,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -45101,8 +44761,8 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 12.5,
-            "advanced": 15,
+            "beginner": 12,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
@@ -45962,9 +45622,9 @@
           },
           "m": {
             "default": "",
-            "advanced": 15,
-            "beginner": 15,
-            "professional": 15
+            "advanced": 14,
+            "beginner": 14,
+            "professional": 14
           },
           "w": {
             "default": "",
@@ -46093,15 +45753,15 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 12.5,
-            "advanced": 15,
+            "beginner": 12,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
             "default": "",
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "k": {},
           "type": {
@@ -46112,7 +45772,7 @@
           "default": {},
           "m": {
             "default": "",
-            "professional": 25,
+            "professional": 24,
             "advanced": 20,
             "beginner": 20
           },
@@ -46252,15 +45912,15 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 12.5,
-            "advanced": 15,
-            "professional": 15
+            "beginner": 12,
+            "advanced": 14,
+            "professional": 14
           },
           "w": {
             "default": "",
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 12.5
+            "advanced": 12,
+            "professional": 12
           },
           "k": {
             "beginner": 10,
@@ -46521,13 +46181,13 @@
           "default": {},
           "m": {
             "beginner": 10,
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
             "beginner": 6,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "k": {},
           "type": {
@@ -46539,13 +46199,13 @@
           "m": {
             "default": "",
             "beginner": 20,
-            "advanced": 27.5,
-            "professional": 35
+            "advanced": 26,
+            "professional": 34
           },
           "w": {
             "default": "",
-            "beginner": 12.5,
-            "advanced": 17.5,
+            "beginner": 12,
+            "advanced": 16,
             "professional": 20
           },
           "k": {
@@ -46588,6 +46248,7 @@
   },
   {
     "id": "382",
+    "conversionFactor": 0.3825,
     "name": "KH Butterfly auf Schrägbank SWR",
     "displayName": "KH-Butterfly auf Schrägbank",
     "level": {
@@ -46666,7 +46327,7 @@
           "m": {
             "beginner": 6,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "w": {
             "beginner": 3,
@@ -46682,15 +46343,15 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 12.5,
-            "advanced": 17.5,
-            "professional": 25
+            "beginner": 12,
+            "advanced": 16,
+            "professional": 24
           },
           "w": {
             "default": "",
             "beginner": 7,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "k": {
             "default": ""
@@ -48055,6 +47716,7 @@
   },
   {
     "id": "393",
+    "conversionFactor": 0.3825,
     "name": "KH Schrägbankdrücken eng Präv  SK",
     "displayName": "enges KH-Schrägbankdrücken (SK)",
     "level": {
@@ -48081,7 +47743,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -48173,6 +47835,7 @@
   },
   {
     "id": "394",
+    "conversionFactor": 0.3825,
     "name": "KH Schrägbankdrücken eng Präv SA",
     "displayName": "enges KH-Schrägbankdrücken (SA)",
     "level": {
@@ -48200,7 +47863,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -48295,7 +47958,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -48413,7 +48076,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -48513,7 +48176,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -48612,7 +48275,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -48714,7 +48377,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER_FRONT",
       "MUSCLE_LOWER_BACK",
@@ -50003,7 +49666,7 @@
       "PLACE_HOME",
       "PLACE_OUTSIDE",
       "PLACE_STUDIO",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -51859,7 +51522,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -51996,7 +51659,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -52005,7 +51668,7 @@
       "PAIN_HIP",
       "PAIN_ANKLE",
       "PAIN_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -52390,7 +52053,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_INNER_THIGH",
@@ -52532,7 +52195,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_INNER_THIGH",
@@ -54603,8 +54266,8 @@
         "startValue": {
           "default": {},
           "m": {
-            "advanced": 12.5,
-            "professional": 15,
+            "advanced": 12,
+            "professional": 14,
             "beginner": 8
           },
           "w": {
@@ -54625,14 +54288,14 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 15,
-            "advanced": 25,
-            "professional": 35
+            "beginner": 14,
+            "advanced": 24,
+            "professional": 34
           },
           "w": {
             "default": "",
             "beginner": 10,
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20
           },
           "k": {
@@ -54765,15 +54428,15 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 12.5,
-            "advanced": 15,
-            "professional": 17.5
+            "beginner": 12,
+            "advanced": 14,
+            "professional": 16
           },
           "w": {
             "default": "",
             "beginner": 8,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "k": {
             "default": "",
@@ -54917,15 +54580,15 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 12.5,
+            "beginner": 12,
             "advanced": 20,
             "professional": 30
           },
           "w": {
             "default": "",
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 17.5
+            "advanced": 12,
+            "professional": 16
           },
           "k": {
             "beginner": 6,
@@ -55058,14 +54721,14 @@
           "m": {
             "default": "",
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "w": {
             "default": "",
             "beginner": 8,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "k": {
             "default": "",
@@ -55491,7 +55154,7 @@
           "default": {},
           "m": {
             "default": "",
-            "professional": 12.5,
+            "professional": 12,
             "advanced": 10,
             "beginner": 8
           },
@@ -56348,7 +56011,7 @@
             "default": "",
             "beginner": 8,
             "advanced": 10,
-            "professional": 15
+            "professional": 14
           },
           "w": {
             "default": "",
@@ -56474,8 +56137,8 @@
           "default": {},
           "m": {
             "default": "",
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "w": {
             "default": "",
@@ -56644,14 +56307,14 @@
           "m": {
             "default": "",
             "beginner": 10,
-            "advanced": 17.5,
-            "professional": 25
+            "advanced": 16,
+            "professional": 24
           },
           "w": {
             "default": "",
             "beginner": 8,
             "advanced": 10,
-            "professional": 15
+            "professional": 14
           },
           "k": {
             "default": "",
@@ -56757,7 +56420,7 @@
           "default": {},
           "m": {
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "w": {
             "advanced": 7,
@@ -56773,10 +56436,10 @@
           "m": {
             "default": "",
             "professional": 20,
-            "advanced": 15
+            "advanced": 14
           },
           "w": {
-            "default": 12.5
+            "default": 12
           },
           "k": {},
           "type": {
@@ -56973,7 +56636,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -57091,7 +56754,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -57311,7 +56974,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -57448,7 +57111,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -57825,7 +57488,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -57949,7 +57612,7 @@
       "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -58206,7 +57869,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -58330,7 +57993,7 @@
       "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -58582,7 +58245,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -58704,7 +58367,7 @@
       "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -58952,7 +58615,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -59072,7 +58735,7 @@
       "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -59155,7 +58818,7 @@
       "EXERCISE_DIRECTION_VERTICAL_PUSH",
       "MUSCLE_TRICEPS",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_NECK",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER_FRONT",
@@ -59324,7 +58987,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -59460,7 +59123,7 @@
       "EXERCISE_DIRECTION_VERTICAL_PUSH",
       "MUSCLE_TRICEPS",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_NECK",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER_FRONT",
@@ -59476,7 +59139,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -59605,7 +59268,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -59737,7 +59400,7 @@
       "EXERCISE_DIRECTION_VERTICAL_PUSH",
       "MUSCLE_GLUTES",
       "MUSCLE_INNER_THIGH",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_UPPER_BACK",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER_FRONT",
@@ -59898,7 +59561,7 @@
       "EXERCISE_DIRECTION_VERTICAL_PUSH",
       "MUSCLE_GLUTES",
       "MUSCLE_INNER_THIGH",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_UPPER_BACK",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER_FRONT",
@@ -60061,7 +59724,7 @@
       "EXERCISE_DIRECTION_VERTICAL_PUSH",
       "MUSCLE_GLUTES",
       "MUSCLE_INNER_THIGH",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_UPPER_BACK",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER_FRONT",
@@ -60239,7 +59902,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_INNER_THIGH",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_UPPER_BACK",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER_FRONT",
@@ -60254,7 +59917,7 @@
       "PLACE_OUTSIDE",
       "PREVENTION_SHOULDER",
       "PREVENTION_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -60383,7 +60046,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_INNER_THIGH",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_UPPER_BACK",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER_FRONT",
@@ -62186,7 +61849,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -62345,7 +62008,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -62752,7 +62415,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -62883,7 +62546,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -63101,7 +62764,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_INNER_THIGH",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -63252,7 +62915,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -63404,7 +63067,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -66905,8 +66568,8 @@
           "m": {
             "default": "",
             "beginner": "",
-            "advanced": 15,
-            "professional": 25
+            "advanced": 14,
+            "professional": 24
           },
           "w": {
             "default": "",
@@ -67059,7 +66722,7 @@
           "m": {
             "default": "",
             "advanced": 10,
-            "professional": 15
+            "professional": 14
           },
           "w": {
             "default": "",
@@ -72260,7 +71923,7 @@
           "m": {
             "beginner": 6,
             "advanced": 10,
-            "professional": 15
+            "professional": 14
           },
           "w": {
             "beginner": 5,
@@ -72831,7 +72494,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -73073,7 +72736,7 @@
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -74415,14 +74078,14 @@
           "m": {
             "default": "",
             "beginner": 10,
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
             "default": "",
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "k": {
             "default": "",
@@ -75495,7 +75158,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -75600,7 +75263,7 @@
       "MUSCLE_TRICEPS",
       "MUSCLE_GLUTES",
       "MUSCLE_INNER_THIGH",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_NECK",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER_FRONT",
@@ -75616,7 +75279,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -75710,7 +75373,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -75826,7 +75489,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -75926,7 +75589,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -76045,7 +75708,7 @@
       "MUSCLE_TRICEPS",
       "MUSCLE_GLUTES",
       "MUSCLE_INNER_THIGH",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER_FRONT",
       "MUSCLE_CALF",
@@ -76062,7 +75725,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -76157,7 +75820,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -76285,7 +75948,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -76376,7 +76039,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -76503,7 +76166,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -77534,7 +77197,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -77694,7 +77357,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -77809,7 +77472,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -77931,7 +77594,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -78088,7 +77751,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -78248,7 +77911,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -78408,7 +78071,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -78561,7 +78224,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -78603,7 +78266,7 @@
         "targetValue": {
           "default": {},
           "m": {
-            "default": "A"
+            "default": ""
           },
           "w": {},
           "k": {
@@ -78675,7 +78338,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -78921,7 +78584,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -79076,7 +78739,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -79229,7 +78892,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -79385,7 +79048,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -79541,7 +79204,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -79693,7 +79356,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -79848,7 +79511,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -79890,7 +79553,7 @@
         "targetValue": {
           "default": {},
           "m": {
-            "default": "A"
+            "default": ""
           },
           "w": {},
           "k": {
@@ -79963,7 +79626,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -80120,7 +79783,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -80162,7 +79825,7 @@
         "targetValue": {
           "default": {},
           "m": {
-            "default": "A"
+            "default": ""
           },
           "w": {},
           "k": {
@@ -80238,7 +79901,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -80395,7 +80058,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -80592,7 +80255,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -80708,7 +80371,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -80901,7 +80564,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -81025,7 +80688,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -81124,7 +80787,7 @@
       "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -81260,7 +80923,7 @@
       "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -81389,7 +81052,7 @@
       "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -81517,7 +81180,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -85533,7 +85196,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_ANKLE",
       "MUSCLE_CALF",
@@ -85654,6 +85317,7 @@
     },
     "tags": [
       "AGE_ADULT",
+      "BLOCK_ANKLE",
       "BLOCK_HIGH_BMI",
       "BLOCK_HIP",
       "BLOCK_KNEE",
@@ -86690,7 +86354,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_INNER_THIGH",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -86849,7 +86513,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_INNER_THIGH",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -87138,7 +86802,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_INNER_THIGH",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -87459,7 +87123,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -87604,7 +87268,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -87749,7 +87413,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -87878,7 +87542,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -88928,7 +88592,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -89046,7 +88710,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -89161,7 +88825,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -89279,7 +88943,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -89400,7 +89064,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -89514,7 +89178,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -89627,7 +89291,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -89745,7 +89409,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -89877,7 +89541,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -90073,7 +89737,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -90329,7 +89993,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -90586,7 +90250,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -91116,7 +90780,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -91653,7 +91317,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -92323,7 +91987,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_LEFT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -93656,7 +93320,7 @@
       "PAUSE_CARDIO_5",
       "PLACE_HALL",
       "PLACE_OUTSIDE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
@@ -96074,8 +95738,8 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 12.5,
-            "advanced": 15,
+            "beginner": 12,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
@@ -96492,14 +96156,14 @@
         "targetValue": {
           "default": {},
           "m": {
-            "beginner": 12.5,
-            "advanced": 15,
-            "professional": 17.5
+            "beginner": 12,
+            "advanced": 14,
+            "professional": 16
           },
           "w": {
             "beginner": 8,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "k": {},
           "type": {
@@ -96566,7 +96230,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -96631,13 +96295,13 @@
           "default": {},
           "m": {
             "default": "",
-            "advanced": 15,
-            "professional": 25
+            "advanced": 14,
+            "professional": 24
           },
           "w": {
             "default": "",
             "advanced": 10,
-            "professional": 15
+            "professional": 14
           },
           "k": {},
           "type": {
@@ -97132,7 +96796,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -97253,7 +96917,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -97502,7 +97166,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -97615,7 +97279,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -97629,7 +97293,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -97866,7 +97530,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -98117,7 +97781,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -98221,7 +97885,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -98237,7 +97901,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -98462,7 +98126,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -98711,7 +98375,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -99026,14 +98690,14 @@
         "startValue": {
           "default": {},
           "m": {
-            "advanced": 17.5,
+            "advanced": 16,
             "professional": 20,
-            "beginner": 15
+            "beginner": 14
           },
           "w": {
-            "advanced": 12.5,
-            "professional": 15,
-            "beginner": 12.5
+            "advanced": 12,
+            "professional": 14,
+            "beginner": 12
           },
           "k": {},
           "type": {
@@ -99044,14 +98708,14 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 25,
+            "beginner": 24,
             "advanced": 30,
             "professional": 40
           },
           "w": {
             "default": "",
             "beginner": 20,
-            "advanced": 25,
+            "advanced": 24,
             "professional": 30
           },
           "k": {},
@@ -99105,7 +98769,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -99128,7 +98792,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -99246,7 +98910,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -99270,7 +98934,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -99362,7 +99026,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_HIP_FLEXOR",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -99386,7 +99050,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -99501,7 +99165,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_HIP_FLEXOR",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -99526,7 +99190,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -102487,7 +102151,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -102606,7 +102270,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -102623,7 +102287,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -102727,7 +102391,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -102745,7 +102409,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -102833,7 +102497,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -102957,7 +102621,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -102974,7 +102638,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -103085,7 +102749,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -103103,7 +102767,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -103185,7 +102849,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -103315,7 +102979,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -103332,7 +102996,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -103463,7 +103127,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -105582,7 +105246,7 @@
     "tags": [
       "EQ_TYPE_KG",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -106800,7 +106464,7 @@
           "m": {
             "beginner": 7,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "w": {
             "beginner": 5,
@@ -106816,15 +106480,15 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 15,
-            "advanced": 15,
-            "professional": 15
+            "beginner": 14,
+            "advanced": 14,
+            "professional": 14
           },
           "w": {
             "default": "",
-            "beginner": 12.5,
-            "advanced": 12.5,
-            "professional": 12.5
+            "beginner": 12,
+            "advanced": 12,
+            "professional": 12
           },
           "k": {},
           "type": {
@@ -106951,7 +106615,7 @@
           "default": {},
           "m": {
             "advanced": 10,
-            "professional": 12.5,
+            "professional": 12,
             "beginner": 8
           },
           "w": {
@@ -106969,14 +106633,14 @@
           "m": {
             "default": "",
             "advanced": 20,
-            "professional": 25,
-            "beginner": 15
+            "professional": 24,
+            "beginner": 14
           },
           "w": {
             "default": "",
-            "advanced": 15,
-            "professional": 17.5,
-            "beginner": 12.5
+            "advanced": 14,
+            "professional": 16,
+            "beginner": 12
           },
           "k": {},
           "type": {
@@ -107627,14 +107291,14 @@
           "default": {},
           "m": {
             "default": "",
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20,
             "beginner": 8
           },
           "w": {
             "default": "",
             "advanced": 10,
-            "professional": 12.5,
+            "professional": 12,
             "beginner": 5
           },
           "k": {},
@@ -107824,7 +107488,7 @@
       "w": 2
     },
     "tags": [
-      "SKILL_SCHNELLKRAFT",
+      "SKILL_EXPLOSIVE_POWER",
       "EQ_TYPE_KG",
       "SIDE_ONE",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -107945,6 +107609,7 @@
   },
   {
     "id": "880",
+    "conversionFactor": 0.3,
     "name": "gesprungener Ausfallschritt mit 2 KH li und re SK",
     "displayName": "gesprungener KH-Ausfallschritt re (SK)",
     "level": {
@@ -107977,7 +107642,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -108023,6 +107688,8 @@
         "startValue": {
           "default": {
             "default": "",
+            "beginner": 5,
+            "advanced": 10,
             "professional": 10
           },
           "m": {
@@ -108041,6 +107708,8 @@
         "targetValue": {
           "default": {
             "default": "",
+            "beginner": 10,
+            "advanced": 20,
             "professional": 20
           },
           "m": {
@@ -108056,123 +107725,6 @@
           },
           "type": {
             "type": "weightFMax"
-          }
-        }
-      },
-      "duration": {
-        "startValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        },
-        "targetValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        }
-      },
-      "height": {
-        "startValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        },
-        "targetValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        }
-      }
-    }
-  },
-  {
-    "id": "881",
-    "name": "gesprungener Ausfallschritt mit 2 KH li und re SA",
-    "displayName": "gesprungener KH-Ausfallschritt re (SA)",
-    "level": {
-      "m": 3,
-      "w": 3
-    },
-    "tags": [
-      "AGE_ADULT",
-      "BLOCK_HIGH_BMI",
-      "BLOCK_HIP",
-      "BLOCK_KNEE",
-      "BLOCK_ANKLE",
-      "BLOCK_SPINE",
-      "EQ_DUMBBELL",
-      "EQ_TYPE_WEIGHTS",
-      "EXERCISE_DIRECTION_KNEE",
-      "MUSCLE_GLUTES",
-      "MUSCLE_QUADRICEPS",
-      "MUSCLE_CALF",
-      "MUSCLE_INVOLVEMENT_COMPLEX",
-      "MUSCLE_SECONDARY_OUTER_THIGH",
-      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
-      "MUSCLE_SECONDARY_HAMSTRINGS",
-      "MUSCLE_SECONDARY_INNER_THIGH",
-      "MUSCLE_SECONDARY_OBLIQUES",
-      "MUSCLE_SECONDARY_LOWER_BACK",
-      "PLACE_STUDIO",
-      "REGION_LOWER_BODY",
-      "SEASON_PHASE_COMPETITION",
-      "SEASON_PHASE_PREPARATORY",
-      "SIDE_ONE",
-      "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
-    ],
-    "isAdvanceByReps": true,
-    "isAdvanceByDuration": false,
-    "isJump": true,
-    "description": "Das vordere Bein hat v.a. mit der Ferse Bodenkontakt, das hintere nur mit den Zehen\r\nVorderes Knie ist stets hinter den Zehen\r\nOberkörper aufrecht, hinteres Knie fast bis zum Boden absenken, dann möglichst hoch in die Luft springen\r\nWichtig: saubere und stabile Landung",
-    "video": "exerciseVideos/881-video-636990339466432330.mp4",
-    "picture": "exercisePictures/881-picture-636988085738777728.jpg",
-    "otherSideExerciseId": "296",
-    "values": {
-      "repetition": {
-        "startValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        },
-        "targetValue": {
-          "default": {},
-          "m": {},
-          "w": {},
-          "k": {}
-        }
-      },
-      "weight": {
-        "startValue": {
-          "default": {},
-          "m": {
-            "advanced": "*0"
-          },
-          "w": {
-            "advanced": "*0"
-          },
-          "k": {}
-        },
-        "targetValue": {
-          "default": {
-            "default": "Maximal Gewicht bei gesprungener Ausfallschritt mit 2 KH (60% von F Max Kniebeuge und davon max. 25%; aufgeteilt auf 2 KH):"
-          },
-          "m": {
-            "default": "Maximal Gewicht bei gesprungener Ausfallschritt mit 2 KH (60% von F Max Kniebeuge und davon max. 25%; aufgeteilt auf 2 KH):"
-          },
-          "w": {
-            "default": "Maximal Gewicht bei gesprungener Ausfallschritt mit 2 KH (60% von F Max Kniebeuge und davon max. 25%; aufgeteilt auf 2 KH):"
-          },
-          "k": {
-            "default": "Maximal Gewicht bei gesprungener Ausfallschritt mit 2 KH (60% von F Max Kniebeuge und davon max. 25%; aufgeteilt auf 2 KH):"
-          },
-          "type": {
-            "type": "Unknown"
           }
         }
       },
@@ -109182,7 +108734,7 @@
             "default": 6
           },
           "m": {
-            "professional": 12.5,
+            "professional": 12,
             "beginner": "",
             "advanced": 8
           },
@@ -109198,19 +108750,19 @@
         },
         "targetValue": {
           "default": {
-            "default": 15
+            "default": 14
           },
           "m": {
             "default": "",
             "professional": 30,
             "beginner": "",
-            "advanced": 15
+            "advanced": 14
           },
           "w": {
             "default": "",
             "professional": 20,
             "beginner": "",
-            "advanced": 12.5
+            "advanced": 12
           },
           "k": {
             "default": ""
@@ -109347,13 +108899,13 @@
           },
           "m": {
             "advanced": 10,
-            "professional": 15,
+            "professional": 14,
             "beginner": "",
             "default": 8
           },
           "w": {
             "advanced": 8,
-            "professional": 12.5,
+            "professional": 12,
             "beginner": "",
             "default": 8
           },
@@ -109372,15 +108924,15 @@
             "beginner": ""
           },
           "m": {
-            "default": 15,
-            "advanced": 25,
-            "professional": 35,
+            "default": 14,
+            "advanced": 24,
+            "professional": 34,
             "beginner": ""
           },
           "w": {
-            "default": 12.5,
-            "advanced": 17.5,
-            "professional": 25,
+            "default": 12,
+            "advanced": 16,
+            "professional": 24,
             "beginner": ""
           },
           "k": {
@@ -109531,14 +109083,14 @@
         "targetValue": {
           "default": {},
           "m": {
-            "beginner": 12.5,
-            "advanced": 15,
+            "beginner": 12,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "k": {
             "default": "",
@@ -109665,12 +109217,12 @@
         "targetValue": {
           "default": {},
           "m": {
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "k": {
             "default": ""
@@ -109857,7 +109409,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -110024,7 +109576,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -110134,7 +109686,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -110151,7 +109703,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -110235,7 +109787,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -110398,7 +109950,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -110507,7 +110059,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -110523,7 +110075,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -110609,7 +110161,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -111358,15 +110910,15 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 12.5,
-            "advanced": 15,
+            "beginner": 12,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
             "default": "",
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "k": {},
           "type": {
@@ -111377,7 +110929,7 @@
           "default": {},
           "m": {
             "default": "",
-            "professional": 25,
+            "professional": 24,
             "beginner": 20,
             "advanced": 20
           },
@@ -111517,15 +111069,15 @@
           "default": {},
           "m": {
             "default": "",
-            "beginner": 12.5,
-            "advanced": 15,
-            "professional": 15
+            "beginner": 12,
+            "advanced": 14,
+            "professional": 14
           },
           "w": {
             "default": "",
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 12.5
+            "advanced": 12,
+            "professional": 12
           },
           "k": {
             "beginner": 10,
@@ -113341,7 +112893,7 @@
             "default": "",
             "beginner": 8,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "w": {
             "default": "",
@@ -113662,7 +113214,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -113780,7 +113332,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -114000,7 +113552,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -114137,7 +113689,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -114224,7 +113776,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -114383,7 +113935,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -116887,8 +116439,8 @@
           "default": {},
           "m": {
             "default": "",
-            "professional": 25,
-            "advanced": 15,
+            "professional": 24,
+            "advanced": 14,
             "beginner": ""
           },
           "w": {
@@ -117036,7 +116588,7 @@
           "m": {
             "default": "",
             "advanced": 10,
-            "professional": 15
+            "professional": 14
           },
           "w": {
             "default": "",
@@ -118239,14 +117791,14 @@
           "m": {
             "default": "",
             "beginner": 10,
-            "advanced": 15,
+            "advanced": 14,
             "professional": 20
           },
           "w": {
             "default": "",
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "k": {
             "default": "",
@@ -118607,7 +118159,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -118723,7 +118275,7 @@
       "MUSCLE_TRICEPS",
       "MUSCLE_GLUTES",
       "MUSCLE_INNER_THIGH",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER_FRONT",
       "MUSCLE_CALF",
@@ -118740,7 +118292,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -118835,7 +118387,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -118963,7 +118515,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -119069,7 +118621,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -119222,7 +118774,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -119264,7 +118816,7 @@
         "targetValue": {
           "default": {},
           "m": {
-            "default": "A"
+            "default": ""
           },
           "w": {},
           "k": {
@@ -119337,7 +118889,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -119492,7 +119044,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -119534,7 +119086,7 @@
         "targetValue": {
           "default": {},
           "m": {
-            "default": "A"
+            "default": ""
           },
           "w": {},
           "k": {
@@ -119610,7 +119162,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -120356,7 +119908,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -120498,7 +120050,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -120643,7 +120195,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -121801,7 +121353,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -121925,7 +121477,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -122044,7 +121596,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -122160,7 +121712,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -122277,7 +121829,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -123073,7 +122625,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER"
+      "SKILL_POWER_ENDURANCE"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -123323,7 +122875,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLIGKEITSAUSDAUER_SPECIAL"
+      "SKILL_POWER_ENDURANCE_SPECIAL"
     ],
     "isAdvanceByReps": false,
     "isAdvanceByDuration": true,
@@ -123555,7 +123107,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER_FRONT",
       "MUSCLE_LOWER_BACK",
@@ -123569,7 +123121,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -123670,7 +123222,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_INNER_THIGH",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -123680,7 +123232,7 @@
       "PAIN_KNEE",
       "PAIN_ANKLE",
       "PAIN_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -123920,7 +123472,7 @@
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "MUSCLE_SECONDARY_HIP_FLEXOR",
       "PAIN_KNEE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -124025,7 +123577,7 @@
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "MUSCLE_SECONDARY_HIP_FLEXOR",
       "PAIN_KNEE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -124129,7 +123681,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_HIP",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_NECK",
       "MUSCLE_UPPER_BACK",
       "MUSCLE_QUADRICEPS",
@@ -124142,7 +123694,7 @@
       "MUSCLE_SECONDARY_SCAPULAR_STABILIZER_REAR",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -124319,14 +123871,14 @@
           "default": {
             "beginner": 8,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "m": {},
           "w": {},
           "k": {
             "beginner": 8,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           }
         }
       },
@@ -124543,7 +124095,7 @@
       "PAIN_HIP",
       "PAIN_KNEE",
       "PAIN_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -124669,7 +124221,7 @@
       "PAIN_HIP",
       "PAIN_KNEE",
       "PAIN_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -124789,7 +124341,7 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -124909,7 +124461,7 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -125293,7 +124845,7 @@
       "PAIN_HIP",
       "PAIN_KNEE",
       "PAIN_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -125428,7 +124980,7 @@
       "PAIN_HIP",
       "PAIN_KNEE",
       "PAIN_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -125560,7 +125112,7 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -125680,7 +125232,7 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -126057,7 +125609,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -126066,7 +125618,7 @@
       "MUSCLE_SECONDARY_UPPER_BACK",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -126106,14 +125658,14 @@
           "default": {
             "beginner": 8,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "m": {},
           "w": {},
           "k": {
             "beginner": 8,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           }
         }
       },
@@ -126196,7 +125748,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -126204,7 +125756,7 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -126609,14 +126161,14 @@
           "default": {
             "beginner": 8,
             "advanced": 10,
-            "professional": 15
+            "professional": 14
           },
           "m": {},
           "w": {},
           "k": {
             "beginner": 8,
             "advanced": 10,
-            "professional": 15
+            "professional": 14
           }
         }
       },
@@ -126840,7 +126392,7 @@
       "EXERCISE_DIRECTION_VERTICAL_PUSH",
       "MUSCLE_TRICEPS",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_NECK",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHOULDER_FRONT",
@@ -126886,12 +126438,12 @@
           },
           "default": {
             "default": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "m": {},
           "w": {},
           "k": {
-            "professional": 12.5
+            "professional": 12
           }
         }
       },
@@ -126984,7 +126536,7 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -127830,7 +127382,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -127951,7 +127503,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -128059,7 +127611,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -128068,11 +127620,11 @@
       "MUSCLE_SECONDARY_UPPER_BACK",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -128107,14 +127659,14 @@
           "default": {
             "default": 10,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "m": {},
           "w": {},
           "k": {
             "default": 10,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           }
         }
       },
@@ -128193,7 +127745,7 @@
       "EQ_TYPE_WEIGHTS",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_LOWER_BACK",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -128201,11 +127753,11 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -128324,12 +127876,12 @@
       "PAIN_HIP",
       "PAIN_KNEE",
       "PAIN_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_LEFT",
       "SIDE_ONE",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -128448,12 +128000,12 @@
       "PAIN_HIP",
       "PAIN_KNEE",
       "PAIN_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -128567,12 +128119,12 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_LEFT",
       "SIDE_ONE",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -128690,12 +128242,12 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -128818,12 +128370,12 @@
       "PAIN_HIP",
       "PAIN_KNEE",
       "PAIN_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_LEFT",
       "SIDE_ONE",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -128951,12 +128503,12 @@
       "PAIN_HIP",
       "PAIN_KNEE",
       "PAIN_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -129084,12 +128636,12 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_LEFT",
       "SIDE_ONE",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -129208,12 +128760,12 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -129339,7 +128891,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -129474,7 +129026,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -129600,7 +129152,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -129726,7 +129278,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -129853,7 +129405,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -129885,15 +129437,15 @@
           },
           "default": {
             "default": "",
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "m": {},
           "w": {},
           "k": {
             "default": "",
-            "professional": 15,
-            "advanced": 12.5
+            "professional": 14,
+            "advanced": 12
           }
         }
       },
@@ -129986,7 +129538,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -130117,7 +129669,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -130150,14 +129702,14 @@
           "default": {
             "default": 10,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           },
           "m": {},
           "w": {},
           "k": {
             "default": 10,
             "advanced": 10,
-            "professional": 12.5
+            "professional": 12
           }
         }
       },
@@ -130249,7 +129801,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -130381,7 +129933,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -130412,14 +129964,14 @@
             "type": "weightAbsolute"
           },
           "default": {
-            "default": 12.5,
-            "professional": 12.5
+            "default": 12,
+            "professional": 12
           },
           "m": {},
           "w": {},
           "k": {
-            "default": 12.5,
-            "professional": 12.5
+            "default": 12,
+            "professional": 12
           }
         }
       },
@@ -130542,15 +130094,15 @@
           },
           "default": {
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "m": {},
           "w": {},
           "k": {
             "beginner": 10,
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           }
         }
       },
@@ -130654,7 +130206,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_LOWER_BODY",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_ANKLE",
       "MUSCLE_CALF",
@@ -130663,7 +130215,7 @@
       "MUSCLE_SECONDARY_SHOULDER",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
@@ -130774,7 +130326,7 @@
       "MUSCLE_SECONDARY_QUADRICEPS",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
@@ -130887,7 +130439,7 @@
       "MUSCLE_SECONDARY_NECK",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -131817,7 +131369,7 @@
       "MUSCLE_SECONDARY_QUADRICEPS",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -131946,7 +131498,7 @@
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -132084,7 +131636,7 @@
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -133335,7 +132887,7 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -133476,7 +133028,7 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -133596,7 +133148,7 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -133707,7 +133259,7 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -133824,7 +133376,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -133944,7 +133496,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -134062,7 +133614,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -134180,7 +133732,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -134297,7 +133849,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -134413,7 +133965,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -134530,7 +134082,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -134647,7 +134199,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -134766,7 +134318,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -134886,7 +134438,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -135003,7 +134555,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -135120,7 +134672,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -135238,7 +134790,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -135355,7 +134907,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -135470,7 +135022,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -135585,7 +135137,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -135697,7 +135249,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -135810,7 +135362,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -135926,7 +135478,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -136042,7 +135594,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -136160,7 +135712,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -136192,14 +135744,14 @@
             "type": "weightAbsolute"
           },
           "default": {
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           },
           "m": {},
           "w": {},
           "k": {
-            "advanced": 12.5,
-            "professional": 15
+            "advanced": 12,
+            "professional": 14
           }
         }
       },
@@ -136289,7 +135841,7 @@
       "MUSCLE_SECONDARY_LOWER_BACK",
       "PAIN_ANKLE",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -136404,7 +135956,7 @@
       "MUSCLE_SECONDARY_LOWER_BACK",
       "PAIN_ANKLE",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -136522,7 +136074,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -136640,7 +136192,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -136757,7 +136309,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -136867,7 +136419,7 @@
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -136984,7 +136536,7 @@
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -137084,13 +136636,13 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
       "MUSCLE_SECONDARY_INNER_THIGH",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -139160,7 +138712,7 @@
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "PAIN_HIP",
       "PREVENTION_KNEE_HIP",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -139267,7 +138819,7 @@
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "PAIN_HIP",
       "PREVENTION_KNEE_HIP",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -139377,7 +138929,7 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "PAIN_HIP",
       "PREVENTION_KNEE_HIP",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -139487,7 +139039,7 @@
       "MUSCLE_SECONDARY_INNER_THIGH",
       "PAIN_HIP",
       "PREVENTION_KNEE_HIP",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -139600,7 +139152,7 @@
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "PAIN_KNEE",
       "PREVENTION_KNEE_HIP",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -139706,7 +139258,7 @@
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "PAIN_ANKLE",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -139813,7 +139365,7 @@
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "PAIN_ANKLE",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -139923,7 +139475,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -140029,7 +139581,7 @@
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "PAIN_ANKLE",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -140617,7 +140169,7 @@
       "EQ_TOWEL",
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "MUSCLE_SECONDARY_GLUTES",
       "MUSCLE_SECONDARY_QUADRICEPS",
@@ -140625,7 +140177,7 @@
       "MUSCLE_SECONDARY_CALF",
       "PAIN_KNEE",
       "PREVENTION_KNEE_HIP",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -140726,7 +140278,7 @@
       "EQ_TOWEL",
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
       "MUSCLE_SECONDARY_GLUTES",
@@ -140736,7 +140288,7 @@
       "MUSCLE_SECONDARY_CALF",
       "PAIN_KNEE",
       "PREVENTION_KNEE_HIP",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -140838,7 +140390,7 @@
       "EQ_TOWEL",
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_KNEE",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
       "MUSCLE_SECONDARY_GLUTES",
@@ -140848,7 +140400,7 @@
       "MUSCLE_SECONDARY_CALF",
       "PAIN_KNEE",
       "PREVENTION_KNEE_HIP",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -140956,7 +140508,7 @@
       "MUSCLE_SECONDARY_CALF",
       "PAIN_KNEE",
       "PREVENTION_KNEE_HIP",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -141062,7 +140614,7 @@
       "MUSCLE_SECONDARY_CALF",
       "PAIN_KNEE",
       "PREVENTION_KNEE_HIP",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -141168,7 +140720,7 @@
       "MUSCLE_SECONDARY_CALF",
       "PAIN_KNEE",
       "PREVENTION_KNEE_HIP",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -141287,7 +140839,7 @@
       "MUSCLE_SECONDARY_CALF",
       "PAIN_KNEE",
       "PREVENTION_KNEE_HIP",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -141409,7 +140961,7 @@
       "PAIN_SPINE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -141527,7 +141079,7 @@
       "PAIN_SPINE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -141635,7 +141187,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_HIP_EXTERNAL_ROTATOR",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -141649,7 +141201,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -141758,7 +141310,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_HIP_EXTERNAL_ROTATOR",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -141772,7 +141324,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -141881,7 +141433,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_HIP_EXTERNAL_ROTATOR",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -141895,7 +141447,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -142004,7 +141556,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_HIP_EXTERNAL_ROTATOR",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_OUTER_THIGH",
@@ -142018,7 +141570,7 @@
       "PAIN_ANKLE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -142128,7 +141680,7 @@
       "PAIN_SPINE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -142237,7 +141789,7 @@
       "PAIN_SPINE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -142353,7 +141905,7 @@
       "PAIN_SPINE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -142469,7 +142021,7 @@
       "PAIN_SPINE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -142576,7 +142128,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_HIP",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
       "MUSCLE_SECONDARY_HIP_FLEXOR",
@@ -142586,7 +142138,7 @@
       "PAIN_HIP",
       "PAIN_KNEE",
       "PREVENTION_KNEE_HIP",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -142698,7 +142250,7 @@
       "MUSCLE_SECONDARY_CALF",
       "PAIN_ANKLE",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -142803,7 +142355,7 @@
       "MUSCLE_SECONDARY_CALF",
       "PAIN_ANKLE",
       "PREVENTION_ANKLE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -143016,7 +142568,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_HIP",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "MUSCLE_SECONDARY_CHEST",
       "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
@@ -143028,12 +142580,12 @@
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_LEFT",
       "SIDE_ONE",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -143134,7 +142686,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_HIP",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "MUSCLE_SECONDARY_CHEST",
       "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
@@ -143146,12 +142698,12 @@
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -143255,7 +142807,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_HIP",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_INVOLVEMENT_COMPLEX",
       "MUSCLE_SECONDARY_CHEST",
       "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
@@ -143267,11 +142819,11 @@
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
       "MUSCLE_SECONDARY_CALF",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -143380,11 +142932,11 @@
       "MUSCLE_SECONDARY_SHOULDER_FRONT",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -143493,11 +143045,11 @@
       "MUSCLE_SECONDARY_SHOULDER_FRONT",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -143606,11 +143158,11 @@
       "MUSCLE_SECONDARY_SHOULDER_FRONT",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -143708,7 +143260,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -143722,12 +143274,12 @@
       "MUSCLE_SECONDARY_SCAPULAR_STABILIZER_REAR",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_LEFT",
       "SIDE_ONE",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -143827,7 +143379,7 @@
       "EQ_TYPE_KG",
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -143841,12 +143393,12 @@
       "MUSCLE_SECONDARY_SCAPULAR_STABILIZER_REAR",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -143966,12 +143518,12 @@
       "MUSCLE_SECONDARY_SHOULDER_FRONT",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_LEFT",
       "SIDE_ONE",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -144089,12 +143641,12 @@
       "MUSCLE_SECONDARY_SHOULDER_FRONT",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -144204,7 +143756,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_HIP_FLEXOR",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -144216,12 +143768,12 @@
       "MUSCLE_SECONDARY_SCAPULAR_STABILIZER_FRONT",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_LEFT",
       "SIDE_ONE",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -144341,7 +143893,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_HIP_FLEXOR",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_CALF",
       "MUSCLE_INVOLVEMENT_COMPLEX",
@@ -144353,12 +143905,12 @@
       "MUSCLE_SECONDARY_SCAPULAR_STABILIZER_FRONT",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -144485,11 +144037,11 @@
       "MUSCLE_SECONDARY_UPPER_BACK",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -144606,11 +144158,11 @@
       "MUSCLE_SECONDARY_UPPER_BACK",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -144717,7 +144269,7 @@
       "EQ_TYPE_EQUIPMENT",
       "EXERCISE_DIRECTION_HIP",
       "MUSCLE_GLUTES",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_SHIN",
       "MUSCLE_ANKLE",
@@ -144732,11 +144284,11 @@
       "MUSCLE_SECONDARY_SHOULDER",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -144854,7 +144406,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_LEFT",
       "SIDE_ONE",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -144996,7 +144548,7 @@
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -145136,7 +144688,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -145277,7 +144829,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -145414,7 +144966,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -145534,7 +145086,7 @@
       "EXERCISE_DIRECTION_KNEE",
       "MUSCLE_GLUTES",
       "MUSCLE_HIP_FLEXOR",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_QUADRICEPS",
       "MUSCLE_ANKLE",
       "MUSCLE_CALF",
@@ -145550,11 +145102,11 @@
       "MUSCLE_SECONDARY_SCAPULAR_STABILIZER_REAR",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -145676,12 +145228,12 @@
       "MUSCLE_SECONDARY_SHOULDER_FRONT",
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_LEFT",
       "SIDE_ONE",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -145801,12 +145353,12 @@
       "MUSCLE_SECONDARY_OBLIQUES",
       "MUSCLE_SECONDARY_ANKLE",
       "MUSCLE_SECONDARY_LOWER_BACK",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_ONE",
       "SIDE_RIGHT",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -146355,7 +145907,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -146468,7 +146020,7 @@
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PREPARATORY",
       "SIDE_BOTH",
-      "SKILL_SCHNELLKRAFT"
+      "SKILL_EXPLOSIVE_POWER"
     ],
     "isAdvanceByReps": true,
     "isAdvanceByDuration": false,
@@ -146702,7 +146254,7 @@
       "PAIN_SPINE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -146819,7 +146371,7 @@
       "PAIN_SPINE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -147051,7 +146603,7 @@
       "PAIN_SPINE",
       "PREVENTION_KNEE_HIP",
       "PREVENTION_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -147163,7 +146715,7 @@
       "PAIN_HIP",
       "PAIN_KNEE",
       "PAIN_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -147508,7 +147060,7 @@
       "PAIN_HIP",
       "PAIN_KNEE",
       "PAIN_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -147623,7 +147175,7 @@
       "PAIN_HIP",
       "PAIN_KNEE",
       "PAIN_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -147722,7 +147274,7 @@
     },
     "tags": [
       "EQ_TYPE_KG",
-      "MUSCLE_MUSCLE_HAMSTRINGS",
+      "MUSCLE_HAMSTRINGS",
       "MUSCLE_SHOULDER_FRONT",
       "MUSCLE_INVOLVEMENT_ISOLATED",
       "MUSCLE_SECONDARY_TRICEPS",
@@ -148185,7 +147737,7 @@
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_LOWER_BACK",
       "PAIN_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -148291,7 +147843,7 @@
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_LOWER_BACK",
       "PAIN_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -148416,7 +147968,7 @@
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_LOWER_BACK",
       "PAIN_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",
@@ -148529,7 +148081,7 @@
       "MUSCLE_SECONDARY_MUSCLE_HAMSTRINGS",
       "MUSCLE_SECONDARY_LOWER_BACK",
       "PAIN_SPINE",
-      "REGION_UNTERRKOERPER",
+      "REGION_LOWER_BODY",
       "SEASON_PHASE_COMPETITION",
       "SEASON_PHASE_PAUSE",
       "SEASON_PHASE_PREPARATORY",

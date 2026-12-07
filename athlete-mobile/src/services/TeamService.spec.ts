@@ -1,4 +1,10 @@
-import { acceptInvitation, getUserTeams, leaveTeam } from "./TeamService";
+import {
+  acceptInvitation,
+  fetchTeamWorkouts,
+  getTeamInfo,
+  getUserTeams,
+  leaveTeam,
+} from "./TeamService";
 
 function makeRpcError(code: string) {
   return { message: code };
@@ -41,7 +47,7 @@ describe("getUserTeams", () => {
     expect(result).toEqual([]);
   });
 
-  it("returns empty array when team_members query returns an error", async () => {
+  it("rejects when team_members query returns an error", async () => {
     mockGetSession.mockResolvedValue({
       data: { session: { user: { id: "user-1" }, access_token: "tok" } },
     });
@@ -49,9 +55,7 @@ describe("getUserTeams", () => {
 
     mockFrom.mockReturnValueOnce({ select: mockSelect });
 
-    const result = await getUserTeams();
-
-    expect(result).toEqual([]);
+    await expect(getUserTeams()).rejects.toThrow();
   });
 
   it("returns empty array when team_members query returns empty array", async () => {
@@ -67,7 +71,7 @@ describe("getUserTeams", () => {
     expect(result).toEqual([]);
   });
 
-  it("returns empty array when teams query returns an error", async () => {
+  it("rejects when teams query returns an error", async () => {
     mockGetSession.mockResolvedValue({
       data: { session: { user: { id: "user-1" }, access_token: "tok" } },
     });
@@ -85,9 +89,7 @@ describe("getUserTeams", () => {
       .mockReturnValueOnce({ select: membersSelect })
       .mockReturnValueOnce({ select: teamsSelect });
 
-    const result = await getUserTeams();
-
-    expect(result).toEqual([]);
+    await expect(getUserTeams()).rejects.toThrow();
   });
 
   it("returns mapped UserTeam array on happy path with two teams", async () => {
@@ -405,5 +407,153 @@ describe("leaveTeam", () => {
     await expect(leaveTeam("team-1")).rejects.toThrow(
       "more.joinTeam.errorGeneric",
     );
+  });
+});
+
+describe("getTeamInfo", () => {
+  const mockMaybeSingle = jest.fn();
+  const mockInfoEq = jest.fn(() => ({ maybeSingle: mockMaybeSingle }));
+  const mockInfoSelect = jest.fn(() => ({ eq: mockInfoEq }));
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockGetSession.mockResolvedValue({
+      data: { session: { user: { id: "user-1" }, access_token: "tok" } },
+    });
+    mockFrom.mockReturnValue({ select: mockInfoSelect });
+  });
+
+  it("reads the team by its id", async () => {
+    mockMaybeSingle.mockResolvedValue({
+      data: {
+        id: "team-1",
+        name: "U19 Keepers",
+        guidance: null,
+        weekly_training_days: null,
+      },
+      error: null,
+    });
+
+    await getTeamInfo("team-1");
+
+    expect(mockFrom).toHaveBeenCalledWith("teams");
+    expect(mockInfoSelect).toHaveBeenCalledWith(
+      "id, name, guidance, weekly_training_days",
+    );
+    expect(mockInfoEq).toHaveBeenCalledWith("id", "team-1");
+  });
+
+  it("maps guidance and weekly target to the team info", async () => {
+    mockMaybeSingle.mockResolvedValue({
+      data: {
+        id: "team-1",
+        name: "U19 Keepers",
+        guidance: "Team sessions Mon and Thu 18:00.",
+        weekly_training_days: 3,
+      },
+      error: null,
+    });
+
+    const result = await getTeamInfo("team-1");
+
+    expect(result).toEqual({
+      id: "team-1",
+      name: "U19 Keepers",
+      guidance: "Team sessions Mon and Thu 18:00.",
+      weeklyTrainingDays: 3,
+    });
+  });
+
+  it("returns null when the athlete can no longer see the team", async () => {
+    mockMaybeSingle.mockResolvedValue({ data: null, error: null });
+
+    const result = await getTeamInfo("team-1");
+
+    expect(result).toBeNull();
+  });
+
+  it("throws when the read fails", async () => {
+    mockMaybeSingle.mockResolvedValue({
+      data: null,
+      error: { message: "network down" },
+    });
+
+    await expect(getTeamInfo("team-1")).rejects.toThrow(
+      "more.teamInfo.loadError",
+    );
+  });
+
+  it("throws without a session instead of reporting a missing team", async () => {
+    mockGetSession.mockResolvedValue({ data: { session: null } });
+
+    await expect(getTeamInfo("team-1")).rejects.toThrow(
+      "more.teamInfo.loadError",
+    );
+  });
+});
+
+describe("fetchTeamWorkouts", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  const mockTeamWorkoutsQuery = (result: { data: unknown; error: unknown }) => {
+    const retry = jest.fn().mockResolvedValue(result);
+    const order = jest.fn(() => ({ retry }));
+    const filter: { eq: jest.Mock; order: jest.Mock } = {
+      eq: jest.fn(() => filter),
+      order,
+    };
+    const { eq } = filter;
+    const select = jest.fn(() => ({ eq }));
+    mockFrom.mockReturnValueOnce({ select });
+    return { select, eq, order, retry };
+  };
+
+  it("returns every readable workout of the team with its draft mark and last change, oldest first without retries", async () => {
+    const template = { aiwl: 1, id: "TEAM_CORE" };
+    const draft = { aiwl: 1, id: "TEAM_DRAFT" };
+    const { select, eq, order, retry } = mockTeamWorkoutsQuery({
+      data: [
+        {
+          template,
+          status: "published",
+          updated_at: "2026-11-01T08:00:00.123456+00:00",
+        },
+        {
+          template: draft,
+          status: "draft",
+          updated_at: "2026-11-02T09:30:00.654321+00:00",
+        },
+      ],
+      error: null,
+    });
+
+    const result = await fetchTeamWorkouts("team-7");
+
+    expect(result).toEqual([
+      {
+        template,
+        isDraft: false,
+        updatedAt: "2026-11-01T08:00:00.123456+00:00",
+      },
+      {
+        template: draft,
+        isDraft: true,
+        updatedAt: "2026-11-02T09:30:00.654321+00:00",
+      },
+    ]);
+    expect(mockFrom).toHaveBeenCalledWith("team_workouts");
+    expect(select).toHaveBeenCalledWith("template, status, updated_at");
+    expect(eq).toHaveBeenCalledTimes(1);
+    expect(eq).toHaveBeenCalledWith("team_id", "team-7");
+    expect(order).toHaveBeenCalledWith("created_at", { ascending: true });
+    expect(retry).toHaveBeenCalledWith(false);
+  });
+
+  it("rejects when the query fails", async () => {
+    mockTeamWorkoutsQuery({ data: null, error: { message: "offline" } });
+
+    await expect(fetchTeamWorkouts("team-1")).rejects.toThrow("offline");
   });
 });

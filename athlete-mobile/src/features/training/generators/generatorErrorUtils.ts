@@ -1,7 +1,7 @@
 import { RegionType } from "@/bodyParts/types";
 import translations from "@/i18n/locales/en.json";
 import { TFunction } from "i18next";
-import { GeneratorError } from "./GeneratorError";
+import { GeneratorError } from "@/features/training/models/GeneratorError";
 
 type EquipmentItemKey = keyof typeof translations.equipment.items;
 
@@ -22,6 +22,9 @@ export const buildGeneratorErrorMessage = (
       message = t("training.generator.errorTitleNoExercisesSubtypeX", {
         subtype: t(`training.generator.errorSubtype.${e.subtype}`),
       });
+      if (e.params.length === 0) {
+        break;
+      }
       message +=
         "\n" +
         t("training.generator.errorTitleNoExercisesParamsX", {

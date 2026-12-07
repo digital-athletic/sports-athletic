@@ -1,0 +1,133 @@
+import type { BranchExerciseReference } from "@/features/training/models/ExerciseBranch";
+import type { GeneratorError } from "@/features/training/models/GeneratorError";
+import type {
+  Block,
+  BranchSelectingBlock,
+  ExercisesBlock,
+} from "@/schemas/aiwl.schema";
+import type { WorkoutInput } from "./workoutSetup";
+
+export type BlockKind = Block["kind"];
+
+export type BranchesBlock = Extract<Block, { kind: "branches" }>;
+
+/**
+ * An exercise a workout prescribes by catalog ID. It belongs to no branch, so
+ * it carries no branch tags and moves no branch progression.
+ */
+export type PrescribedExerciseReference = {
+  source: "exercise";
+  exerciseId: string;
+};
+
+/**
+ * The part of a workout the interpreter runs: a workout document, which passed
+ * TemplateSchema, or a stored day workout, which the language rules do not
+ * bind.
+ */
+export interface InterpretedWorkout {
+  readonly id: string;
+  readonly blocks: readonly Block[];
+}
+
+// A handler may return a changed block, for example a blocked cardio skill
+// swapped for CARDIO_5. "filled" means the block kept a branch; an exercise
+// ID of "-1" still counts, and the set list builder drops it. An empty block
+// has no reason where the old generator records no error for the skill.
+// usedBranchIds lists every branch a picks block drew, kept or not, and the
+// branches a branches block resolved. "prescribed" holds the catalog exercises
+// an exercises block lists, in list order, and uses no branch.
+export type BlockResult =
+  | {
+      status: "filled";
+      block: BranchSelectingBlock;
+      exercises: BranchExerciseReference[];
+      usedBranchIds: string[];
+      /** The stored block, set when a handler swapped the skill. */
+      swappedFrom?: BranchesBlock;
+    }
+  | {
+      status: "prescribed";
+      block: ExercisesBlock;
+      exercises: PrescribedExerciseReference[];
+      usedBranchIds: string[];
+    }
+  | {
+      status: "empty";
+      block: Block;
+      reason: GeneratorError | undefined;
+      usedBranchIds: string[];
+    };
+
+// earlierResults holds the results of the blocks before this one, in template
+// order, for a rule that reads what an earlier block wrote. blockPath,
+// "<template id>.blocks[<index>]", names the block in errors.
+export interface BlockWalkContext {
+  readonly earlierResults: readonly BlockResult[];
+  readonly blockPath: string;
+}
+
+// The walk always passes the context; a handler that ignores it may leave it out.
+export type BlockHandler<K extends BlockKind> = (
+  block: Extract<Block, { kind: K }>,
+  input: WorkoutInput,
+  usedBranches: ReadonlySet<string>,
+  walk?: BlockWalkContext,
+) => BlockResult;
+
+export type BlockHandlerRegistry = {
+  readonly [K in BlockKind]: BlockHandler<K>;
+};
+
+interface BlockContext {
+  input: WorkoutInput;
+  usedBranches: ReadonlySet<string>;
+  walk: BlockWalkContext;
+}
+
+const handleBlockByKind = (
+  block: Block,
+  handlers: BlockHandlerRegistry,
+  { input, usedBranches, walk }: BlockContext,
+): BlockResult => {
+  switch (block.kind) {
+    case "picks":
+      return handlers.picks(block, input, usedBranches, walk);
+    case "branches":
+      return handlers.branches(block, input, usedBranches, walk);
+    case "duration":
+      return handlers.duration(block, input, usedBranches, walk);
+    case "exercises":
+      return handlers.exercises(block, input, usedBranches, walk);
+  }
+};
+
+/**
+ * Visits the blocks in template order, so the handlers draw from the random
+ * source in that order, and returns one result per block. Every block receives
+ * the branches all earlier blocks used.
+ */
+export const walkTemplateBlocks = (
+  template: InterpretedWorkout,
+  input: WorkoutInput,
+  handlers: BlockHandlerRegistry,
+): BlockResult[] => {
+  let workoutUsedBranches: ReadonlySet<string> = new Set();
+  const results: BlockResult[] = [];
+  for (const [index, block] of template.blocks.entries()) {
+    const result = handleBlockByKind(block, handlers, {
+      input,
+      usedBranches: workoutUsedBranches,
+      walk: {
+        earlierResults: results,
+        blockPath: `${template.id}.blocks[${index}]`,
+      },
+    });
+    workoutUsedBranches = new Set([
+      ...workoutUsedBranches,
+      ...result.usedBranchIds,
+    ]);
+    results.push(result);
+  }
+  return results;
+};

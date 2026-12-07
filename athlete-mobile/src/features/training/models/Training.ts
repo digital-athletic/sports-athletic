@@ -3,7 +3,6 @@ import type { UserExerciseDataType } from "./UserExerciseData";
 import type { UserProgressType } from "./UserProgress";
 
 export type TrainingDataType = {
-  selection?: TrainingSelectionType;
   exerciseList?: UserExerciseDataType[];
   progressBefore?: UserProgressType;
   equipment: string[];
@@ -11,31 +10,18 @@ export type TrainingDataType = {
   activeTraining?: ActiveTrainingType;
 };
 
-export type TrainingSelectionType = "PLAN" | "PREV" | "QUICK";
-
-/**
- * The 6 focus areas displayed on the radar chart and used for statistics.
- * These are the canonical categories for aggregating training time.
- */
-export type FocusArea =
-  | "PREVENTION"
-  | "MOBILITY"
-  | "SWR"
-  | "WARMUP"
-  | "STABILITY"
-  | "CARDIO";
-
-/**
- * Array of all focus areas in radar chart display order.
- */
-export const FOCUS_AREAS: readonly FocusArea[] = [
-  "MOBILITY",
-  "PREVENTION",
-  "CARDIO",
-  "STABILITY",
-  "WARMUP",
-  "SWR",
+const TRAINING_CATEGORIES = [
+  "plan",
+  "focus",
+  "athleticWarmup",
+  "prevention",
 ] as const;
+
+/** The `category` route param of the selection screen at /training/new. */
+export type TrainingCategory = (typeof TRAINING_CATEGORIES)[number];
+
+export const isTrainingCategory = (value: unknown): value is TrainingCategory =>
+  TRAINING_CATEGORIES.some((category) => category === value);
 
 export type TrainingTimeType = {
   start?: number;
@@ -51,6 +37,11 @@ export type TrainingTimeType = {
   };
 };
 
+/**
+ * PLAN, TEST_WORKOUT or the key of a short workout template. Templates can
+ * come without an app release, so any key is accepted; the literals keep
+ * autocompletion for the bundled ones.
+ */
 export type TrainingType =
   | "PLAN"
   | "MOB"
@@ -66,4 +57,7 @@ export type TrainingType =
   | "PREVWRIST"
   | "PREVANKLE"
   | "PREVSPINE"
-  | "TEST_WORKOUT";
+  | "ATHLETIK_WARMUP_10_15"
+  | "ATHLETIK_WARMUP_20_25"
+  | "TEST_WORKOUT"
+  | (string & Record<never, never>);

@@ -4,6 +4,7 @@ import { Button } from "@/theme/Button";
 import { Text } from "@/theme/Text";
 import { type FC } from "react";
 import { useTranslation } from "react-i18next";
+import IconDialpad from "@tabler/icons-react-native/IconDialpad";
 
 export type TrainingRepetitionInputProps = {
   repsValue: number;
@@ -11,6 +12,8 @@ export type TrainingRepetitionInputProps = {
   saveRepsInput: () => void;
   /** Hides the title/description block for use in compact contexts (e.g. a list row). */
   compact?: boolean;
+  /** Names the field for screen readers, e.g. "Kniebeuge, Wiederholungen". */
+  exerciseName?: string;
   inputTestID?: string;
   saveTestID?: string;
 };
@@ -24,6 +27,7 @@ export const TrainingRepetitionInput: FC<TrainingRepetitionInputProps> = ({
   changeReps,
   saveRepsInput,
   compact = false,
+  exerciseName,
   inputTestID,
   saveTestID,
 }) => {
@@ -44,7 +48,12 @@ export const TrainingRepetitionInput: FC<TrainingRepetitionInputProps> = ({
         <TextInputField
           value={repsValue.toString()}
           placeholder={t("training.powerTest.placeholder")}
-          iconName="keypad"
+          accessibilityLabel={
+            exerciseName
+              ? t("training.powerTest.inputLabel", { exercise: exerciseName })
+              : t("training.powerTest.placeholder")
+          }
+          icon={IconDialpad}
           onChange={changeReps}
           keyboardType="number-pad"
           testID={inputTestID}

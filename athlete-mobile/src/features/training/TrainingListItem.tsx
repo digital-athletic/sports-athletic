@@ -1,92 +1,170 @@
+import {
+  type ChecklistSetSummary,
+  type ValueKind,
+} from "@/features/training/hooks/useTrainingListRows";
 import { type DifficultyFeedbackType } from "@/schemas/generator.schema";
 import { Box } from "@/theme/Box";
 import { Text } from "@/theme/Text";
 import { TouchableBox } from "@/theme/TouchableBox";
-import { type FC } from "react";
+import { Fragment, type FC } from "react";
+import { useTranslation } from "react-i18next";
+import { ExerciseThumbnail } from "./ExerciseThumbnail";
 import { TrainingListItemActions } from "./TrainingListItemActions";
-import { TrainingRepetitionInput } from "./TrainingRepetitionInput";
 
 export type TrainingListItemProps = {
   displayName: string;
-  setLabel?: string;
+  pictureUrl: string | null;
+  valueKind: ValueKind | null;
+  sets: ChecklistSetSummary[];
+  /** True for the one exercise whose start button is filled. */
+  isFeatured: boolean;
   isTest: boolean;
-  isFeedbackEligible: boolean;
   isCompleted: boolean;
+  skippedCount: number;
   /** Which feedback (if any) was chosen when this row was completed. */
   completedFeedback?: DifficultyFeedbackType | null;
   repsValue: number;
-  onChangeReps: (value: string) => void;
-  onSubmitReps: () => void;
-  onComplete: (feedback?: DifficultyFeedbackType) => void;
-  onSkip: () => void;
+  resumeSeconds?: number;
+  onStart: () => void;
+  onRetake: () => void;
   onShowInfo: () => void;
   /** Base identifier for this row, used to derive per-control testIDs (e2e). */
   testId: string;
 };
 
+/** The main value of each set, e.g. "✓ 20 kg / 35 kg / 40 kg" after one set. */
+const SetSummary: FC<{ sets: ChecklistSetSummary[]; testId: string }> = ({
+  sets,
+  testId,
+}) => {
+  const labelledSets = sets.filter((set) => set.label !== undefined);
+  if (labelledSets.length === 0) return null;
+
+  return (
+    <Text variant="small" color="onSurfaceVariant">
+      {labelledSets.map((set, position) => {
+        const isDone = set.completed && !set.skipped;
+        return (
+          <Fragment key={set.index}>
+            {position > 0 && " / "}
+            <Text
+              variant="small"
+              color={isDone ? "success" : "onSurfaceVariant"}
+              fontWeight={isDone ? "600" : "400"}
+              accessibilityState={{ checked: isDone }}
+              testID={`${testId}-set-${set.index}`}
+            >
+              {isDone ? `✓ ${set.label}` : set.label}
+            </Text>
+          </Fragment>
+        );
+      })}
+    </Text>
+  );
+};
+
+/** "Skipped" when every set was skipped, else e.g. "2 of 3 skipped". */
+const SkippedNote: FC<{
+  skippedCount: number;
+  setCount: number;
+  testId: string;
+}> = ({ skippedCount, setCount, testId }) => {
+  const { t } = useTranslation();
+  if (skippedCount === 0) return null;
+
+  return (
+    <Text
+      variant="small"
+      color="onSurfaceVariant"
+      testID={`${testId}-skipped-label`}
+    >
+      {skippedCount === setCount
+        ? t("training.list.skipped")
+        : t("training.list.skippedOfSets", {
+            count: skippedCount,
+            total: setCount,
+          })}
+    </Text>
+  );
+};
+
+const EntryDetails: FC<{
+  displayName: string;
+  sets: ChecklistSetSummary[];
+  skippedCount: number;
+  testId: string;
+}> = ({ displayName, sets, skippedCount, testId }) => (
+  <>
+    <Text variant="body" testID={`${testId}-name`}>
+      {displayName}
+    </Text>
+    <SetSummary sets={sets} testId={testId} />
+    <SkippedNote
+      skippedCount={skippedCount}
+      setCount={sets.length}
+      testId={testId}
+    />
+  </>
+);
+
 /**
- * A single row in the list-view training checklist: exercise name plus
- * either a checkmark (normal exercises) or a compact reps input (strength
- * tests), matching the completion controls used in the one-by-one flow.
+ * One exercise in the list-view training checklist: its name, the main value
+ * of each set, and a start control. Start opens the TrainingExerciseSheet on
+ * the first open set of the exercise.
  */
 export const TrainingListItem: FC<TrainingListItemProps> = ({
   displayName,
-  setLabel,
-  isTest,
-  isFeedbackEligible,
+  pictureUrl,
+  valueKind,
+  sets,
   isCompleted,
-  completedFeedback,
-  repsValue,
-  onChangeReps,
-  onSubmitReps,
-  onComplete,
-  onSkip,
+  skippedCount,
   onShowInfo,
   testId,
+  ...actionProps
 }) => {
+  const dimOpacity = isCompleted ? 0.5 : 1;
+
   return (
     <Box
       testID={testId}
       borderBottomWidth={1}
-      borderBottomColor="lightGrey2"
+      borderBottomColor="outlineVariant"
       paddingVertical="m"
     >
-      <Box flexDirection="row" alignItems="center">
-        <TouchableBox flex={1} onPress={onShowInfo}>
-          <Box opacity={isCompleted ? 0.5 : 1}>
-            <Text variant="body">{displayName}</Text>
-            {setLabel && (
-              <Text variant="small" color="darkGrey1">
-                {setLabel}
-              </Text>
-            )}
+      <Box flexDirection="row" alignItems="center" gap="s">
+        <TouchableBox
+          flex={1}
+          flexDirection="row"
+          alignItems="center"
+          gap="s"
+          onPress={onShowInfo}
+        >
+          <Box opacity={dimOpacity}>
+            <ExerciseThumbnail
+              pictureUrl={pictureUrl}
+              valueKind={valueKind}
+              size={48}
+              testID={`${testId}-picture`}
+            />
+          </Box>
+          <Box flex={1} opacity={dimOpacity}>
+            <EntryDetails
+              displayName={displayName}
+              sets={sets}
+              skippedCount={skippedCount}
+              testId={testId}
+            />
           </Box>
         </TouchableBox>
 
         <TrainingListItemActions
-          isTest={isTest}
+          {...actionProps}
           isCompleted={isCompleted}
-          isFeedbackEligible={isFeedbackEligible}
-          completedFeedback={completedFeedback}
-          repsValue={repsValue}
-          onComplete={onComplete}
-          onSkip={onSkip}
+          skippedCount={skippedCount}
           testId={testId}
         />
       </Box>
-
-      {!isCompleted && isTest && (
-        <Box marginTop="s">
-          <TrainingRepetitionInput
-            compact
-            repsValue={repsValue}
-            changeReps={onChangeReps}
-            saveRepsInput={onSubmitReps}
-            inputTestID={`${testId}-reps-input`}
-            saveTestID={`${testId}-reps-save`}
-          />
-        </Box>
-      )}
     </Box>
   );
 };

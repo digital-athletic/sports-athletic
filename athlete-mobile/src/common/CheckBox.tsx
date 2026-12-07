@@ -3,14 +3,20 @@ import { type FC } from "react";
 import { TouchableOpacity } from "react-native";
 import { Box } from "../theme/Box";
 import { useTheme } from "../theme/theme";
-import { Ionicon } from "./Ionicon";
+import { AppIcon } from "./AppIcon";
+import IconCheck from "@tabler/icons-react-native/IconCheck";
 
 export type CheckBoxProps = {
   checked: boolean;
   changed: (next: boolean) => void;
+  accessibilityLabel?: string;
 };
 
-export const CheckBox: FC<CheckBoxProps> = ({ checked, changed }) => {
+export const CheckBox: FC<CheckBoxProps> = ({
+  checked,
+  changed,
+  accessibilityLabel,
+}) => {
   const theme = useTheme();
   const iconSize = useResponsiveProp({ phone: 36, tablet: 54 });
 
@@ -23,6 +29,7 @@ export const CheckBox: FC<CheckBoxProps> = ({ checked, changed }) => {
       onPress={handlePress}
       style={{ width: iconSize, height: iconSize }}
       accessibilityRole="checkbox"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked }}
       activeOpacity={0.8}
     >
@@ -31,16 +38,17 @@ export const CheckBox: FC<CheckBoxProps> = ({ checked, changed }) => {
         height={iconSize}
         borderRadius="s"
         borderWidth={1}
-        borderColor={checked ? "primary" : "lightGrey3"}
-        backgroundColor={checked ? "primary" : "lightGrey2"}
+        borderColor={checked ? "primary" : "onSurfaceVariant"}
+        backgroundColor={checked ? "primary" : "surfaceContainerHigh"}
         justifyContent="center"
         alignItems="center"
       >
         {checked && (
-          <Ionicon
-            name="checkmark"
+          <AppIcon
+            icon={IconCheck}
             size={iconSize}
-            color={theme.colors.white}
+            color={theme.colors.onPrimary}
+            decorative
           />
         )}
       </Box>

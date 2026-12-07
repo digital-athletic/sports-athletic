@@ -1,4 +1,4 @@
-import { Loading } from "@/common/Loading";
+import { TallLandscapeColumns } from "@/common/TallLandscapeColumns";
 import { TagGroups } from "@/constants/tagGroups";
 import { WorkoutConstants } from "@/constants/workoutConstants";
 import { getExerciseById } from "@/data/exerciseRegistry";
@@ -8,7 +8,7 @@ import { Text } from "@/theme/Text";
 import { getTagValues } from "@/utils/tagUtils";
 import { VideoPlayer } from "@/video/VideoPlayer";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { type FC, useEffect, useState } from "react";
+import { type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -25,14 +25,11 @@ type ScreenParams = {
  * Legacy: views/training/ExerciseInformation
  */
 export default function ExerciseInformationScreen() {
-  const { t } = useTranslation();
   const params = useLocalSearchParams<
     "/training/exercise-information",
     ScreenParams
   >();
   const insets = useSafeAreaInsets();
-
-  const [isLoading, setIsLoading] = useState(true);
 
   const exerciseIdParam = params.exerciseId;
   const exerciseId =
@@ -40,10 +37,6 @@ export default function ExerciseInformationScreen() {
   const exercise = exerciseId ? getExerciseById(exerciseId) : undefined;
   const displayName = (exercise?.displayName || exercise?.name) ?? "";
   const video = exercise?.video;
-
-  useEffect(() => {
-    setIsLoading(false);
-  }, []);
 
   return (
     <>
@@ -54,24 +47,28 @@ export default function ExerciseInformationScreen() {
       />
 
       <Box flex={1} style={{ paddingBottom: insets.bottom }}>
-        {exercise && video && (
-          <VideoPlayer title={displayName} source={video} />
-        )}
-
-        <ScrollView showsVerticalScrollIndicator={false}>
-          {exercise && (
-            <>
-              <EquipmentList tags={exercise.tags} />
-              <DescriptionsList description={exercise.description} />
-              <MusclesList tags={exercise.tags} />
-            </>
-          )}
-        </ScrollView>
-
-        <Loading
-          show={isLoading}
-          text={t("training.exerciseInformation.loading")}
-        />
+        <TallLandscapeColumns
+          fillHeight
+          first={
+            !!video && (
+              <VideoPlayer
+                title={displayName}
+                source={video}
+                fillColumnInTallLandscape
+              />
+            )
+          }
+        >
+          <ScrollView showsVerticalScrollIndicator={false}>
+            {exercise && (
+              <>
+                <EquipmentList tags={exercise.tags} />
+                <DescriptionsList description={exercise.description} />
+                <MusclesList tags={exercise.tags} />
+              </>
+            )}
+          </ScrollView>
+        </TallLandscapeColumns>
       </Box>
     </>
   );
@@ -105,7 +102,7 @@ const EquipmentList: FC<EquipmentListProps> = ({ tags }) => {
     .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
 
   return (
-    <Box padding="l" borderTopWidth={1} borderTopColor="lightGrey1">
+    <Box padding="l" borderTopWidth={1} borderTopColor="surfaceContainerLow">
       <Text variant="cardTitle" marginBottom="s">
         {t("equipment.title")}
       </Text>
@@ -126,14 +123,18 @@ type DescriptionsListProps = {
 const DescriptionsList: FC<DescriptionsListProps> = ({ description }) => {
   const { t } = useTranslation();
 
-  const descriptions = description?.split("\n");
+  const descriptions = description
+    ?.split("\n")
+    .filter((line) => line.trim() !== "");
+
+  if (!descriptions || descriptions.length === 0) return null;
 
   return (
-    <Box padding="l" borderTopWidth={1} borderTopColor="lightGrey1">
+    <Box padding="l" borderTopWidth={1} borderTopColor="surfaceContainerLow">
       <Text variant="cardTitle" marginBottom="s">
         {t("training.exerciseInformation.exerciseHints")}
       </Text>
-      {descriptions?.map((desc, i) => (
+      {descriptions.map((desc, i) => (
         <Text key={`description_${i}`} variant="body" marginBottom="xs">
           {/* \u2022 is unicode for bullet point */}
           {`\u2022 ${desc}`}

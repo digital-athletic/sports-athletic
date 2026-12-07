@@ -1,3 +1,4 @@
+import { liveRegionProps, useAnnounce } from "@/common/announce";
 import { saveConsentToProfile } from "@/services/AuthService";
 import { featureFlags } from "@/config/featureFlags";
 import { LINK_AGB, LINK_PRIVACY } from "@/constants/AppConstants";
@@ -5,16 +6,16 @@ import { useUserSettingsStore } from "@/store/userSettingsStore";
 import { Box } from "@/theme/Box";
 import { Button } from "@/theme/Button";
 import { Text } from "@/theme/Text";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PrivacyCheckbox } from "./PrivacyCheckbox";
+import { useOpenLegalLink } from "./useOpenLegalLink";
 
 /** Blocking consent screen shown to pre-registration users who have not yet accepted privacy policy. */
 export function ConsentScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
+  const { openLegalLink } = useOpenLegalLink("/webview");
   const insets = useSafeAreaInsets();
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [analyticsAccepted, setAnalyticsAccepted] = useState(false);
@@ -28,19 +29,20 @@ export function ConsentScreen() {
     (state) => state.setAnonymisedDataUse,
   );
 
-  const handlePrivacyPress = () => {
-    if (LINK_PRIVACY) {
-      router.push(`/webview?url=${encodeURIComponent(LINK_PRIVACY)}`);
-    }
-  };
+  useAnnounce(
+    showPrivacyError ? t("onboarding.errorMessageAcceptPrivacyInfo") : null,
+  );
+  useAnnounce(
+    showAnalyticsError ? t("onboarding.errorMessageAcceptAnalytics") : null,
+  );
+  useAnnounce(
+    showSaveError ? t("onboarding.errorMessageConsentSaveFailed") : null,
+  );
 
-  const handleAgbPress = () => {
-    if (LINK_AGB) {
-      router.push(`/webview?url=${encodeURIComponent(LINK_AGB)}`);
-    }
-  };
+  const handlePrivacyPress = () => openLegalLink(LINK_PRIVACY);
+  const handleAgbPress = () => openLegalLink(LINK_AGB);
 
-  const handleAccept = async () => {
+  const handleAccept = () => {
     if (submitting) return;
     if (!privacyAccepted) {
       setShowPrivacyError(true);
@@ -52,18 +54,20 @@ export function ConsentScreen() {
     }
     setShowSaveError(false);
     setSubmitting(true);
-    try {
-      await saveConsentToProfile({
-        privacyAccepted: true,
-        analyticsAccepted,
+    return saveConsentToProfile({
+      privacyAccepted: true,
+      analyticsAccepted,
+    })
+      .then(() => {
+        setAnonymisedDataUse(analyticsAccepted);
+        acceptConsent();
+      })
+      .catch(() => {
+        setShowSaveError(true);
+      })
+      .finally(() => {
+        setSubmitting(false);
       });
-      setAnonymisedDataUse(analyticsAccepted);
-      acceptConsent();
-    } catch {
-      setShowSaveError(true);
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   const privacyLabel = featureFlags.termsEnabled
@@ -73,7 +77,7 @@ export function ConsentScreen() {
   return (
     <Box
       flex={1}
-      backgroundColor="white"
+      backgroundColor="surface"
       paddingHorizontal="l"
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
     >
@@ -105,6 +109,7 @@ export function ConsentScreen() {
             textAlign="center"
             marginTop="s"
             accessibilityRole="alert"
+            {...liveRegionProps}
           >
             {t("onboarding.errorMessageAcceptPrivacyInfo")}
           </Text>
@@ -131,6 +136,7 @@ export function ConsentScreen() {
             textAlign="center"
             marginTop="s"
             accessibilityRole="alert"
+            {...liveRegionProps}
           >
             {t("onboarding.errorMessageAcceptAnalytics")}
           </Text>
@@ -143,6 +149,7 @@ export function ConsentScreen() {
             textAlign="center"
             marginTop="s"
             accessibilityRole="alert"
+            {...liveRegionProps}
           >
             {t("onboarding.errorMessageConsentSaveFailed")}
           </Text>

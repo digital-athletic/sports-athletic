@@ -1,10 +1,19 @@
+import { Alert } from "@/common/Alert";
+import { liveRegionProps, useAnnounce } from "@/common/announce";
 import { Box } from "@/theme/Box";
 import { Text } from "@/theme/Text";
-import { useTheme } from "@shopify/restyle";
+import { useTheme } from "@/theme/theme";
 import { useEffect, useRef, type FC } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { useSynchronizationStore } from "./synchronizationStore";
+
+// The failure Alert already speaks, so the failed state stays silent here.
+const getSpokenText = (
+  isVisible: boolean,
+  failed: boolean,
+  text: string,
+): string | null => (isVisible && !failed ? text : null);
 
 /**
  * Overlay component that displays training data synchronization progress.
@@ -97,6 +106,19 @@ export const SyncIndicator: FC = () => {
     resetSynchronization,
   ]);
 
+  const displayText = synchronization.failed
+    ? t("training.active.syncIndicator.failed")
+    : synchronization.finished
+      ? t("training.active.syncIndicator.synchronized")
+      : t("training.active.syncIndicator.synchronizing");
+
+  const spokenText = getSpokenText(
+    synchronization.isVisible,
+    synchronization.failed,
+    displayText,
+  );
+  useAnnounce(spokenText);
+
   if (!synchronization.isVisible) {
     return null;
   }
@@ -105,16 +127,15 @@ export const SyncIndicator: FC = () => {
     ? theme.colors.primary
     : theme.colors.success;
 
-  const displayText = synchronization.failed
-    ? t("training.active.syncIndicator.failed")
-    : synchronization.finished
-      ? t("training.active.syncIndicator.synchronized")
-      : t("training.active.syncIndicator.synchronizing");
-
   const progressPercent = synchronization.updating ? 50 : 100;
 
   return (
     <Box style={styles.overlayContainer}>
+      <Box
+        style={StyleSheet.absoluteFill}
+        backgroundColor="surface"
+        opacity={0.6}
+      />
       <Box style={styles.loadingContainer}>
         {synchronization.updating && (
           <Box
@@ -138,7 +159,13 @@ export const SyncIndicator: FC = () => {
             ]}
           />
         )}
-        <Text style={styles.updateText}>{displayText}</Text>
+        <Text
+          color="onSurface"
+          style={styles.updateText}
+          {...(spokenText === null ? {} : liveRegionProps)}
+        >
+          {displayText}
+        </Text>
       </Box>
     </Box>
   );
@@ -152,14 +179,13 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     width: "100%",
-    height: 30,
-    backgroundColor: "rgba(255,255,255,0.6)",
+    minHeight: 30,
     justifyContent: "center",
     alignItems: "stretch",
     zIndex: 99999999,
   },
   loadingContainer: {
-    height: 30,
+    minHeight: 30,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -169,10 +195,8 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    height: 30,
   },
   updateText: {
     fontSize: 12,
-    color: "#000",
   },
 });

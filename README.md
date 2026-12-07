@@ -6,7 +6,7 @@ A fitness training platform consisting of three applications that work together:
 
 | Project        | Path              | Description                                  |
 | -------------- | ----------------- | -------------------------------------------- |
-| Supabase       | `supabase/`       | Backend: PostgreSQL database, Edge Functions |
+| Supabase       | `supabase/`       | Backend: PostgreSQL database and functions   |
 | Athlete Mobile | `athlete-mobile/` | React Native/Expo mobile app for athletes    |
 | Trainer Web    | `trainer-web/`    | React/Vite web app for trainers              |
 
@@ -37,12 +37,6 @@ supabase start
 supabase start -x vector
 ```
 
-To start Edge Functions (optional, for team features):
-
-```bash
-supabase functions serve
-```
-
 **Stop the backend:**
 
 ```bash
@@ -58,7 +52,7 @@ supabase stop --no-backup
 
 **Prerequisites:**
 
-- [Node.js](https://nodejs.org/) v24.18.0. v22 is the technical minimum, 24.18.0 is what CI runs.
+- [Node.js](https://nodejs.org/) v24.22.1. v22 is the technical minimum, 24.22.1 is what CI runs.
 - [pnpm](https://pnpm.io/installation)
 - [watchman](https://facebook.github.io/watchman/docs/install)
 
@@ -115,7 +109,7 @@ xcrun simctl openurl booted "exp://127.0.0.1:8081"
 
 **Prerequisites:**
 
-- [Node.js](https://nodejs.org/) v24.18.0
+- [Node.js](https://nodejs.org/) v24.22.1
 - [pnpm](https://pnpm.io/installation)
 
 **Start the app:**
@@ -139,7 +133,7 @@ You can register a new user directly through the web interface at http://localho
 
 Each project has its own README with detailed documentation:
 
-- [Supabase README](supabase/README.md) - Database setup, migrations, Edge Functions
+- [Supabase README](supabase/README.md) - Database setup and migrations
 - [Athlete Mobile README](athlete-mobile/README.md) - Mobile app development, native builds
 - [Trainer Web README](trainer-web/README.md) - Web app development
 

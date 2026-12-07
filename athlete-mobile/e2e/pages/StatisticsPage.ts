@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Download, type Page } from "@playwright/test";
 import { parseTimeString, parseWeightString } from "../utils/storage";
 import { BasePage } from "./BasePage";
 
@@ -32,6 +32,9 @@ export interface SummaryExpectations {
   exerciseCount?: number;
 }
 
+/** Value suffixes of the summary testIDs, e.g. "overall-summary-xp". */
+type SummaryValueType = "duration" | "count" | "xp" | "weight";
+
 export class StatisticsPage extends BasePage {
   /**
    * Opens the app with a seeded signed in session and navigates to Statistics.
@@ -43,44 +46,31 @@ export class StatisticsPage extends BasePage {
   }
 
   /**
-   * Extracts text value from a summary section by label.
-   * The TrainingSummary component shows label and value in a column layout.
-   * Uses parent traversal to find the value element adjacent to the label.
+   * Reads one value of a summary by its testID suffix, e.g. "overall-summary-duration".
+   * Summary cards and the one line of a workout card both tag each value this way.
    */
-  private async getSummaryValueFromContainer(
-    container: ReturnType<Page["locator"]>,
-    label: string,
+  private async getSummaryValueByTestId(
+    summaryTestId: string,
+    type: SummaryValueType,
   ): Promise<string> {
-    const section = container
-      .locator(`text=${label}`)
-      .locator("..")
-      .locator("..");
-    const valueLocator = section.locator(
-      "text=/^[0-9]|^\\d+\\s*(s|min|h|kg|t)/",
-    );
-    const text = await valueLocator.first().textContent();
+    const text = await this.page
+      .getByTestId(`${summaryTestId}-${type}`)
+      .textContent();
     return text?.trim() ?? "0";
   }
 
   /**
-   * Gets the overall summary container using testID.
+   * Extracts text value from the overall summary.
    */
-  private getOverallSummary() {
-    return this.page.getByTestId("overall-summary");
-  }
-
-  /**
-   * Extracts text value from the overall summary by label.
-   */
-  async getSummaryValue(label: string): Promise<string> {
-    return this.getSummaryValueFromContainer(this.getOverallSummary(), label);
+  async getSummaryValue(type: SummaryValueType): Promise<string> {
+    return this.getSummaryValueByTestId("overall-summary", type);
   }
 
   /**
    * Gets duration from summary as numeric seconds.
    */
   async getDurationSeconds(): Promise<number> {
-    const text = await this.getSummaryValue("Duration");
+    const text = await this.getSummaryValue("duration");
     return parseTimeString(text);
   }
 
@@ -88,7 +78,7 @@ export class StatisticsPage extends BasePage {
    * Gets exercise count from summary.
    */
   async getExerciseCount(): Promise<number> {
-    const text = await this.getSummaryValue("Exercise count");
+    const text = await this.getSummaryValue("count");
     return parseInt(text.match(/(\d+)/)?.[1] ?? "0", 10);
   }
 
@@ -96,7 +86,7 @@ export class StatisticsPage extends BasePage {
    * Gets XP from summary.
    */
   async getXp(): Promise<number> {
-    const text = await this.getSummaryValue("Points");
+    const text = await this.getSummaryValue("xp");
     return parseInt(text.match(/(\d+)/)?.[1] ?? "0", 10);
   }
 
@@ -104,7 +94,7 @@ export class StatisticsPage extends BasePage {
    * Gets moved weight from summary as numeric kg.
    */
   async getMovedWeightKg(): Promise<number> {
-    const text = await this.getSummaryValue("Moved weight");
+    const text = await this.getSummaryValue("weight");
     return parseWeightString(text);
   }
 
@@ -166,29 +156,83 @@ export class StatisticsPage extends BasePage {
   }
 
   /**
-   * Selects a time scale filter button.
+   * Gets the screen header that holds the time scale buttons and the export button.
+   */
+  private getHeader() {
+    return this.page.getByTestId("statistics-header");
+  }
+
+  /**
+   * Gets a time scale chip by its accessible name; the visible text is shorter ("Week").
+   */
+  private getTimeScaleChip(scale: TimeScale) {
+    return this.getHeader().getByRole("radio", { name: scale, exact: true });
+  }
+
+  /**
+   * Selects a time scale chip in the screen header and waits until it is checked.
    */
   async selectTimeScale(scale: TimeScale): Promise<void> {
-    await this.page.getByText(scale).click();
+    const chip = this.getTimeScaleChip(scale);
+    await chip.click();
+    await expect(chip).toBeChecked();
   }
 
   /**
-   * Verifies all time scale buttons are visible.
+   * Verifies all time scale chips are visible in the screen header.
    */
   async expectTimeScaleButtonsVisible(): Promise<void> {
-    await expect(this.page.getByText("Last week")).toBeVisible();
-    await expect(this.page.getByText("Last month")).toBeVisible();
-    await expect(this.page.getByText("Last year")).toBeVisible();
-    await expect(this.page.getByText("Total")).toBeVisible();
+    const scales: TimeScale[] = [
+      "Last week",
+      "Last month",
+      "Last year",
+      "Total",
+    ];
+    for (const scale of scales) {
+      await expect(this.getTimeScaleChip(scale)).toBeVisible();
+    }
   }
 
   /**
-   * Verifies the Training tab is active.
+   * Gets the CSV export button in the screen header.
+   */
+  getExportButton() {
+    return this.page.getByTestId("statistics-export-button");
+  }
+
+  /**
+   * Verifies the export button is visible and enabled.
+   */
+  async expectExportEnabled(): Promise<void> {
+    await expect(this.getExportButton()).toBeVisible();
+    await expect(this.getExportButton()).toBeEnabled();
+  }
+
+  /**
+   * Verifies the export button is visible and disabled.
+   */
+  async expectExportDisabled(): Promise<void> {
+    await expect(this.getExportButton()).toBeVisible();
+    await expect(this.getExportButton()).toBeDisabled();
+  }
+
+  /**
+   * Clicks the export button and returns the browser download (web only).
+   */
+  async exportCsv(): Promise<Download> {
+    const downloadPromise = this.page.waitForEvent("download");
+    await this.getExportButton().click();
+    return downloadPromise;
+  }
+
+  /**
+   * Verifies the Training tab of the statistics is active. The bottom tab bar
+   * has a tab with the same name, so the test ID picks the statistics tab.
    */
   async expectTrainingTabActive(): Promise<void> {
     await expect(
-      this.page.getByRole("tab", { name: "Training", exact: true }),
-    ).toBeVisible();
+      this.page.getByTestId("statistics-tab-workouts"),
+    ).toHaveAttribute("aria-selected", "true");
   }
 
   /**
@@ -268,7 +312,7 @@ export class StatisticsPage extends BasePage {
    */
   getWorkoutRows() {
     return this.page.locator(
-      '[data-testid^="workout-row-"]:not([data-testid$="-summary"]):not([data-testid$="-test-label"])',
+      '[data-testid^="workout-row-"]:not([data-testid*="-summary"]):not([data-testid$="-title"]):not([data-testid$="-test-label"])',
     );
   }
 
@@ -318,11 +362,12 @@ export class StatisticsPage extends BasePage {
     }
 
     // Extract values from the summary
+    const summaryTestId = `workout-row-${workoutId}-summary`;
     return {
-      duration: await this.getSummaryValueFromContainer(summary, "Duration"),
-      count: await this.getSummaryValueFromContainer(summary, "Exercise count"),
-      xp: await this.getSummaryValueFromContainer(summary, "Points"),
-      weight: await this.getSummaryValueFromContainer(summary, "Moved weight"),
+      duration: await this.getSummaryValueByTestId(summaryTestId, "duration"),
+      count: await this.getSummaryValueByTestId(summaryTestId, "count"),
+      xp: await this.getSummaryValueByTestId(summaryTestId, "xp"),
+      weight: await this.getSummaryValueByTestId(summaryTestId, "weight"),
     };
   }
 
@@ -500,15 +545,5 @@ export class StatisticsPage extends BasePage {
     await expect(container.getByText("Bench press")).toBeVisible();
     await expect(container.getByText("Rowing")).toBeVisible();
     await expect(container.getByText("Shoulder press")).toBeVisible();
-  }
-
-  /**
-   * Takes a screenshot of the power test section for visual verification.
-   */
-  async screenshotPowerTestChart(filename: string): Promise<void> {
-    const container = this.page.getByTestId("power-test-container");
-    await container.screenshot({
-      path: `playwright/screenshots/${filename}`,
-    });
   }
 }

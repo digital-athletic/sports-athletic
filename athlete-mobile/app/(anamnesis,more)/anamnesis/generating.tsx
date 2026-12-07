@@ -1,11 +1,19 @@
-import { Loading } from "@/common/Loading";
-import { SpeechBubble } from "@/common/SpeechBubble";
+import { useAnnounce } from "@/common/announce";
 import { getAllExercises } from "@/data/exerciseRegistry";
 import { getAllSkillTrees } from "@/data/skillTreeRegistry";
-import PlanGenerator from "@/features/training/generators/PlanGenerator";
+import { GeneratingStages } from "@/features/anamnesis/components/GeneratingStages";
+import type { TrainingPlanType } from "@/features/training/models/TrainingPlan";
+import { generatePlan } from "@/features/training/planGeneratorRouter";
+import { keepUnchangedTrainingDays } from "@/features/training/utils/planRegeneration";
+import {
+  type PlanStartInput,
+  planStartDateFor,
+  preservesPlanStart,
+} from "@/features/training/utils/planStartDate";
 import { Logger } from "@/services/Logger";
 import { useAnamnesisStore } from "@/store/anamnesisStore";
 import { useAuthStore } from "@/store/authStore";
+import { useCompletedWorkoutsStore } from "@/store/completedWorkoutsStore";
 import { useExerciseProgressStore } from "@/store/exerciseProgressStore";
 import { usePlacesStore } from "@/store/placesStore";
 import { useTrainingScheduleStore } from "@/store/trainingScheduleStore";
@@ -13,18 +21,18 @@ import { useUserProfileStore } from "@/store/userProfileStore";
 import { useUserWorkoutStore } from "@/store/userWorkoutStore";
 import { Box } from "@/theme/Box";
 import { Text } from "@/theme/Text";
-import { ISODateToDate } from "@/utils/date";
-import { Route, Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { RoutePath, Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Image, StyleSheet } from "react-native";
+import { Alert } from "@/common/Alert";
+import { Image, StyleSheet } from "react-native";
 
 const TIME_PER_STAGE = 1000; // 1 second per stage
 
 export default function Generating() {
   const { t } = useTranslation();
   const router = useRouter();
-  const params = useLocalSearchParams<{ originPath?: Route }>();
+  const params = useLocalSearchParams<{ originPath?: RoutePath }>();
   const originPath = params.originPath;
 
   const [stage, setStage] = useState(0);
@@ -51,37 +59,82 @@ export default function Generating() {
   const { branchData } = useExerciseProgressStore();
   const { trainingDays } = useTrainingScheduleStore();
   const { places } = usePlacesStore();
+  const { workoutsList } = useCompletedWorkoutsStore();
 
-  const createTrainingPlan = async () => {
-    try {
-      const shouldUpdateExisting =
-        trainingPlan &&
-        seasonPhase &&
+  const startInputFor = (sameSeasonPhase: boolean): PlanStartInput => ({
+    trainingPlan: trainingPlan ?? undefined,
+    sameSeasonPhase,
+    workoutTimestamps: workoutsList.map((workout) => workout.timestamp),
+    today: new Date(),
+  });
+
+  // a regeneration with the preserved start keeps the unaffected training days
+  const savePlan = (plan: TrainingPlanType, startInput: PlanStartInput) =>
+    setTrainingPlan(
+      trainingPlan && preservesPlanStart(startInput)
+        ? keepUnchangedTrainingDays(trainingPlan, plan)
+        : plan,
+    );
+
+  const failPlanGeneration = (error: unknown) => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+    }
+    console.error("Error generating plan:", error);
+    Logger.logError(error as Error);
+
+    Alert.alert(
+      t("screens.generating.errorTitle"),
+      t("screens.generating.errorMessage"),
+      [
+        {
+          text: t("common.ok"),
+          onPress: () => {
+            if (originPath === "/more") {
+              router.navigate("/more");
+            } else {
+              router.navigate("/(tabs)/(home)");
+            }
+          },
+        },
+      ],
+    );
+    return false;
+  };
+
+  const createTrainingPlan = async (): Promise<boolean> => {
+    // Guards and conditions stay outside the try: the React Compiler skips a
+    // try block that contains a throw or a conditional expression.
+    if (!seasonPhase) {
+      return failPlanGeneration(
+        new Error("seasonPhase is required for plan generation"),
+      );
+    }
+    if (!userId) {
+      return failPlanGeneration(
+        new Error("userId is required for plan generation"),
+      );
+    }
+
+    const shouldUpdateExisting = Boolean(
+      trainingPlan &&
         workoutData.seasonPhase &&
-        workoutData.seasonPhase.type === seasonPhase.type;
+        workoutData.seasonPhase.type === seasonPhase.type,
+    );
 
-      if (trainingPlan && !shouldUpdateExisting) {
-        // TODO: Archive the existing plan on the backend before replacing it
-      }
+    if (trainingPlan && !shouldUpdateExisting) {
+      // TODO: Archive the existing plan on the backend before replacing it
+    }
 
-      // Determine start date: use existing plan start or current date
-      const startDate =
-        shouldUpdateExisting && trainingPlan?.start
-          ? ISODateToDate(trainingPlan.start)
-          : new Date();
+    try {
+      const startInput = startInputFor(shouldUpdateExisting);
+      const startDate = planStartDateFor(startInput);
 
       // Save season phase to workoutData (calculates numOfWeeks with startDate)
-      if (!seasonPhase) {
-        throw new Error("seasonPhase is required for plan generation");
-      }
       saveSeasonPhaseToWorkoutData(seasonPhase, startDate);
 
       // Get fresh workoutData from store (not stale closure data)
       const freshWorkoutData = useUserWorkoutStore.getState().workoutData;
-
-      if (!userId) {
-        throw new Error("userId is required for plan generation");
-      }
 
       // Prepare data for PlanGenerator
       // Build user object matching legacy structure
@@ -95,7 +148,7 @@ export default function Generating() {
       };
 
       // Generate training plan
-      const plan = PlanGenerator.generatePlan(
+      const plan = generatePlan({
         user,
         exercises,
         skillTrees,
@@ -103,10 +156,9 @@ export default function Generating() {
         trainingDays,
         places,
         startDate,
-      );
+      });
 
-      // Save generated plan
-      setTrainingPlan(plan);
+      savePlan(plan, startInput);
 
       // TODO: Persist the active plan to the backend
 
@@ -117,32 +169,28 @@ export default function Generating() {
       // Clean up anamnesis seasonPhase (matches legacy behavior)
       setAnamnesisSeasonPhase(null);
 
-      setGeneratingEnded(true);
+      return true;
     } catch (error) {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-      console.error("Error generating plan:", error);
-      Logger.logError(error as Error);
-
-      Alert.alert(
-        t("screens.generating.errorTitle"),
-        t("screens.generating.errorMessage"),
-        [
-          {
-            text: t("common.ok"),
-            onPress: () => {
-              if (originPath === "/more") {
-                router.navigate("/more");
-              } else {
-                router.navigate("/(tabs)/(home)");
-              }
-            },
-          },
-        ],
-      );
+      return failPlanGeneration(error);
     }
   };
+
+  const startCreatingTrainingPlan = useEffectEvent(() => {
+    createTrainingPlan().then((succeeded) => {
+      if (succeeded) setGeneratingEnded(true);
+    });
+  });
+
+  const finishGenerating = useEffectEvent(() => {
+    Logger.logEvent("anamnesis_create_training_plan_completed");
+    if (!anamnesisCompleted) {
+      setAnamnesisCompleted(true);
+    }
+    // Dismiss all anamnesis screens from the stack before navigating to home
+    // This prevents them from remaining in memory and causing navigation issues
+    router.dismissAll();
+    router.replace("/(tabs)/(home)");
+  });
 
   useEffect(() => {
     Logger.logEvent("anamnesis_create_training_plan_start");
@@ -159,55 +207,33 @@ export default function Generating() {
       });
     }, TIME_PER_STAGE);
 
-    // Start creating the training plan
-    createTrainingPlan();
+    startCreatingTrainingPlan();
 
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
     };
-
-    // we only want this effect to run once on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    const goOn = () => {
-      Logger.logEvent("anamnesis_create_training_plan_completed");
-      if (!anamnesisCompleted) {
-        setAnamnesisCompleted(true);
-      }
-      // Dismiss all anamnesis screens from the stack before navigating to home
-      // This prevents them from remaining in memory and causing navigation issues
-      router.dismissAll();
-      router.replace("/(tabs)/(home)");
-    };
-
     // When both stages and generation are complete, navigate away
     if (stagesEnded && generatingEnded) {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
-      goOn();
+      finishGenerating();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stagesEnded, generatingEnded]);
 
-  const getStageText = () => {
-    switch (stage) {
-      case 0:
-        return t("screens.generating.stage1");
-      case 1:
-        return t("screens.generating.stage2");
-      case 2:
-        return t("screens.generating.stage3");
-      case 3:
-        return t("screens.generating.stage4");
-      default:
-        return t("screens.generating.stage1");
-    }
-  };
+  const stages = [
+    t("screens.generating.stage1"),
+    t("screens.generating.stage2"),
+    t("screens.generating.stage3"),
+    t("screens.generating.stage4"),
+  ];
+
+  useAnnounce(stages[stage]);
 
   return (
     <>
@@ -217,23 +243,43 @@ export default function Generating() {
           headerShown: false,
         }}
       />
-      <Box flex={1} backgroundColor="lightGrey1" padding="m">
-        <Box flex={1} justifyContent="center" alignItems="center">
-          <SpeechBubble text={t("screens.generating.thanksMessage")} centered />
-
-          <Image
-            style={styles.coach}
-            source={require("../../../assets/img/coach/face.png")}
-            resizeMode="contain"
-            accessibilityLabel={t("screens.welcome.coachImageAlt")}
-          />
-
-          <Text variant="body" marginTop="m" textAlign="center">
-            {getStageText()}
+      <Box
+        flex={1}
+        backgroundColor="surface"
+        padding="l"
+        justifyContent="center"
+        alignItems="center"
+        gap="xl"
+      >
+        <Box alignItems="center" gap="m">
+          <Box
+            width={104}
+            height={104}
+            borderRadius="round"
+            backgroundColor="primaryContainer"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Image
+              style={styles.coach}
+              source={require("../../../assets/img/coach/face.png")}
+              resizeMode="contain"
+              accessibilityLabel={t("screens.welcome.coachImageAlt")}
+            />
+          </Box>
+          <Text variant="eyebrow" color="primary">
+            {t("common.generatingTrainingPlan")}
+          </Text>
+          <Text
+            variant="display"
+            fontSize={24}
+            lineHeight={30}
+            textAlign="center"
+          >
+            {t("screens.generating.thanksMessage")}
           </Text>
         </Box>
-
-        <Loading show text={t("common.generatingTrainingPlan")} />
+        <GeneratingStages stages={stages} activeIndex={stage} />
       </Box>
     </>
   );
@@ -241,8 +287,7 @@ export default function Generating() {
 
 const styles = StyleSheet.create({
   coach: {
-    width: 80,
-    height: 80,
-    marginTop: 20,
+    width: 76,
+    height: 76,
   },
 });

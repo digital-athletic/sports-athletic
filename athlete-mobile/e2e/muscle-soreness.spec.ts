@@ -16,13 +16,13 @@ async function navigateToMuscleSoreness(page: Page) {
     .getByRole("button", { name: "Start Training" })
     .click({ timeout: 15000 });
   await expect(
-    page.getByRole("heading", { name: /Start.*training/i }),
+    page.getByRole("heading", { name: "Which workout do you start?" }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: /Tuesday/i }).click();
 
   await expect(
-    page.getByRole("heading", { name: "Muscle soreness" }),
+    page.getByRole("heading", { name: "Where are your muscles sore?" }),
   ).toBeVisible({ timeout: 10000 });
 }
 
@@ -31,7 +31,7 @@ async function navigateToPainScreen(page: Page) {
   await page.goto("/");
 
   await expect(page.getByText(/I am Ingemar/)).toBeVisible({ timeout: 10000 });
-  await page.getByRole("button", { name: /let's go/i }).click();
+  await page.getByRole("button", { name: "Get started" }).click();
 
   await anamnesisPage.selectSport("Handball");
 
@@ -50,9 +50,9 @@ async function navigateToPainScreen(page: Page) {
   ).toBeVisible();
   await page.getByRole("button", { name: "Go on" }).click();
 
-  await expect(page.getByRole("heading", { name: "Pains" })).toBeVisible({
-    timeout: 10000,
-  });
+  await expect(
+    page.getByRole("heading", { name: "Pains", exact: true }).first(),
+  ).toBeVisible({ timeout: 10000 });
 }
 
 function silhouette(page: Page): Locator {
@@ -98,7 +98,7 @@ test.describe("Muscle Soreness: selection", () => {
       "true",
     );
 
-    await page.getByRole("button", { name: "Show back side" }).click();
+    await page.getByRole("tab", { name: "Back" }).click();
     await clickRegion(page, "left back thigh");
 
     const chips = selectedChips(page);
@@ -115,6 +115,35 @@ test.describe("Muscle Soreness: selection", () => {
       page.getByRole("heading", { name: "Training Overview" }),
     ).toBeVisible({ timeout: 15000 });
   });
+
+  test("stacks one training overview for a double click on Go on", async ({
+    page,
+  }) => {
+    await mockSupabaseAuth(page);
+    await navigateToMuscleSoreness(page);
+    const soreness = page.getByRole("heading", {
+      name: "Where are your muscles sore?",
+    });
+    const overview = page.getByRole("heading", { name: "Training Overview" });
+    const goOn = page.getByRole("button", { name: "Go on" });
+
+    // Both clicks reach Go on before the overview renders. Web shows the
+    // overview without a transition, so dblclick() can hit it with click two.
+    await goOn.evaluate((button: HTMLElement) => {
+      button.click();
+      button.click();
+    });
+    await expect(overview).toBeVisible({ timeout: 15000 });
+
+    // One back step lands on the soreness screen: no second overview is stacked.
+    await page.goBack();
+    await expect(soreness).toBeVisible();
+
+    await goOn.click();
+    await expect(overview).toBeVisible({ timeout: 15000 });
+    await page.goBack();
+    await expect(soreness).toBeVisible();
+  });
 });
 
 // The pain screen renders gender-independent chips, so one profile suffices.
@@ -125,9 +154,9 @@ test.describe("Pain Regions: anamnesis pain screen", () => {
     await mockSupabaseAuth(page);
     await navigateToPainScreen(page);
 
-    await expect(
-      page.getByText("Please select the areas that are hurting you"),
-    ).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText("Select the areas that hurt")).toBeVisible({
+      timeout: 5000,
+    });
   });
 });
 

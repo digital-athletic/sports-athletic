@@ -6,6 +6,7 @@ import { ManagementTab } from "./components/ManagementTab";
 import { SettingsTab } from "./components/SettingsTab";
 import { PageLayout } from "./components/PageLayout";
 import { TabBar } from "./components/TabBar";
+import { WorkoutsTab } from "./components/workouts/WorkoutsTab";
 import { useTeam } from "./hooks/useTeam";
 import type { AssignableTeamRole } from "./types/team";
 
@@ -22,6 +23,7 @@ export const Dashboard = () => {
     loading,
     error,
     isOwner,
+    isStaff,
     currentUserId,
     currentUserDisplayName,
     regenerateInviteCode,
@@ -29,13 +31,24 @@ export const Dashboard = () => {
     deleteCurrentTeam,
     removeMember,
     setMemberRole,
+    updateGuidance,
   } = useTeam(teamId);
+
+  // A plain member sees nobody else in the team, so the dashboard has nothing
+  // to show them. Their team is listed on the selection page instead.
+  const isPlainMember = !loading && team !== null && !isStaff;
 
   useEffect(() => {
     if (!loading && !teamId) {
       navigate("/teams");
     }
   }, [loading, teamId, navigate]);
+
+  useEffect(() => {
+    if (isPlainMember) {
+      navigate("/teams", { replace: true });
+    }
+  }, [isPlainMember, navigate]);
 
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
@@ -50,6 +63,7 @@ export const Dashboard = () => {
   const tabs = [
     { id: "management", label: t("dashboard.tabs.management") },
     { id: "evaluations", label: t("dashboard.tabs.evaluations") },
+    { id: "workouts", label: t("dashboard.tabs.workouts") },
     ...(settingsEnabled
       ? [{ id: "settings", label: t("dashboard.tabs.settings") }]
       : []),
@@ -112,6 +126,8 @@ export const Dashboard = () => {
     }
   };
 
+  if (isPlainMember) return null;
+
   return (
     <PageLayout>
       <div className="mb-4">
@@ -151,6 +167,7 @@ export const Dashboard = () => {
               onRemoveConfirm={handleRemoveMember}
               onRemoveCancel={() => setMemberToRemove(null)}
               onSetMemberRole={handleSetMemberRole}
+              onSaveGuidance={updateGuidance}
               onDeleteClick={() => setShowDeleteConfirm(true)}
               onDeleteConfirm={handleDeleteTeam}
               onDeleteCancel={() => setShowDeleteConfirm(false)}
@@ -158,6 +175,10 @@ export const Dashboard = () => {
           )}
 
           {activeTab === "evaluations" && <EvaluationsTab members={members} />}
+
+          {activeTab === "workouts" && (
+            <WorkoutsTab teamId={teamId} isOwner={!loading && isOwner} />
+          )}
 
           {activeTab === "settings" && settingsEnabled && <SettingsTab />}
         </div>

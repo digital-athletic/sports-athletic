@@ -13,6 +13,7 @@ const PersistedExerciseEntrySchema = v.object({
 const PersistedExerciseProgressStorageSchema = v.object({
   state: v.object({
     exerciseData: v.record(v.string(), PersistedExerciseEntrySchema),
+    exerciseTotals: v.optional(v.record(v.string(), v.unknown()), {}),
   }),
 });
 
@@ -36,12 +37,15 @@ const GeneratedExerciseListStorageSchema = v.object({
 });
 
 export class WorkoutPage extends BasePage {
+  // A workout whose exercises were all skipped stores no exercise data.
+  private finishedAnySet = false;
+
   private get skipButton() {
-    return this.page.locator('[aria-label="play-forward"]').first();
+    return this.page.getByRole("button", { name: "Skip exercise" }).first();
   }
 
   private get checkmarkButton() {
-    return this.page.locator('[aria-label="checkmark"]').first();
+    return this.page.getByRole("button", { name: "Finish exercise" }).first();
   }
 
   private get startTrainingButton() {
@@ -88,7 +92,7 @@ export class WorkoutPage extends BasePage {
   async startWorkout(weekday: string) {
     await this.startTrainingButton.click({ timeout: 15000 });
     await expect(
-      this.page.getByRole("heading", { name: /Start.*training/i }),
+      this.page.getByRole("heading", { name: "Which workout do you start?" }),
     ).toBeVisible();
     await this.page
       .getByRole("button", { name: new RegExp(weekday, "i") })
@@ -126,9 +130,8 @@ export class WorkoutPage extends BasePage {
 
   /**
    * Waits for Zustand's persist middleware to flush exercise data to localStorage.
-   * Polls localStorage until exercise-progress-storage contains exerciseData with
-   * at least one exercise entry that has been fully saved by saveExerciseAndBranchData.
-   * Uses valibot to validate the persisted data shape in Node.js context.
+   * A completed exercise always adds totals, as its last write; a workout without
+   * progression or with a level up stores no progress values.
    */
   private async waitForExerciseDataPersisted(timeoutMs = 5000) {
     await expect
@@ -143,7 +146,9 @@ export class WorkoutPage extends BasePage {
             JSON.parse(raw),
           );
           if (!result.success) return false;
-          return Object.values(result.output.state.exerciseData).some(
+          const { exerciseData, exerciseTotals } = result.output.state;
+          if (Object.keys(exerciseTotals).length > 0) return true;
+          return Object.values(exerciseData).some(
             (ex) =>
               ex.weight !== undefined ||
               ex.repetition !== undefined ||
@@ -185,6 +190,7 @@ export class WorkoutPage extends BasePage {
         } else {
           await this.checkmarkButton.click({ force: true });
         }
+        this.finishedAnySet = true;
         // A second click during the set transition would confirm the next set too.
         await expect
           .poll(() => this.stepSignature(), { intervals: [50] })
@@ -238,7 +244,8 @@ export class WorkoutPage extends BasePage {
     // Wait for all exercise data to be persisted to localStorage before navigating away.
     // Zustand's persist middleware writes asynchronously, and on slower CI environments
     // the write may not complete before the page transitions.
-    await this.waitForExerciseDataPersisted();
+    if (this.finishedAnySet) await this.waitForExerciseDataPersisted();
+    this.finishedAnySet = false;
     await this.goOnButton.click();
     await this.expectLoggedIn();
   }

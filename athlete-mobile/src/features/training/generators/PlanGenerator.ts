@@ -21,6 +21,11 @@ import {
   type SectionWithStartType,
   type TrainingSectionType,
 } from "@/features/training/models/TrainingSection";
+import { loadDirections } from "@/data/loadDirections";
+import { loadMaxMinutes } from "@/data/loadMaxMinutes";
+import { loadRegionConfig } from "@/data/loadRegionConfig";
+import { loadSectionTemplate } from "@/data/loadSectionTemplates";
+import { loadSkillPriorities } from "@/data/loadSkillPriorities";
 import { type ExerciseType } from "@/schemas/exercise.schema";
 import { type SkillTreeType } from "@/schemas/skillTree.schema";
 import { type UserType } from "@/schemas/user.schema";
@@ -37,12 +42,14 @@ import {
 import {
   getBlocksFromPains,
   getPreventionsFromPains,
+  isBranchBlocked,
 } from "@/features/training/utils/painUtils";
 import {
   getBranchIdsByNames,
   getNextTypeFiltered,
   getSkillTree,
   getUserExerciseFromBranch,
+  resolveBranchExerciseId,
 } from "@/features/training/utils/skillTreeUtils";
 import {
   getUserBirthday,
@@ -50,111 +57,76 @@ import {
 } from "@/features/training/utils/userDataUtils";
 import { getUserLevel } from "@/features/training/utils/workoutUtils";
 import {
-  DirectionsMapSchema,
   ExerciseBranchArraySchema,
   FallbackSectionSchema,
   PlanStructureSchema,
   SkillBranchWithIdSchema,
-  SkillPrioritiesSchema,
   SkillsMapSchema,
-  TrainingSectionsMapSchema,
   type DirectionEntry,
   type DirectionsMap,
   type DurationTagMap,
   type FallbackSection,
+  type MaxMinutesGroup,
   type PlanStructure,
   type RegionConfig,
   type RegionTagEntry,
   type SectionEntry,
   type SkillBranchWithId,
   type StudioPreferencePlans,
-  type TrainingSectionsMap,
 } from "@/schemas/generator.schema";
 
 import { cloneWithValidation } from "@/utils/cloneWithValidation";
 import { addDays, formatDateToISO, ISODateToDate } from "@/utils/date";
 import {
   getTagValues,
-  getUserTagValue,
   getUserTagValues,
+  hasOnlyPositionTags,
 } from "@/utils/tagUtils";
 
-// Assets
-import SkillPriorities from "../../../../assets/data/generator/SkillPriorities";
-// Training Sections
-// - Pause
-// - - Child
-import TrainingSectionsPauseChildAdvanced from "../../../../assets/data/generator/trainingSections/pause/child/advanced";
-import TrainingSectionsPauseChildBeginner from "../../../../assets/data/generator/trainingSections/pause/child/beginner";
-import TrainingSectionsPauseChildProfessional from "../../../../assets/data/generator/trainingSections/pause/child/professional";
-// - - Adult
-import TrainingSectionsPauseAdultAdvanced from "../../../../assets/data/generator/trainingSections/pause/adult/advanced";
-import TrainingSectionsPauseAdultBeginner from "../../../../assets/data/generator/trainingSections/pause/adult/beginner";
-import TrainingSectionsPauseAdultProfessional from "../../../../assets/data/generator/trainingSections/pause/adult/professional";
-// - Prepatory
-// - - Child
-import TrainingSectionsPrepatoryChildAdvanced from "../../../../assets/data/generator/trainingSections/prepatory/child/advanced";
-import TrainingSectionsPrepatoryChildBeginner from "../../../../assets/data/generator/trainingSections/prepatory/child/beginner";
-import TrainingSectionsPrepatoryChildProfessional from "../../../../assets/data/generator/trainingSections/prepatory/child/professional";
-// - - Adult
-import TrainingSectionsPrepatoryAdultAdvanced from "../../../../assets/data/generator/trainingSections/prepatory/adult/advanced";
-import TrainingSectionsPrepatoryAdultBeginner from "../../../../assets/data/generator/trainingSections/prepatory/adult/beginner";
-import TrainingSectionsPrepatoryAdultProfessional from "../../../../assets/data/generator/trainingSections/prepatory/adult/professional";
-// - Competition
-// - - Child
-import TrainingSectionsCompetitionChildAdvanced from "../../../../assets/data/generator/trainingSections/competition/child/advanced";
-import TrainingSectionsCompetitionChildBeginner from "../../../../assets/data/generator/trainingSections/competition/child/beginner";
-import TrainingSectionsCompetitionChildProfessional from "../../../../assets/data/generator/trainingSections/competition/child/professional";
-// - - Adult
-import TrainingSectionsCompetitionAdultAdvanced from "../../../../assets/data/generator/trainingSections/competition/adult/advanced";
-import TrainingSectionsCompetitionAdultBeginner from "../../../../assets/data/generator/trainingSections/competition/adult/beginner";
-import TrainingSectionsCompetitionAdultProfessional from "../../../../assets/data/generator/trainingSections/competition/adult/professional";
-// END Training Sections
+// Strength skills per the section types: hypertrophy, max strength,
+// explosive power and power endurance
+const STRENGTH_SKILLS = [
+  "SWR1",
+  "SWR2",
+  "SWR1KG",
+  "SWR2KG",
+  "MAX",
+  "MAX_STRENGTH",
+  "SK",
+  "SKKG",
+  "SA",
+  "SAKG",
+];
+const isStrengthSkill = (skill: string): boolean =>
+  STRENGTH_SKILLS.includes(skill);
 
-// Regions
-import RegionBAS from "../../../../assets/data/generator/regions/BAS";
-import RegionBR from "../../../../assets/data/generator/regions/BR";
-import RegionCARDIO from "../../../../assets/data/generator/regions/CARDIO";
-import RegionCD from "../../../../assets/data/generator/regions/CD";
-import RegionGKS from "../../../../assets/data/generator/regions/GKS";
-import RegionMAX from "../../../../assets/data/generator/regions/MAX";
-import RegionMOB from "../../../../assets/data/generator/regions/MOB";
-import RegionPREVANKLE from "../../../../assets/data/generator/regions/PREVANKLE";
-import RegionPREVKNEE from "../../../../assets/data/generator/regions/PREVKNEE";
-import RegionPREVSHOULDER from "../../../../assets/data/generator/regions/PREVSHOULDER";
-import RegionPREVSPINE from "../../../../assets/data/generator/regions/PREVSPINE";
-import RegionPREVWRIST from "../../../../assets/data/generator/regions/PREVWRIST";
-import RegionSA from "../../../../assets/data/generator/regions/SA";
-import RegionSAKG from "../../../../assets/data/generator/regions/SAKG";
-import RegionSK from "../../../../assets/data/generator/regions/SK";
-import RegionSKKG from "../../../../assets/data/generator/regions/SKKG";
-import RegionSWR1 from "../../../../assets/data/generator/regions/SWR1";
-import RegionSWR1KG from "../../../../assets/data/generator/regions/SWR1KG";
-import RegionSWR2KG from "../../../../assets/data/generator/regions/SWR2KG";
-import RegionWU from "../../../../assets/data/generator/regions/WU";
-import RegionWUSKSA from "../../../../assets/data/generator/regions/WUSKSA";
-import RegionWUSPEZIAL from "../../../../assets/data/generator/regions/WUSPEZIAL";
+// the first of equally long days wins
+const indexOfLongestDay = (days: { duration: number }[]): number =>
+  days.reduce(
+    (longest, day, index) =>
+      day.duration > days[longest].duration ? index : longest,
+    0,
+  );
 
-// Max time
-import MaxTimeBAS from "../../../../assets/data/generator/maxTime/BAS";
-import MaxTimeCARDIO from "../../../../assets/data/generator/maxTime/CARDIO";
-import MaxTimeDEFAULT from "../../../../assets/data/generator/maxTime/DEFAULT";
-import MaxTimeGKS from "../../../../assets/data/generator/maxTime/GKS";
-import MaxTimeHBCARDIO from "../../../../assets/data/generator/maxTime/HBCARDIO";
-import MaxTimeMAX from "../../../../assets/data/generator/maxTime/MAX";
-import MaxTimePREV from "../../../../assets/data/generator/maxTime/PREV";
-import MaxTimeSA from "../../../../assets/data/generator/maxTime/SA";
-import MaxTimeSK from "../../../../assets/data/generator/maxTime/SK";
-import MaxTimeSWR from "../../../../assets/data/generator/maxTime/SWR";
-import MaxTimeWUSPEZIAL from "../../../../assets/data/generator/maxTime/WUSPEZIAL";
-
-// Directions
-
-import DirectionFULL_BODY from "../../../../assets/data/generator/directions/FULL_BODY";
-import DirectionUPPER_BODY from "../../../../assets/data/generator/directions/UPPER_BODY";
-import DirectionCORE from "../../../../assets/data/generator/directions/CORE";
-import DirectionLOWER_BODY from "../../../../assets/data/generator/directions/LOWER_BODY";
-import DirectionLOWER_BODY_GKS from "../../../../assets/data/generator/directions/LOWER_BODY_GKS";
+/**
+ * PHASE goes to the only studio day, else the longer day, else the only
+ * non-home day, else the first day.
+ */
+const getTwoDayPhaseIndex = (
+  days: { place: string; duration: number }[],
+): number => {
+  const onlyIndexWhere = (matches: (day: (typeof days)[number]) => boolean) => {
+    const indices = days.flatMap((day, index) => (matches(day) ? [index] : []));
+    return indices.length === 1 ? indices[0] : -1;
+  };
+  const studioIndex = onlyIndexWhere((day) => day.place === "STUDIO");
+  if (studioIndex > -1) return studioIndex;
+  if (days[0].duration !== days[1].duration) {
+    return days[0].duration > days[1].duration ? 0 : 1;
+  }
+  const nonHomeIndex = onlyIndexWhere((day) => day.place !== "HOME");
+  return nonHomeIndex > -1 ? nonHomeIndex : 0;
+};
 
 export default class PlanGenerator {
   static DEBUG = false;
@@ -187,18 +159,15 @@ export default class PlanGenerator {
     }
     if (PlanGenerator.DEBUG) console.log("Level: ", level);
     const tags = workoutData.tags ?? {};
-    const position = getUserTagValue(tags, TagGroups.POSITION); // there should always be just one POSITION tag
-    if (PlanGenerator.DEBUG) console.log("Position: ", position);
     const seasonPhase = workoutData.seasonPhase;
     if (!seasonPhase) {
       throw new Error("seasonPhase is required for plan generation");
     }
     if (PlanGenerator.DEBUG) console.log("SeasonPhase: ", seasonPhase);
     const pains: string[] = getUserTagValues(tags, TagGroups.PAIN);
-
-    let hasPain: boolean = pains.length > 0 ? true : false;
-
     const prevention: string[] = getPreventionsFromPains(pains);
+    // unknown pain tags map to no prevention and count as no pain
+    const hasPain = prevention.length > 0;
 
     if (PlanGenerator.DEBUG) console.log("Prevention: ", prevention);
 
@@ -221,22 +190,19 @@ export default class PlanGenerator {
     }
 
     //create new training plan
-    const initialPlan = this.initializeTrainingPlan(
+    const initialPlan = PlanGenerator.initializeTrainingPlan(
       seasonPhase,
       ageGroup,
-      position ?? "FIELD", // Default to FIELD if no position tag
       level,
       hasWeightsAvailable,
       startDate,
-      true, // treat all as GK till SA is fixed
-      // position === "GOAL"
     );
     if (PlanGenerator.DEBUG) console.log("InitializedPlan: ", initialPlan);
 
     //for every trainingPlan section for all the user's training(day)s
     const sections: TrainingSectionType[] = initialPlan.sections.map(
       (section) =>
-        this.createSection(
+        PlanGenerator.createSection(
           section,
           userTrainingDays,
           places,
@@ -280,20 +246,17 @@ export default class PlanGenerator {
     skillTrees: Record<string, SkillTreeType>,
     exerciseBranchData: BranchDataMapType,
   ): TrainingSectionType => {
-    const skillPriorities = cloneWithValidation(
-      SkillPriorities,
-      SkillPrioritiesSchema,
-      "SkillPriorities",
-    ); // Do not write in imported file!
+    const skillPriorities = loadSkillPriorities();
     const trainings: TrainingSectionType["trainings"] = [];
     const section = sec.type;
     const cardioType = sec.cardioType;
 
     // build training days
     // get days in groups
-    let trainingDayGroups = this.getTrainingDayGroups(userTrainingDays);
+    let trainingDayGroups =
+      PlanGenerator.getTrainingDayGroups(userTrainingDays);
 
-    let groupFocuses = this.getTrainingDayGroupsFocuses(
+    let groupFocuses = PlanGenerator.getTrainingDayGroupsFocuses(
       trainingDayGroups,
       ageGroup,
       places,
@@ -360,7 +323,7 @@ export default class PlanGenerator {
         //      '60': [ 'CD' ] }
         const skillTrainingplan = Object.assign(
           {},
-          this.getSkillTrainingplan(
+          PlanGenerator.getSkillTrainingplan(
             section,
             cardioType,
             { ...cloneWithValidation(skills, SkillsMapSchema, "skills") },
@@ -435,7 +398,7 @@ export default class PlanGenerator {
                   preventionsIndex = 0;
                 }
               }
-              const replacedSkill = this.replaceUserSpecificSkill(
+              const replacedSkill = PlanGenerator.replaceUserSpecificSkill(
                 item,
                 ageGroup,
                 prevSkill,
@@ -453,7 +416,11 @@ export default class PlanGenerator {
             durationForBlock
           ]
             .map((skill) => {
-              return this.replaceUserSpecificSkill(skill, ageGroup, prevSkill);
+              return PlanGenerator.replaceUserSpecificSkill(
+                skill,
+                ageGroup,
+                prevSkill,
+              );
             })
             .filter((skill): skill is string => skill !== null);
           // filter skills removed by replace fn
@@ -478,7 +445,7 @@ export default class PlanGenerator {
               blockDuration = +durationForBlock - prevDurationKey;
             }
             if (blockDuration > 0) {
-              let minDurs = this.getMinimumDurationsForBlock(
+              let minDurs = PlanGenerator.getMinimumDurationsForBlock(
                 block,
                 prevention,
                 seasonPhase.type?.toLowerCase() ?? "pause",
@@ -495,7 +462,7 @@ export default class PlanGenerator {
               ) {
                 if (duration > +durationForBlock) {
                   let block = skillTrainingplan[durationForBlock];
-                  let minDurs = this.getMinimumDurationsForBlock(
+                  let minDurs = PlanGenerator.getMinimumDurationsForBlock(
                     block,
                     prevention,
                     seasonPhase.type?.toLowerCase() ?? "pause",
@@ -525,7 +492,7 @@ export default class PlanGenerator {
 
         let timeLeft = duration - trainingDuration;
         if (timeLeft > 0) {
-          timePerSkill = this.addTimeLeftToSkills(
+          timePerSkill = PlanGenerator.addTimeLeftToSkills(
             timePerSkill,
             fillPriorities,
             timeLeft,
@@ -548,7 +515,7 @@ export default class PlanGenerator {
         for (let skill of fillPriorities) {
           // time info available for skill
           if (skill !== "" && typeof timePerSkill[skill] !== "undefined") {
-            let tagObj = this.getTagsForSkill(skill, ageGroup, level);
+            let tagObj = PlanGenerator.getTagsForSkill(skill, ageGroup, level);
 
             //get tags per skill and time
             time = timePerSkill[skill];
@@ -664,27 +631,12 @@ export default class PlanGenerator {
 
         const exercises: Record<string, ExerciseBranchType[]> = {};
 
-        const upperBodyDirections = cloneWithValidation(
-          DirectionUPPER_BODY,
-          DirectionsMapSchema,
-          "DirectionUPPER_BODY",
-        );
+        const directions = loadDirections();
+        const upperBodyDirections = directions.UPPER_BODY;
         // "FRONT" will be added as pair with "BACK" while for side and rotation there will always be two
-        const coreDirections = cloneWithValidation(
-          DirectionCORE,
-          DirectionsMapSchema,
-          "DirectionCORE",
-        );
-        const fullBodyDirections = cloneWithValidation(
-          DirectionFULL_BODY,
-          DirectionsMapSchema,
-          "DirectionFULL_BODY",
-        );
-        let lowerBodyDirections = cloneWithValidation(
-          DirectionLOWER_BODY,
-          DirectionsMapSchema,
-          "DirectionLOWER_BODY",
-        );
+        const coreDirections = directions.CORE;
+        const fullBodyDirections = directions.FULL_BODY;
+        let lowerBodyDirections = directions.LOWER_BODY;
         if (
           Object.keys(tagsPerSkill).includes("GKS") &&
           tagsPerSkill["GKS"].reduce((result, entry) => {
@@ -698,11 +650,7 @@ export default class PlanGenerator {
               tagsPerSkill["GKS"],
             );
           }
-          lowerBodyDirections = cloneWithValidation(
-            DirectionLOWER_BODY_GKS,
-            DirectionsMapSchema,
-            "DirectionLOWER_BODY_GKS",
-          );
+          lowerBodyDirections = directions.LOWER_BODY_GKS;
         }
 
         let prevSkills = Object.keys(tagsPerSkill).filter(
@@ -714,7 +662,7 @@ export default class PlanGenerator {
           const LOG = false && skill.indexOf("SWR1") > -1;
           if (LOG) console.log("tagsPerSkill", tagsPerSkill[skill]);
           exercises[skill] = cloneWithValidation(
-            this.chooseByTags(
+            PlanGenerator.chooseByTags(
               skill,
               tagsPerSkill[skill],
               upperBodyDirections,
@@ -750,6 +698,7 @@ export default class PlanGenerator {
           skills: exercises,
           lengths: timePerSkill,
           focus: trainingFocus,
+          equipment: [...equipment],
         });
 
         if (PlanGenerator.DEBUG)
@@ -821,7 +770,7 @@ export default class PlanGenerator {
       groupIndex++
     ) {
       //set focus for days
-      const focuses: FocusType[] = this.getFocusForTrainingDayGroup(
+      const focuses: FocusType[] = PlanGenerator.getFocusForTrainingDayGroup(
         trainingDayGroups[groupIndex],
         ageGroup,
         places,
@@ -835,110 +784,30 @@ export default class PlanGenerator {
       numOfTrainingDays > 1 &&
       ageGroup !== WorkoutConstants.AGE_GROUPS.CHILD
     ) {
-      if (PlanGenerator.DEBUG)
-        console.log("No CARDIO set so try to change longest PHASE to COMBINED");
-      let numOfPhaseTrainings = 0;
-
-      // make longest PHASE training a combined (Logik Nr.6)
-      let groupToAdjustCardio = -1;
-      let trainingToAdjustCardio = -1;
-      let groupToAdjust = -1;
-      let trainingToAdjust = -1;
-      let trainingToAdjustHasWeights = false;
-      for (let groupIndex = 0; groupIndex < groupFocuses.length; groupIndex++) {
-        for (
-          let trainingIndex = 0;
-          trainingIndex < groupFocuses[groupIndex].length;
-          trainingIndex++
-        ) {
-          if (groupFocuses[groupIndex][trainingIndex] === "PHASE") {
-            numOfPhaseTrainings++;
-          }
-          // check for cardio
+      // the longest PHASE day, except a home day without run equipment
+      let longest: { group: number; training: number } | null = null;
+      groupFocuses.forEach((focuses, group) =>
+        focuses.forEach((focus, training) => {
+          const day = trainingDayGroups[group][training];
+          const homeWithoutRun =
+            day.place === "HOME" && !hasRunEquipment(places.HOME.equipment);
+          if (focus !== "PHASE" || homeWithoutRun) return;
           if (
-            groupFocuses[groupIndex][trainingIndex] === "PHASE" &&
-            (trainingDayGroups[groupIndex][trainingIndex].place !== "HOME" ||
-              hasRunEquipment(places["HOME"].equipment))
+            !longest ||
+            day.duration >
+              trainingDayGroups[longest.group][longest.training].duration
           ) {
-            // valid
-            if (groupToAdjustCardio === -1) {
-              // is first valid option
-              groupToAdjustCardio = groupIndex;
-              trainingToAdjustCardio = trainingIndex;
-              trainingToAdjustHasWeights = hasWeights(
-                places[trainingDayGroups[groupIndex][trainingIndex].place]
-                  .equipment,
-              );
-            } else {
-              if (
-                trainingToAdjustHasWeights &&
-                !hasWeights(
-                  places[trainingDayGroups[groupIndex][trainingIndex].place]
-                    .equipment,
-                )
-              ) {
-                // this training has no weights so better use it instead of the day with weights
-                groupToAdjustCardio = groupIndex;
-                trainingToAdjustCardio = trainingIndex;
-                trainingToAdjustHasWeights = false;
-              } else if (
-                trainingDayGroups[groupIndex][trainingIndex].duration <
-                trainingDayGroups[groupToAdjustCardio][trainingToAdjustCardio]
-                  .duration
-              ) {
-                // no place selection find shortest training to use for cardio
-                groupToAdjustCardio = groupIndex;
-                trainingToAdjustCardio = trainingIndex;
-                trainingToAdjustHasWeights = hasWeights(
-                  places[trainingDayGroups[groupIndex][trainingIndex].place]
-                    .equipment,
-                );
-              }
-            }
+            longest = { group, training };
           }
-          // check for combined
-          if (
-            groupFocuses[groupIndex][trainingIndex] === "PHASE" &&
-            (trainingDayGroups[groupIndex][trainingIndex].place !== "HOME" ||
-              hasRunEquipment(places["HOME"].equipment)) &&
-            trainingDayGroups[groupIndex][trainingIndex].duration >= 45
-          ) {
-            // valid for combined if is phase training with run eq and more than 45 minutes
-            if (
-              groupToAdjust === -1 ||
-              trainingDayGroups[groupIndex][trainingIndex].duration >
-                trainingDayGroups[groupToAdjust][trainingToAdjust].duration ||
-              (trainingToAdjustHasWeights &&
-                !hasWeights(
-                  places[trainingDayGroups[groupIndex][trainingIndex].place]
-                    .equipment,
-                ))
-            ) {
-              groupToAdjust = groupIndex;
-              trainingToAdjust = trainingIndex;
-            }
-          }
-        }
-      }
-
-      if (
-        groupToAdjustCardio > -1 &&
-        trainingToAdjustCardio > -1 &&
-        numOfPhaseTrainings > 1
-      ) {
-        // change to cardio
-        groupFocuses[groupToAdjustCardio][trainingToAdjustCardio] = "CARDIO";
-      } else if (groupToAdjust > -1 && trainingToAdjust > -1) {
-        // change to combined
-        groupFocuses[groupToAdjust][trainingToAdjust] = "COMBINED";
-      } else {
-        if (PlanGenerator.DEBUG)
-          console.log(
-            "Could not adjust PHASE training to be COMBINED with indices group:",
-            groupToAdjust,
-            "training:",
-            trainingToAdjust,
-          );
+        }),
+      );
+      if (longest) {
+        const { group, training } = longest;
+        const day = trainingDayGroups[group][training];
+        groupFocuses[group][training] =
+          day.duration >= 45 && hasRunEquipment(places[day.place].equipment)
+            ? "COMBINED"
+            : "CARDIO";
       }
     }
     if (PlanGenerator.DEBUG) console.log("Group focuses: ", groupFocuses);
@@ -958,7 +827,10 @@ export default class PlanGenerator {
       // fill up prio 2 to max
       if (fillPriorities[1] && result[fillPriorities[1]] > 0) {
         let skill = fillPriorities[1];
-        let maxPossible = this.getMaxTimeForSkillAndLevel(skill, level);
+        let maxPossible = PlanGenerator.getMaxTimeForSkillAndLevel(
+          skill,
+          level,
+        );
         let maxAdd = maxPossible - result[skill];
         let timeToAdd = Math.min(timeLeft, maxAdd);
         result[skill] += timeToAdd;
@@ -973,7 +845,7 @@ export default class PlanGenerator {
       fillPrio++
     ) {
       let skill = fillPriorities[fillPrio];
-      let maxPossible = this.getMaxTimeForSkillAndLevel(skill, level);
+      let maxPossible = PlanGenerator.getMaxTimeForSkillAndLevel(skill, level);
       let maxAdd = maxPossible - result[skill];
       let timeToAdd = Math.min(timeLeft, maxAdd);
       result[skill] += timeToAdd;
@@ -984,7 +856,7 @@ export default class PlanGenerator {
     /*
         if (timeLeft > 0) {
             let skill = fillPriorities[0];
-            let maxPossible = this.getMaxTimeForSkillAndLevel(skill, level);
+            let maxPossible = PlanGenerator.getMaxTimeForSkillAndLevel(skill, level);
             let maxAdd = maxPossible - result[skill];
             let timeToAdd = Math.min(timeLeft, maxAdd);
             result[skill] += timeToAdd;
@@ -1004,54 +876,58 @@ export default class PlanGenerator {
     skill: string,
     level: LevelTag,
   ): number => {
-    let maxTimeObj: Record<LevelTag, number>;
+    let group: MaxMinutesGroup;
     switch (skill) {
       case "BAS":
-        maxTimeObj = MaxTimeBAS;
-        break;
-      case "CARDIO_4":
-      case "CARDIO_5":
-        maxTimeObj = MaxTimeCARDIO;
-        break;
-      case "GKS":
-        maxTimeObj = MaxTimeGKS;
+        group = "BAS";
         break;
       case "CARDIO_1_SHORT":
       case "CARDIO_1_LAKTAT":
       case "CARDIO_2":
       case "CARDIO_3":
-        maxTimeObj = MaxTimeHBCARDIO;
+      case "CARDIO_4":
+      case "CARDIO_5":
+        group = "CARDIO";
+        break;
+      case "GKS":
+        group = "GKS";
         break;
       case "MAX":
-      case "MAX_KRAFT":
-        maxTimeObj = MaxTimeMAX;
+      case "MAX_STRENGTH":
+        group = "MAX";
         break;
       case "PREV":
-        maxTimeObj = MaxTimePREV;
+      case "PREVKNEE":
+      case "PREVSHOULDER":
+      case "PREVWRIST":
+      case "PREVANKLE":
+      case "PREVSPINE":
+        group = "PREV";
         break;
       case "SA":
       case "SAKG":
-        maxTimeObj = MaxTimeSA;
+        group = "SA";
         break;
       case "SK":
       case "SKKG":
-        maxTimeObj = MaxTimeSK;
+        group = "SK";
         break;
       case "SWR1":
       case "SWR1KG":
       case "SWR2":
       case "SWR2KG":
-        maxTimeObj = MaxTimeSWR;
+        group = "SWR";
         break;
       case "WUSPEZIAL":
-        maxTimeObj = MaxTimeWUSPEZIAL;
+        group = "WUSPEZIAL";
         break;
       default:
-        maxTimeObj = MaxTimeDEFAULT;
+        group = "DEFAULT";
         break;
     }
+    const maxMinutes = loadMaxMinutes()[group];
     let maxTime = 200; // better default here? Should never be used
-    if (maxTimeObj[level]) maxTime = maxTimeObj[level];
+    if (maxMinutes[level]) maxTime = maxMinutes[level];
     return maxTime;
   };
 
@@ -1114,8 +990,7 @@ export default class PlanGenerator {
 
   /**
    * Replaces generic skill placeholders with user-specific skills based on age group and prevention needs.
-   * Handles PREV skill replacements (prevention exercises), WUSPEZIAL (special warm-up), and
-   * weight-based skill alternatives for children (SWR1->SWR1KG, SWR2->SWR2KG).
+   * Handles PREV skill replacements (prevention exercises) and WUSPEZIAL (special warm-up).
    */
   static replaceUserSpecificSkill = (
     skill: string | null,
@@ -1147,16 +1022,6 @@ export default class PlanGenerator {
         result = null;
       }
     }
-
-    // no weights for kids
-    if (ageGroup === WorkoutConstants.AGE_GROUPS.CHILD) {
-      if (skill === "SWR1") {
-        result = "SWR1KG";
-      }
-      if (skill === "SWR2") {
-        result = "SWR2KG";
-      }
-    }
     return result;
   };
 
@@ -1167,26 +1032,22 @@ export default class PlanGenerator {
   static initializeTrainingPlan = (
     seasonPhase: SeasonPhaseType,
     ageGroup: AgeGroupTag,
-    position: string,
     level: LevelTag,
     hasWeights: boolean,
     startDate: Date,
-    isKeeper: boolean,
   ): TrainingPlanInitialType => {
     //defines type and numOfWeeks for each section
-    const sectionConfigs = this.getWeightedSections(
+    const sectionConfigs = PlanGenerator.getWeightedSections(
       seasonPhase,
       ageGroup,
-      position,
       level,
       hasWeights,
-      isKeeper,
     );
 
     const startDateStr = formatDateToISO(startDate);
 
     //calculate start for each section
-    const trainingSections = this.calculateStartingDates(
+    const trainingSections = PlanGenerator.calculateStartingDates(
       sectionConfigs,
       startDateStr,
     );
@@ -1210,22 +1071,20 @@ export default class PlanGenerator {
   static getWeightedSections = (
     seasonPhase: SeasonPhaseType,
     ageGroup: AgeGroupTag,
-    position: string,
     level: LevelTag,
     hasWeights: boolean,
-    isKeeper: boolean,
   ): SectionEntry[] => {
     const numOfWeeks = seasonPhase.numOfWeeks ?? 0;
     const phaseType = (seasonPhase.type ??
       SeasonPhase.PREPARATORY) as SeasonPhase;
-    const sections = this.getSectionsBySeasonPhaseAgeGroupLevelNumOfWeeks(
-      phaseType,
-      ageGroup,
-      level,
-      numOfWeeks,
-      hasWeights,
-      isKeeper,
-    );
+    const sections =
+      PlanGenerator.getSectionsBySeasonPhaseAgeGroupLevelNumOfWeeks(
+        phaseType,
+        ageGroup,
+        level,
+        numOfWeeks,
+        hasWeights,
+      );
     // DEV check selected sections
     return sections;
   };
@@ -1349,7 +1208,7 @@ export default class PlanGenerator {
           if (hasWeights(placeEquipment)) {
             skills[entry][i] = section;
           } else {
-            if (section !== "MAX_KRAFT" && section !== "MAX") {
+            if (section !== "MAX_STRENGTH" && section !== "MAX") {
               skills[entry][i] = section + "KG";
             } else {
               skills[entry][i] = "SWR2KG";
@@ -1410,20 +1269,21 @@ export default class PlanGenerator {
 
     //filter branches
     if (PlanGenerator.DEBUG) console.log("full skillTree", fullSkillTree);
-    let skillTree: SkillTreeType = {};
-    skillTree = this.addToSkillTree(
-      skillTree,
-      fullSkillTree,
-      workout,
-      userAge,
-      getUserGender(user) ?? "MALE",
-      userLevel,
-      equipment,
-      pains,
-      exerciseBranchData,
-      exercises,
-      branchIdsInUse,
-    );
+    const filterTree = (tree: SkillTreeType): SkillTreeType =>
+      PlanGenerator.addToSkillTree(
+        {},
+        tree,
+        workout,
+        userAge,
+        getUserGender(user) ?? "MALE",
+        userLevel,
+        equipment,
+        pains,
+        exerciseBranchData,
+        exercises,
+        branchIdsInUse,
+      );
+    let skillTree: SkillTreeType = filterTree(fullSkillTree);
 
     if (PlanGenerator.DEBUG)
       console.log(
@@ -1439,7 +1299,7 @@ export default class PlanGenerator {
         console.log("add non weight skill tree for ", skill);
       // try skill tree without weights for more gender/age options
       let secondSkillTree = getSkillTree(skillTrees, skill, prevSkills, false);
-      skillTree = this.addToSkillTree(
+      skillTree = PlanGenerator.addToSkillTree(
         skillTree,
         secondSkillTree,
         workout,
@@ -1566,23 +1426,41 @@ export default class PlanGenerator {
         ),
       );
     } else if (skillTags.length > 0) {
-      // get branches by skill type
-      // need the corresponding skill tree later
-      // if multiple take one randomly
-      skillTree = getSkillTree(
+      // get branches by skill type, filtered like every other slot;
+      // if multiple take one randomly among those with usable branches
+      const usableTrees = skillTags
+        .map((skillTag) =>
+          filterTree(
+            getSkillTree(skillTrees, skillTag, prevSkills, HAS_WEIGHTS),
+          ),
+        )
+        .filter((tree) => Object.keys(tree).length > 0);
+      skillTree =
+        usableTrees.length > 0
+          ? usableTrees[Math.floor(Math.random() * usableTrees.length)]
+          : {};
+      possibleExercises = [...Object.keys(skillTree)];
+    } else if (exNameTags.length > 0) {
+      // TODO: add TAGS instead of hardcoded branch ids
+      // get branches for exercises set, filtered like every other slot
+      possibleExercises = [...getBranchIdsByNames(exNameTags, skill)];
+      const allBranches = getSkillTree(
         skillTrees,
-        skillTags[Math.floor(Math.random() * skillTags.length)],
+        "ALL",
         prevSkills,
         HAS_WEIGHTS,
       );
-      // get skill tree for skill to use, there should be only one
-      possibleExercises = [...Object.keys(skillTree)];
-    } else if (exNameTags.length > 0) {
-      // get branch for exersice name, need all skill branches later
-      skillTree = getSkillTree(skillTrees, "ALL", prevSkills, HAS_WEIGHTS);
-      // TODO: add TAGS instead of hardcoded branch ids
-      // get branches for exercises set
-      possibleExercises = [...getBranchIdsByNames(exNameTags, skill)];
+      // 142 stands in for 141, see the mapping below
+      const namedBranchIds = possibleExercises.concat(
+        possibleExercises.includes("141") ? ["142"] : [],
+      );
+      skillTree = filterTree(
+        Object.fromEntries(
+          namedBranchIds
+            .filter((id) => allBranches[id])
+            .map((id) => [id, allBranches[id]]),
+        ),
+      );
     }
     if (PlanGenerator.DEBUG)
       console.log("possibleExercises for " + skill, possibleExercises);
@@ -1633,6 +1511,10 @@ export default class PlanGenerator {
         levels: {} as Record<number, { exerciseId: string }>,
       };
     });
+    // named branches the filters removed leave nothing to pick
+    possibleBranches = possibleBranches.filter(
+      (branch) => branch.branchId !== "-1",
+    );
     if (PlanGenerator.DEBUG || log)
       console.log(
         "num of possible Branches for skill " + skill,
@@ -1654,7 +1536,7 @@ export default class PlanGenerator {
         weightPercentage = 0.3;
       } else {
         if (place === "STUDIO") {
-          if (skill.indexOf("SWR") > -1 || skill === "GKS") {
+          if (isStrengthSkill(skill)) {
             weightPercentage = 0.8;
           } else {
             weightPercentage = 0.6;
@@ -1669,9 +1551,47 @@ export default class PlanGenerator {
     let kgExercisesToUse = numOfBranchesToUse - weightExercisesToUse;
     let nextType: "kg" | "weight" = "kg";
 
+    const resolveExerciseId = (branch: {
+      branchId: string;
+      tags: string[];
+      levels?: Record<number, { exerciseId: string }>;
+      exercises?: Record<number, { exerciseId: string }>;
+    }): string | null =>
+      resolveBranchExerciseId(
+        {
+          levels: branch.levels ?? branch.exercises ?? {},
+          tags: branch.tags,
+        },
+        userLevel,
+        exerciseBranchData[branch.branchId] ?? null,
+      );
+    // check user level exercise tags, because only some of the given branch may be one sided
+    const isTwoSidedAtUserLevel = (branch: SkillBranchWithId): boolean => {
+      const userLevelExercise = getUserExerciseFromBranch(
+        branch,
+        userLevel,
+        exercises,
+        exerciseBranchData[branch.branchId] ?? null,
+      );
+      if (!userLevelExercise) return false;
+      return !getTagValues(userLevelExercise.tags, TagGroups.SIDE).includes(
+        "ONE",
+      );
+    };
+
     // add by tags for count times
     for (let k = 0; k < numOfBranchesToUse; k++) {
       if (log) console.log("count", k + 1 + "/" + weightedTag.count);
+
+      // a branch whose exercise the skill already holds is not picked again
+      const heldExerciseIds = new Set(
+        [...workout, ...branches].map(resolveExerciseId),
+      );
+      heldExerciseIds.delete(null);
+      possibleBranches = possibleBranches.filter(
+        (branch) => !heldExerciseIds.has(resolveExerciseId(branch)),
+      );
+      if (possibleBranches.length === 0) break;
 
       // choose nextType
       if (weightExercisesToUse > 0 && kgExercisesToUse > 0) {
@@ -1750,24 +1670,14 @@ export default class PlanGenerator {
       let sideFiltered: typeof possibleBranches = [];
       if (k === numOfBranchesToUse - 1) {
         // is last exercise, do not use one sided exercises
-        sideFiltered = directionFiltered.filter((branch) => {
-          // check user level exercise tags, because only some of the given branch may be one sided
-          let userLevelExercise = getUserExerciseFromBranch(
-            branch,
-            userLevel,
-            exercises,
-            exerciseBranchData[branch.branchId]
-              ? exerciseBranchData[branch.branchId]
-              : null,
-          );
-          if (userLevelExercise) {
-            return !getTagValues(
-              userLevelExercise.tags,
-              TagGroups.SIDE,
-            ).includes("ONE");
-          }
-          return false;
-        });
+        sideFiltered = directionFiltered.filter(isTwoSidedAtUserLevel);
+        // both sides of a one sided prevention exercise would exceed the count, so leave the slot empty
+        if (skill.indexOf("PREV") > -1 && sideFiltered.length < 1) {
+          sideFiltered = possibleBranches.filter(isTwoSidedAtUserLevel);
+          if (sideFiltered.length < 1) break;
+          // the pick may have another direction, so keep the matched one for later blocks
+          directionIndex = exerciseDirection.length;
+        }
       }
       // wenn nicht alle Bedingungen möglich, pro nicht erfüllbarer Bedingung -> zufällig
       if (sideFiltered.length < 1) {
@@ -1849,11 +1759,11 @@ export default class PlanGenerator {
       // filter by type for weight/kg distribution only if not MAX
       let nextTypeFiltered: typeof possibleBranches = [];
       if (skill.indexOf("MAX") === -1) {
-        nextTypeFiltered = getNextTypeFiltered(nextType, involvementFiltered);
+        nextTypeFiltered = getNextTypeFiltered(nextType, equipmentFiltered);
         if (nextTypeFiltered.length < 1) {
           // no more found for type, take other
           nextType = nextType === "kg" ? "weight" : "kg";
-          nextTypeFiltered = getNextTypeFiltered(nextType, involvementFiltered);
+          nextTypeFiltered = getNextTypeFiltered(nextType, equipmentFiltered);
         }
         if (nextType === "kg") {
           kgExercisesToUse--;
@@ -1866,7 +1776,7 @@ export default class PlanGenerator {
         nextTypeFiltered = equipmentFiltered;
       }
 
-      let remainingPossibilities = equipmentFiltered;
+      let remainingPossibilities = nextTypeFiltered;
       let exerciseBranch: SkillBranchWithId | null = null;
 
       if (remainingPossibilities.length > 0) {
@@ -1942,9 +1852,8 @@ export default class PlanGenerator {
           console.log("isOneSided", isOneSided);
         }
         if (isOneSided) {
-          // will add other side in training generator
-          // if not a single side used prev exercise => reduce exercise number by one
-          if (skill.indexOf("PREV") === -1) k++;
+          // training generator adds the other side, which uses the next slot
+          k++;
         }
         const { levels, ...rest } = exerciseBranch;
         const exercisesMap: { [level: number]: { exerciseId: string } } = {};
@@ -1997,24 +1906,25 @@ export default class PlanGenerator {
         ExerciseBranchArraySchema,
         "workout",
       );
-      const branches: ExerciseBranchType[] = this.getBranchesForWorkout(
-        skill,
-        weightedTags[i],
-        upperBodyDirections,
-        lowerBodyDirections,
-        fullBodyDirections,
-        coreDirections,
-        equipment,
-        currentWorkout,
-        user,
-        place,
-        exercises,
-        skillTrees,
-        prevSkills,
-        exerciseBranchData,
-        branchIdsInUse,
-        log,
-      );
+      const branches: ExerciseBranchType[] =
+        PlanGenerator.getBranchesForWorkout(
+          skill,
+          weightedTags[i],
+          upperBodyDirections,
+          lowerBodyDirections,
+          fullBodyDirections,
+          coreDirections,
+          equipment,
+          currentWorkout,
+          user,
+          place,
+          exercises,
+          skillTrees,
+          prevSkills,
+          exerciseBranchData,
+          branchIdsInUse,
+          log,
+        );
       if (PlanGenerator.DEBUG || log) {
         console.log("branches for region", weightedTags[i].tags);
         console.log(branches.length + " branches found", branches);
@@ -2048,7 +1958,7 @@ export default class PlanGenerator {
       // DEV prevent Crash for incomplete mock data
       if (skill !== null) {
         // TODO get from assets
-        const tagObj: DurationTagMap = this.getTagsForSkill(
+        const tagObj: DurationTagMap = PlanGenerator.getTagsForSkill(
           skill,
           ageGroup,
           level,
@@ -2100,7 +2010,7 @@ export default class PlanGenerator {
     if (PlanGenerator.DEBUG) {
       console.log("get tags for skill", skill, age, level);
     }
-    let region: RegionConfig = RegionSWR1;
+    let regionName: string;
     switch (skill) {
       case "CARDIO_1_SHORT":
       case "CARDIO_1_LAKTAT":
@@ -2108,76 +2018,39 @@ export default class PlanGenerator {
       case "CARDIO_3":
       case "CARDIO_4":
       case "CARDIO_5":
-        region = RegionCARDIO;
-        break;
-      case "BAS":
-        region = RegionBAS;
-        break;
-      case "BR":
-        region = RegionBR;
-        break;
-      case "CD":
-        region = RegionCD;
-        break;
-      case "GKS":
-        region = RegionGKS;
+        regionName = "CARDIO";
         break;
       case "MAX":
-      case "MAX_KRAFT":
-        region = RegionMAX;
+      case "MAX_STRENGTH":
+        regionName = "MAX";
         break;
+      case "BAS":
+      case "BR":
+      case "CD":
+      case "GKS":
       case "MOB":
-        region = RegionMOB;
-        break;
       case "PREVANKLE":
-        region = RegionPREVANKLE;
-        break;
       case "PREVKNEE":
-        region = RegionPREVKNEE;
-        break;
       case "PREVSHOULDER":
-        region = RegionPREVSHOULDER;
-        break;
       case "PREVSPINE":
-        region = RegionPREVSPINE;
-        break;
       case "PREVWRIST":
-        region = RegionPREVWRIST;
-        break;
       case "SA":
-        region = RegionSA;
-        break;
       case "SAKG":
-        region = RegionSAKG;
-        break;
       case "SK":
-        region = RegionSK;
-        break;
       case "SKKG":
-        region = RegionSKKG;
-        break;
       case "SWR1":
-        region = RegionSWR1;
-        break;
       case "SWR1KG":
-        region = RegionSWR1KG;
-        break;
       case "SWR2KG":
-        region = RegionSWR2KG;
-        break;
       case "WU":
-        region = RegionWU;
-        break;
       case "WUSKSA":
-        region = RegionWUSKSA;
-        break;
       case "WUSPEZIAL":
-        region = RegionWUSPEZIAL;
+        regionName = skill;
         break;
       default:
         if (PlanGenerator.DEBUG) console.log("USED DEFAULT FOR SKILL", skill);
-        region = RegionSWR1;
+        regionName = "SWR1";
     }
+    const region: RegionConfig = loadRegionConfig(regionName);
     if (PlanGenerator.DEBUG) {
       console.log("selected region for skill " + skill, region);
     }
@@ -2197,7 +2070,7 @@ export default class PlanGenerator {
   /**
    * Selects appropriate training section templates based on season phase, age group, and level.
    * Handles plans longer than 20 weeks by repeating sections. Adjusts MAX to SWR2 for beginners
-   * or users without weights, and converts SA to SK for keepers.
+   * or users without weights.
    */
   static getSectionsBySeasonPhaseAgeGroupLevelNumOfWeeks = (
     seasonPhase: SeasonPhase,
@@ -2205,184 +2078,17 @@ export default class PlanGenerator {
     level: LevelTag,
     numOfWeeks: number,
     hasWeights: boolean,
-    isKeeper: boolean,
   ): SectionEntry[] => {
-    const sp = seasonPhase.toLowerCase();
-    const ag =
-      ageGroup.toLowerCase() === "adolescent"
-        ? "adult"
-        : ageGroup.toLowerCase(); // treat adolescents as adults
-    const lv = level.toLowerCase();
-    // sectionsGroup contains numeric keys (1-20) mapping to section arrays, plus optional repeat array
-    let sectionsGroup: TrainingSectionsMap | null = null;
     if (PlanGenerator.DEBUG) {
       console.log(
-        "Find training sections for " +
-          sp +
-          ag +
-          lv +
-          "\nwith " +
-          numOfWeeks +
-          " weeks.",
+        `Find training sections for ${seasonPhase} ${ageGroup} ${level}\nwith ${numOfWeeks} weeks.`,
       );
     }
-    switch (sp + ag + lv) {
-      // Pause
-      // - Child
-      case "pausechildbeginner":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsPauseChildBeginner,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsPauseChildBeginner",
-        );
-        break;
-      case "pausechildadvanced":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsPauseChildAdvanced,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsPauseChildAdvanced",
-        );
-        break;
-      case "pausechildprofessional":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsPauseChildProfessional,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsPauseChildProfessional",
-        );
-        break;
-      // - Adult
-      case "pauseadultbeginner":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsPauseAdultBeginner,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsPauseAdultBeginner",
-        );
-        break;
-      case "pauseadultadvanced":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsPauseAdultAdvanced,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsPauseAdultAdvanced",
-        );
-        break;
-      case "pauseadultprofessional":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsPauseAdultProfessional,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsPauseAdultProfessional",
-        );
-        break;
-      // Preparatory
-      // - Child
-      case "preparatorychildbeginner":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsPrepatoryChildBeginner,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsPrepatoryChildBeginner",
-        );
-        break;
-      case "preparatorychildadvanced":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsPrepatoryChildAdvanced,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsPrepatoryChildAdvanced",
-        );
-        break;
-      case "preparatorychildprofessional":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsPrepatoryChildProfessional,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsPrepatoryChildProfessional",
-        );
-        break;
-      // - Adult
-      case "preparatoryadultbeginner":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsPrepatoryAdultBeginner,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsPrepatoryAdultBeginner",
-        );
-        break;
-      case "preparatoryadultadvanced":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsPrepatoryAdultAdvanced,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsPrepatoryAdultAdvanced",
-        );
-        break;
-      case "preparatoryadultprofessional":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsPrepatoryAdultProfessional,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsPrepatoryAdultProfessional",
-        );
-        break;
-      // Competition
-      // - Child
-      case "competitionchildbeginner":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsCompetitionChildBeginner,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsCompetitionChildBeginner",
-        );
-        break;
-      case "competitionchildadvanced":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsCompetitionChildAdvanced,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsCompetitionChildAdvanced",
-        );
-        break;
-      case "competitionchildprofessional":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsCompetitionChildProfessional,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsCompetitionChildProfessional",
-        );
-        break;
-      // - Adult
-      case "competitionadultbeginner":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsCompetitionAdultBeginner,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsCompetitionAdultBeginner",
-        );
-        break;
-      case "competitionadultadvanced":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsCompetitionAdultAdvanced,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsCompetitionAdultAdvanced",
-        );
-        break;
-      case "competitionadultprofessional":
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsCompetitionAdultProfessional,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsCompetitionAdultProfessional",
-        );
-        break;
-      default:
-        if (PlanGenerator.DEBUG) {
-          console.log(
-            "Couldn't find training sections for " + sp + ", " + ag + ", " + lv,
-          );
-        }
-        // Use default
-        sectionsGroup = cloneWithValidation(
-          TrainingSectionsPrepatoryAdultAdvanced,
-          TrainingSectionsMapSchema,
-          "TrainingSectionsPrepatoryAdultAdvanced",
-        );
-        break;
-    }
+    // Keys 1-20 map to section arrays, plus an optional repeat array
+    const sectionsGroup = loadSectionTemplate(seasonPhase, ageGroup, level);
 
     if (PlanGenerator.DEBUG) {
       console.log("Found training sections", sectionsGroup);
-    }
-
-    if (!sectionsGroup) {
-      return [];
     }
 
     let sections: SectionEntry[] = [...(sectionsGroup[20] ?? [])];
@@ -2427,28 +2133,17 @@ export default class PlanGenerator {
       console.log("Found sections for given numOfWeeks", numOfWeeks, sections);
     }
 
-    // if no studio or beginner => change max to swr2
-    if (!hasWeights || level === WorkoutConstants.LEVELS.BEGINNER) {
+    // without weights, for beginners and for children max strength becomes hypertrophy stage 2
+    if (
+      !hasWeights ||
+      level === WorkoutConstants.LEVELS.BEGINNER ||
+      ageGroup === WorkoutConstants.AGE_GROUPS.CHILD
+    ) {
       if (PlanGenerator.DEBUG)
         console.log("Adjusting sections for no studio or beginner");
       for (let i = 0; i < sections.length; i++) {
-        if (sections[i].type === "MAX" || sections[i].type === "MAX_KRAFT") {
+        if (sections[i].type === "MAX" || sections[i].type === "MAX_STRENGTH") {
           sections[i].type = "SWR2";
-        }
-      }
-    }
-    // if keeper and not child => change sa to sk, change cardio 1L to 1K
-    // if (isKeeper && ageGroup !== WorkoutConstants.AGE_GROUPS.CHILD) {
-
-    // also change childs SA to SK for now TODO set back
-    if (isKeeper) {
-      if (PlanGenerator.DEBUG) console.log("Adjusting sections for keepers");
-      for (let i = 0; i < sections.length; i++) {
-        if (sections[i].type === "SA") {
-          sections[i].type = "SK";
-        }
-        if (sections[i].cardioType === "CARDIO_1_LAKTAT") {
-          sections[i].cardioType = "CARDIO_1_SHORT";
         }
       }
     }
@@ -2492,94 +2187,18 @@ export default class PlanGenerator {
         case 1:
           //use PHASE
           return ["PHASE"];
-        case 2:
-          if (
-            (trainingPossibilities[0].place === "STUDIO" &&
-              trainingPossibilities[1].place !== "STUDIO") ||
-            (trainingPossibilities[0].place !== "STUDIO" &&
-              trainingPossibilities[1].place === "STUDIO")
-          ) {
-            // only one studio day and other is not home (see above) put phase there
-            return trainingPossibilities.map((e) =>
-              e.place === "STUDIO"
-                ? "PHASE"
-                : e.hasRunEquipment
-                  ? "CARDIO"
-                  : "STABILITY",
-            );
-          } else if (
-            (trainingPossibilities[0].hasRunEquipment &&
-              !trainingPossibilities[1].hasRunEquipment) ||
-            (!trainingPossibilities[0].hasRunEquipment &&
-              trainingPossibilities[1].hasRunEquipment)
-          ) {
-            // only one home day put phase there to have cardio somewhere else
-            return trainingPossibilities.map((e) =>
-              !e.hasRunEquipment ? "PHASE" : "CARDIO",
-            );
-          } else if (
-            !trainingPossibilities[0].hasRunEquipment &&
-            !trainingPossibilities[1].hasRunEquipment
-          ) {
-            // both home
-            if (
-              trainingPossibilities[1].duration >
-              trainingPossibilities[0].duration
-            ) {
-              return ["STABILITY", "PHASE"];
-            } else {
-              return ["PHASE", "STABILITY"];
-            }
-          } else {
-            // both or none is studio day
-            // none is home day
-            // put PHASE to longer training day
-            if (
-              trainingPossibilities[0].duration <
-              trainingPossibilities[1].duration
-            ) {
-              // first day STABILITY/CARDIO depending on place
-              return [
-                trainingPossibilities[0].hasRunEquipment
-                  ? "CARDIO"
-                  : "STABILITY",
-                "PHASE",
-              ];
-            }
-            // otherway round
-            return [
-              "PHASE",
-              trainingPossibilities[0].hasRunEquipment ? "CARDIO" : "STABILITY",
-            ];
-          }
+        case 2: {
+          const phaseIndex = getTwoDayPhaseIndex(trainingPossibilities);
+          return trainingPossibilities.map((e, index) =>
+            index === phaseIndex
+              ? "PHASE"
+              : e.hasRunEquipment
+                ? "CARDIO"
+                : "STABILITY",
+          );
+        }
         case 3:
-          // no run eq => no cardio
-          if (
-            trainingPossibilities.filter((e) => !e.hasRunEquipment).length === 3
-          ) {
-            return ["PHASE", "STABILITY", "PHASE"];
-          }
-          // when HOME-GYM-HOME exactly as defined
-          if (
-            trainingPossibilities[0].place === "HOME" &&
-            trainingPossibilities[1].place === "STUDIO" &&
-            trainingPossibilities[2].place === "HOME"
-          ) {
-            const firstHome: FocusType = trainingPossibilities[0]
-              .hasRunEquipment
-              ? "CARDIO"
-              : "STABILITY";
-            let secondHome: FocusType = "STABILITY";
-            if (
-              firstHome !== "CARDIO" &&
-              trainingPossibilities[2].hasRunEquipment
-            ) {
-              secondHome = "CARDIO";
-            }
-            return [firstHome, "PHASE", secondHome];
-          }
-
-          // else match best
+          // studio days first, then non-home days, then home days
           const sorting: Record<number, FocusType> = {};
           const focuses: FocusType[] = ["PHASE", "CARDIO", "STABILITY"];
           let studioDays: TrainingPossibility[] = trainingPossibilities.filter(
@@ -2593,15 +2212,7 @@ export default class PlanGenerator {
           );
           // 1 - STUDIO
           while (focuses.length > 0 && studioDays.length > 0) {
-            let longestStudioDayIndex = 0;
-            for (let i = 0; i < studioDays.length; i++) {
-              if (
-                studioDays[i].duration >
-                studioDays[longestStudioDayIndex].duration
-              ) {
-                longestStudioDayIndex = i;
-              }
-            }
+            const longestStudioDayIndex = indexOfLongestDay(studioDays);
             sorting[studioDays[longestStudioDayIndex].weekday] = focuses.splice(
               0,
               1,
@@ -2610,14 +2221,7 @@ export default class PlanGenerator {
           }
           // 2 - NOT HOME
           while (focuses.length > 0 && otherDays.length > 0) {
-            let longestOtherDayIndex = 0;
-            for (let i = 0; i < otherDays.length; i++) {
-              if (
-                otherDays[i].duration > otherDays[longestOtherDayIndex].duration
-              ) {
-                longestOtherDayIndex = i;
-              }
-            }
+            const longestOtherDayIndex = indexOfLongestDay(otherDays);
             sorting[otherDays[longestOtherDayIndex].weekday] = focuses.splice(
               0,
               1,
@@ -2626,14 +2230,7 @@ export default class PlanGenerator {
           }
           // 3 - HOME
           while (focuses.length > 0 && homeDays.length > 0) {
-            let longestHomeDayIndex = 0;
-            for (let i = 0; i < homeDays.length; i++) {
-              if (
-                homeDays[i].duration > homeDays[longestHomeDayIndex].duration
-              ) {
-                longestHomeDayIndex = i;
-              }
-            }
+            const longestHomeDayIndex = indexOfLongestDay(homeDays);
             let focus: FocusType = focuses.splice(0, 1)[0];
             if (
               focus === "CARDIO" &&
@@ -2683,27 +2280,14 @@ export default class PlanGenerator {
     exercises: ExerciseType[],
     branchIdsInUse: string[],
   ): SkillTreeType => {
-    // DEV do not use exercises in goal, as long as all users act like goalkeepers
-    const goalExercises = ["661", "662", "767", "768", "769"];
     for (let id in additionalSkillTree) {
       if (additionalSkillTree.hasOwnProperty(id) && additionalSkillTree[id]) {
-        // DEV
-        if (
-          Object.keys(additionalSkillTree[id].levels).some(
-            (levelKey) =>
-              goalExercises.indexOf(
-                additionalSkillTree[id].levels[Number(levelKey)].exerciseId,
-              ) > -1,
-          )
-        ) {
-          // DEV skip goal exercise
-          continue;
-        }
         // isSet
         // possibly also check for exercise ids > -1
         const isSet =
           additionalSkillTree[id].tags &&
-          additionalSkillTree[id].tags.length > 0;
+          additionalSkillTree[id].tags.length > 0 &&
+          !hasOnlyPositionTags(additionalSkillTree[id].tags);
         //  already in use
         const inUse =
           branchIdsInUse.includes(id) ||
@@ -2728,7 +2312,9 @@ export default class PlanGenerator {
         );
         //filter by equipment available
         const eq = getTagValues(exercise.tags, TagGroups.EQUIPMENT);
-        const exerciseBlocks = getTagValues(exercise.tags, TagGroups.BLOCK);
+        const levelExerciseIds = Object.values(
+          additionalSkillTree[id].levels,
+        ).map((level) => level.exerciseId);
 
         // filter adolescents as adults
         let ageFilter =
@@ -2742,19 +2328,14 @@ export default class PlanGenerator {
         const matchesEquipment =
           eq.length === 0 ||
           eq.every((part) => {
-            return equipmentExists(
-              part,
-              equipment,
-              eq,
-              Object.keys(additionalSkillTree[id].levels).map(
-                (levelKey) =>
-                  additionalSkillTree[id].levels[Number(levelKey)].exerciseId,
-              ),
-            );
+            return equipmentExists(part, equipment, eq, levelExerciseIds);
           });
-        const matchesPains =
-          pains.length === 0 ||
-          pains.every((pain) => exerciseBlocks.indexOf(pain) === -1);
+        const matchesPains = !isBranchBlocked(
+          additionalSkillTree[id].tags,
+          levelExerciseIds,
+          exercises,
+          pains,
+        );
 
         if (
           isSet &&

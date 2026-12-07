@@ -1,9 +1,14 @@
-import { Ionicon, type IoniconName } from "@/common/Ionicon";
+import { AppIcon, type AppIconSource } from "@/common/AppIcon";
 import { Box } from "@/theme/Box";
+import { Card } from "@/theme/Card";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
 import { type FC } from "react";
 import { useTranslation } from "react-i18next";
+import IconClock from "@tabler/icons-react-native/IconClock";
+import IconDialpad from "@tabler/icons-react-native/IconDialpad";
+import IconTrophy from "@tabler/icons-react-native/IconTrophy";
+import IconWeight from "@tabler/icons-react-native/IconWeight";
 
 interface TrainingSummaryProps {
   duration: string;
@@ -13,21 +18,78 @@ interface TrainingSummaryProps {
   testID?: string;
 }
 
-type SummaryType = "DURATION" | "COUNT" | "XP" | "WEIGHT";
+type SummaryType = "duration" | "count" | "xp" | "weight";
 
-const ICON_SIZE = 32;
+const ICON_CIRCLE_SIZE = 36;
+const ICON_SIZE = 18;
 
-const SUMMARY_ICONS: Record<SummaryType, IoniconName> = {
-  DURATION: "time-outline",
-  COUNT: "keypad-outline",
-  XP: "trophy-outline",
-  WEIGHT: "barbell-outline",
+const SUMMARY_ICONS: Record<SummaryType, AppIconSource> = {
+  duration: IconClock,
+  count: IconDialpad,
+  xp: IconTrophy,
+  weight: IconWeight,
 };
 
-/**
- * Training Summary Component
- * Displays duration, count, XP, and weight statistics for a workout.
- */
+const ROWS: readonly (readonly [SummaryType, SummaryType])[] = [
+  ["duration", "count"],
+  ["xp", "weight"],
+];
+
+interface SummaryCardProps {
+  type: SummaryType;
+  value: string;
+  testID?: string;
+}
+
+const SummaryCard: FC<SummaryCardProps> = ({ type, value, testID }) => {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const label = t(`statistics.workouts.summary.${type}`);
+
+  return (
+    <Card
+      variant="outlined"
+      flex={1}
+      flexDirection="row"
+      alignItems="center"
+      gap="s"
+      padding="s"
+      accessible
+      accessibilityLabel={`${label}: ${value}`}
+    >
+      <Box
+        width={ICON_CIRCLE_SIZE}
+        height={ICON_CIRCLE_SIZE}
+        borderRadius="round"
+        backgroundColor="primaryContainer"
+        alignItems="center"
+        justifyContent="center"
+      >
+        <AppIcon
+          icon={SUMMARY_ICONS[type]}
+          size={ICON_SIZE}
+          color={colors.primary}
+          decorative
+        />
+      </Box>
+      <Box flex={1}>
+        <Text
+          fontSize={18}
+          fontWeight="bold"
+          numberOfLines={1}
+          testID={testID ? `${testID}-${type}` : undefined}
+        >
+          {value}
+        </Text>
+        <Text variant="xSmall" color="onSurfaceVariant">
+          {label}
+        </Text>
+      </Box>
+    </Card>
+  );
+};
+
+/** Duration, exercise count, points and moved weight as a two by two grid of cards. */
 export const TrainingSummary: FC<TrainingSummaryProps> = ({
   duration,
   count,
@@ -35,86 +97,27 @@ export const TrainingSummary: FC<TrainingSummaryProps> = ({
   weight,
   testID,
 }) => {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
-
-  const labels: Record<SummaryType, { title: string; alt: string }> = {
-    DURATION: {
-      title: t("statistics.workouts.summary.duration"),
-      alt: t("statistics.workouts.summary.durationAlt"),
-    },
-    COUNT: {
-      title: t("statistics.workouts.summary.count"),
-      alt: t("statistics.workouts.summary.countAlt"),
-    },
-    XP: {
-      title: t("statistics.workouts.summary.xp"),
-      alt: t("statistics.workouts.summary.xpAlt"),
-    },
-    WEIGHT: {
-      title: t("statistics.workouts.summary.weight"),
-      alt: t("statistics.workouts.summary.weightAlt"),
-    },
-  };
-
   const values: Record<SummaryType, string> = {
-    DURATION: duration,
-    COUNT: count,
-    XP: xp,
-    WEIGHT: weight,
+    duration,
+    count,
+    xp,
+    weight,
   };
-
-  const renderEntry = (type: SummaryType) => (
-    <Box
-      key={`summary_${type}`}
-      flexDirection="column"
-      flex={1}
-      justifyContent="space-between"
-      alignItems="center"
-      paddingVertical="m"
-    >
-      <Box flex={1} justifyContent="center" alignItems="center">
-        <Ionicon
-          name={SUMMARY_ICONS[type]}
-          size={ICON_SIZE}
-          color={colors.primary}
-          accessibilityLabel={labels[type].alt}
-        />
-      </Box>
-      <Box flex={1} justifyContent="center" alignItems="center">
-        <Text
-          variant="small"
-          textAlign="center"
-          style={{ color: colors.darkGrey2 }}
-        >
-          {labels[type].title}
-        </Text>
-      </Box>
-      <Box flex={1} justifyContent="center" alignItems="center">
-        <Text
-          variant="body"
-          textAlign="center"
-          style={{ color: colors.darkGrey3 }}
-        >
-          {values[type]}
-        </Text>
-      </Box>
-    </Box>
-  );
 
   return (
-    <Box
-      flex={1}
-      flexDirection="row"
-      justifyContent="space-between"
-      alignItems="center"
-      alignSelf="stretch"
-      testID={testID}
-    >
-      {renderEntry("DURATION")}
-      {renderEntry("COUNT")}
-      {renderEntry("XP")}
-      {renderEntry("WEIGHT")}
+    <Box alignSelf="stretch" gap="s" testID={testID}>
+      {ROWS.map((row) => (
+        <Box key={row.join("-")} flexDirection="row" gap="s">
+          {row.map((type) => (
+            <SummaryCard
+              key={type}
+              type={type}
+              value={values[type]}
+              testID={testID}
+            />
+          ))}
+        </Box>
+      ))}
     </Box>
   );
 };

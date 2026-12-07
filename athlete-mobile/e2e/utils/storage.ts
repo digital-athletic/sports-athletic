@@ -43,6 +43,79 @@ export async function getExerciseProgressStorage(page: Page) {
   }
 }
 
+export const TRAINING_STORAGE_KEY = "training-storage";
+export const USER_PROFILE_STORAGE_KEY = "user-profile-storage";
+export const USER_WORKOUT_STORAGE_KEY = "user-workout-storage";
+
+async function readPersistedState(page: Page, key: string) {
+  const raw = await page.evaluate((k) => localStorage.getItem(k), key);
+  if (!raw) return null;
+
+  try {
+    return JSON.parse(raw)?.state ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Reads the persisted state of the training store (the active session).
+ */
+export async function getTrainingStorageState(page: Page) {
+  return readPersistedState(page, TRAINING_STORAGE_KEY);
+}
+
+/**
+ * Reads the persisted state of the user profile store.
+ */
+export async function getUserProfileStorageState(page: Page) {
+  return readPersistedState(page, USER_PROFILE_STORAGE_KEY);
+}
+
+/**
+ * Reads the persisted state of the user workout store (season phase and training plan).
+ */
+export async function getUserWorkoutStorageState(page: Page) {
+  return readPersistedState(page, USER_WORKOUT_STORAGE_KEY);
+}
+
+/**
+ * Returns the single completed workout without its top-level id, timestamp
+ * and duration, so two runs of the same plan compare equal. Rest rows keep
+ * `completed` only: the step-by-step view marks the first rest of the skill
+ * as skipped, the checklist marks the rest the athlete skipped.
+ */
+export async function getComparableCompletedWorkout(page: Page) {
+  const [workout] = await getCompletedWorkoutsData(page);
+  if (!workout) return null;
+
+  const comparable: Record<string, unknown> & {
+    exercises: Record<string, unknown>[];
+    userSkills?: Record<string, number>;
+  } = JSON.parse(JSON.stringify(workout));
+  // viewMode records the view itself, so it differs between the two views.
+  for (const field of ["id", "timestamp", "duration", "viewMode"])
+    delete comparable[field];
+  // userSkills.SWR derives from wall-clock time spent, so it differs per run.
+  delete comparable.userSkills?.SWR;
+  for (const exercise of comparable.exercises) {
+    if (exercise.exerciseId === "999999") delete exercise.skipped;
+  }
+  return comparable;
+}
+
+/**
+ * Returns the exercise progress storage state without `updatedAt` stamps.
+ */
+export async function getComparableExerciseProgress(page: Page) {
+  const storage = await getExerciseProgressStorage(page);
+  return JSON.parse(
+    JSON.stringify(storage?.state ?? null, (key, value) =>
+      key === "updatedAt" ? undefined : value,
+    ),
+  );
+}
+
 interface WaitOptions {
   timeoutMs?: number;
   minCount?: number;
@@ -135,12 +208,15 @@ export interface CompletedWorkoutData {
   timestamp: number;
   duration: number;
   xpEarned?: number;
+  movedWeight?: number;
   exercises: {
     exerciseId: string;
     skill?: string;
     weight?: number;
     repetition?: number;
     set?: [number, number];
+    completed?: boolean;
+    skipped?: boolean;
   }[];
 }
 
@@ -205,22 +281,19 @@ export function calculateWorkoutStatistics(workouts: CompletedWorkoutData[]): {
     totalDuration += workout.duration;
     totalPoints += workout.xpEarned ?? 0;
 
-    // Count exercises (excluding pause and test exercises)
     for (const exercise of workout.exercises) {
-      // Skip pause exercise (ID 999999)
+      // Skip pause (ID 999999) and strength test entries
       if (exercise.exerciseId === "999999") continue;
-      // Skip test exercises
-      if (exercise.repetition === -1) continue;
-      // Only count last set
+      if (exercise.repetition === -1 || exercise.skill === "TEST") continue;
+
+      // Each set counts its own load and repetitions once it was done
+      if (exercise.completed && !exercise.skipped) {
+        totalWeight += (exercise.weight ?? 0) * (exercise.repetition ?? 0);
+      }
+
+      // The exercise counts once, at its last set
       if (exercise.set && exercise.set[0] !== exercise.set[1]) continue;
-
       totalExerciseCount += 1;
-
-      // Calculate weight
-      const weight = exercise.weight ?? 0;
-      const reps = exercise.repetition ?? 0;
-      const sets = exercise.set ? exercise.set[1] : 1;
-      totalWeight += weight * reps * sets;
     }
   }
 

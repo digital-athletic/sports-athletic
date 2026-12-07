@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { GeneratorSkillTypeSchema, SetTupleSchema } from "./generator.schema";
+import { SetTupleSchema, SkillCodeSchema } from "./generator.schema";
 
 // ExerciseDifficulty: null | "TOO_HARD" | "TOO_EASY" | "SUCCEEDED"
 export const ExerciseDifficultySchema = v.nullable(
@@ -19,8 +19,14 @@ export type MaxForceRepetitionsDataType = v.InferOutput<
 export const UserExerciseDataSchema = v.looseObject({
   exerciseId: v.string(),
   workoutId: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(100))),
+  /** Index of the entry in the workout list; keys the row on the server. */
+  position: v.optional(
+    v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(1000)),
+  ),
   repetition: v.optional(v.number()),
   weight: v.optional(v.number()),
+  /** Consecutive too hard ratings; a session without a rating leaves it unchanged. */
+  tooHardCount: v.optional(v.number()),
   nextWeightPercentage: v.optional(v.number()),
   maxFRepetitions: v.optional(v.array(MaxForceRepetitionsDataSchema)),
   maxFLevelAdjustment: v.optional(ExerciseDifficultySchema),
@@ -30,7 +36,7 @@ export const UserExerciseDataSchema = v.looseObject({
   skipped: v.optional(v.boolean()),
   completed: v.optional(v.boolean()),
   set: v.optional(SetTupleSchema),
-  skill: GeneratorSkillTypeSchema,
+  skill: SkillCodeSchema,
   feedback: v.optional(
     v.object({
       difficulty: ExerciseDifficultySchema,
@@ -52,6 +58,9 @@ export const FocusAreaSchema = v.picklist([
 ]);
 export type FocusArea = v.InferOutput<typeof FocusAreaSchema>;
 
+export const TrainingViewModeSchema = v.picklist(["SEQUENTIAL", "LIST"]);
+export type TrainingViewMode = v.InferOutput<typeof TrainingViewModeSchema>;
+
 export const CompleteWorkoutSchema = v.looseObject({
   id: v.string(),
   timestamp: v.number(),
@@ -61,5 +70,10 @@ export const CompleteWorkoutSchema = v.looseObject({
   movedWeight: v.optional(v.number()),
   exerciseCount: v.optional(v.number()),
   userSkills: v.optional(v.record(v.string(), v.number())),
+  /**
+   * View the workout started in; missing in workouts stored before it was recorded.
+   * An unknown view from a newer app version becomes null so the workout still syncs.
+   */
+  viewMode: v.fallback(v.nullish(TrainingViewModeSchema), null),
 });
 export type CompleteWorkoutType = v.InferOutput<typeof CompleteWorkoutSchema>;

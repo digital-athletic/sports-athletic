@@ -1,5 +1,4 @@
-import { Ionicon } from "@/common/Ionicon";
-import { SharedConstants } from "@/constants/sharedConstants";
+import { AppIcon } from "@/common/AppIcon";
 import { useUserProfileStore } from "@/store/userProfileStore";
 import { useUserWorkoutStore } from "@/store/userWorkoutStore";
 import { Box } from "@/theme/Box";
@@ -7,12 +6,14 @@ import { Button } from "@/theme/Button";
 import { Text } from "@/theme/Text";
 import { TouchableBox } from "@/theme/TouchableBox";
 import { useTheme } from "@/theme/theme";
-import { ISODateToDate } from "@/utils/date";
-import { useMemo, type FC } from "react";
+import { useWindowClass } from "@/theme/useWindowClass";
+import { type FC } from "react";
 import { useTranslation } from "react-i18next";
-import { useWindowDimensions } from "react-native";
 import { TrainingPlanStatusWidget } from "./TrainingPlanStatusWidget";
+import type { TrainingCategory } from "./models/Training";
 import { TrainingPlanType } from "./models/TrainingPlan";
+import { isPlanEnded } from "./utils/timeUtils";
+import IconCirclePlusFilled from "@tabler/icons-react-native/IconCirclePlusFilled";
 
 const PLAN_STATES = {
   NO_ANAMNESIS: 0,
@@ -21,38 +22,20 @@ const PLAN_STATES = {
 };
 
 interface IndividualWorkoutDisplayProps {
-  goToTraining: (type: "QUICK" | "PREV" | "PLAN") => void;
+  goToTraining: (category: TrainingCategory) => void;
   goToAnamnesis: () => void;
   goToSeasonPhase: () => void;
   goToSectionDetails: (index: number) => void;
 }
 
-// Determine plan state
 const getPlanState = (
   anamnesisCompleted: boolean,
   trainingPlan: TrainingPlanType | null,
 ): number => {
-  let planState = PLAN_STATES.NO_ANAMNESIS;
-
-  // Check if anamnesis is completed and training plan exists
-  if (anamnesisCompleted && trainingPlan) {
-    planState = PLAN_STATES.RUNNING;
-
-    // Check if plan has ended
-    // ISODateToDate expects ISO 8601 format (YYYY-MM-DD) only
-    if (trainingPlan.sections && trainingPlan.sections.length > 0) {
-      const lastSection =
-        trainingPlan.sections[trainingPlan.sections.length - 1];
-      const sectionEnd =
-        ISODateToDate(lastSection.start).getTime() +
-        lastSection.numOfWeeks * SharedConstants.TIME_IN_MS.WEEK;
-      if (sectionEnd < Date.now()) {
-        planState = PLAN_STATES.ENDED;
-      }
-    }
-  }
-
-  return planState;
+  if (!anamnesisCompleted || !trainingPlan) return PLAN_STATES.NO_ANAMNESIS;
+  return isPlanEnded(trainingPlan, new Date())
+    ? PLAN_STATES.ENDED
+    : PLAN_STATES.RUNNING;
 };
 
 /**
@@ -68,28 +51,25 @@ export const IndividualWorkoutDisplay: FC<IndividualWorkoutDisplayProps> = ({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { trainingPlan } = useUserWorkoutStore();
-  const { width, height } = useWindowDimensions();
-  const isLandscape = width > height;
+  const isShortLandscape = useWindowClass() === "shortLandscape";
   const { anamnesisCompleted } = useUserProfileStore();
 
-  const planState = useMemo(
-    () => getPlanState(anamnesisCompleted, trainingPlan),
-    [anamnesisCompleted, trainingPlan],
-  );
+  const planState = getPlanState(anamnesisCompleted, trainingPlan);
 
   const startButton = (
-    <Button onPress={() => goToTraining("PLAN")}>
+    <Button variant="cta" onPress={() => goToTraining("plan")}>
       {t("screens.home.startTraining")}
     </Button>
   );
 
   const renderRunningPlan = () => {
     return (
-      <Box flex={1} gap="m">
-        {/* In landscape the tiles are taller than the screen, so the button
-            goes on top to stay in view without scrolling. */}
-        {isLandscape && startButton}
-        <Box marginBottom={isLandscape ? "none" : "l"} flex={1}>
+      <Box flexGrow={1} gap="m">
+        {/* In a short landscape window the plan section tiles are taller than
+            the screen. The start button goes on top, so it stays in view
+            without scrolling. */}
+        {isShortLandscape && startButton}
+        <Box flexGrow={1}>
           {trainingPlan && (
             <TrainingPlanStatusWidget
               trainingSections={trainingPlan.sections}
@@ -97,7 +77,7 @@ export const IndividualWorkoutDisplay: FC<IndividualWorkoutDisplayProps> = ({
             />
           )}
         </Box>
-        {!isLandscape && startButton}
+        {!isShortLandscape && startButton}
       </Box>
     );
   };
@@ -111,13 +91,18 @@ export const IndividualWorkoutDisplay: FC<IndividualWorkoutDisplayProps> = ({
 
     return (
       <TouchableBox
-        flex={1}
+        flexGrow={1}
         justifyContent="center"
         alignItems="center"
         paddingHorizontal="m"
         onPress={goTo}
       >
-        <Ionicon name="add-circle" size={64} color={colors.primary} />
+        <AppIcon
+          icon={IconCirclePlusFilled}
+          size={64}
+          color={colors.primary}
+          decorative
+        />
         <Text
           variant="description"
           textAlign="center"
@@ -131,12 +116,8 @@ export const IndividualWorkoutDisplay: FC<IndividualWorkoutDisplayProps> = ({
   };
 
   return (
-    <Box flex={1} justifyContent="space-between">
-      <Text
-        variant={isLandscape ? "cardTitle" : "title"}
-        paddingHorizontal="m"
-        paddingTop="m"
-      >
+    <Box flexGrow={1} justifyContent="space-between">
+      <Text variant="sectionLabel" accessibilityRole="header" marginBottom="m">
         {t("screens.home.workoutWithOwnPlan")}
       </Text>
       {planState === PLAN_STATES.RUNNING ? renderRunningPlan() : renderNoPlan()}

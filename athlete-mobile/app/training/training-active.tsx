@@ -1,5 +1,6 @@
 import { CenteredLoading } from "@/common/CenteredLoading";
 import { HeaderIconButton } from "@/common/HeaderIconButton";
+import { TallLandscapeColumns } from "@/common/TallLandscapeColumns";
 import { ExerciseInfoPanel } from "@/features/training/ExerciseInfoPanel";
 import {
   FOOTER_HEIGHT,
@@ -20,6 +21,8 @@ import { type FC, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import IconCircleXFilled from "@tabler/icons-react-native/IconCircleXFilled";
+import IconInfoCircleFilled from "@tabler/icons-react-native/IconInfoCircleFilled";
 
 const TRAINING_INPUT_OFFSET = 100;
 
@@ -75,6 +78,7 @@ const TrainingActive: FC<TrainingActiveProps> = () => {
   // Local state
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [videoIsPlaying, setVideoIsPlaying] = useState(false);
+  const [footerHeight, setFooterHeight] = useState(FOOTER_HEIGHT);
 
   const { isScreenFocused } = useTrainingActiveLifecycle({
     onAbort: handleAbortTraining,
@@ -112,14 +116,14 @@ const TrainingActive: FC<TrainingActiveProps> = () => {
           headerBackVisible: false,
           headerLeft: () => (
             <HeaderIconButton
-              iconName="information-circle"
+              icon={IconInfoCircleFilled}
               onPress={handleShowExerciseInformation}
               accessibilityLabel={t("training.active.a11y.showExerciseInfo")}
             />
           ),
           headerRight: () => (
             <HeaderIconButton
-              iconName="close-circle"
+              icon={IconCircleXFilled}
               onPress={handleAbortTraining}
               accessibilityLabel={t("training.active.a11y.abortTraining")}
             />
@@ -135,64 +139,68 @@ const TrainingActive: FC<TrainingActiveProps> = () => {
         }}
       >
         <KeyboardAwareScrollView
-          style={{ flex: 1, backgroundColor: colors.white }}
+          style={{ flex: 1, backgroundColor: colors.surface }}
           // Ensures input and save button remain visible
           bottomOffset={TRAINING_INPUT_OFFSET}
           keyboardShouldPersistTaps="handled"
         >
-          <Box flex={1} backgroundColor="white" justifyContent="flex-start">
+          <Box flex={1} backgroundColor="surface" justifyContent="flex-start">
             {/* Progress bar */}
             <TrainingProgressBar progress={progress} />
 
-            {/* Video/Exercise container */}
-            <Box backgroundColor="lightGrey2">
-              {!!video && (
-                <VideoPlayer
-                  title={name ?? ""}
-                  source={video}
-                  setIsFullScreen={setIsFullScreen}
-                  setIsVideoPlaying={setVideoIsPlaying}
-                  disabled={isAborted || !isScreenFocused}
+            <TallLandscapeColumns
+              first={
+                !!video && (
+                  <VideoPlayer
+                    title={name ?? ""}
+                    source={video}
+                    setIsFullScreen={setIsFullScreen}
+                    setIsVideoPlaying={setVideoIsPlaying}
+                    disabled={isAborted || !isScreenFocused}
+                    fillColumnInTallLandscape
+                  />
+                )
+              }
+            >
+              {/* Exercise information */}
+              <ExerciseInfoPanel
+                exercise={currentExercise}
+                exerciseData={currentExerciseData}
+                isPauseExercise={isPauseExercise}
+                isCardioExercise={isCardioExercise}
+                maxValues={workoutData.maxValues}
+                birthday={personalData.birthday}
+              />
+
+              {/* Training Navigation or Fallback Controls */}
+              {currentExercise && (
+                <TrainingNavigation
+                  exerciseId={exerciseId}
+                  exerciseName={name}
+                  nextExerciseId={nextExercise?.exerciseId}
+                  duration={
+                    // undefined shows the checkmark, a number starts a countdown.
+                    // The athlete tracks long endurance exercises elsewhere, so they
+                    // get no timer.
+                    isEnduranceExercise ? undefined : currentExercise.duration
+                  }
+                  next={advanceToNextExercise}
+                  feedback={handleFeedback}
+                  isCountdownActive={isCountdownActive}
+                  isFirstDurationInTraining={safeExerciseIndex === 0}
+                  isLastInSet={isLastInSet}
+                  isFeedbackSkill={isFeedbackSkill && !isEnduranceExercise}
+                  isCardioExercise={isCardioExercise}
+                  isLastCardioExercise={isCardioExercise && !hasNextExercise}
+                  isTest={isTestExercise}
+                  onSubmitReps={saveRepsForCurrentExercise}
+                  pauseToggled={handlePauseToggled}
                 />
               )}
-            </Box>
-
-            {/* Exercise information */}
-            <ExerciseInfoPanel
-              exercise={currentExercise}
-              exerciseData={currentExerciseData}
-              isPauseExercise={isPauseExercise}
-              isCardioExercise={isCardioExercise}
-              maxValues={workoutData.maxValues}
-              birthday={personalData.birthday}
-            />
-
-            {/* Training Navigation or Fallback Controls */}
-            {currentExercise && (
-              <TrainingNavigation
-                exerciseId={exerciseId}
-                nextExerciseId={nextExercise?.exerciseId}
-                duration={
-                  isEnduranceExercise
-                    ? undefined
-                    : currentExercise.duration || 0
-                }
-                next={advanceToNextExercise}
-                feedback={handleFeedback}
-                isCountdownActive={isCountdownActive}
-                isFirstDurationInTraining={safeExerciseIndex === 0}
-                isLastInSet={isLastInSet}
-                isFeedbackSkill={isFeedbackSkill && !isEnduranceExercise}
-                isCardioExercise={isCardioExercise}
-                isLastCardioExercise={isCardioExercise && !hasNextExercise}
-                isTest={isTestExercise}
-                onSubmitReps={saveRepsForCurrentExercise}
-                pauseToggled={handlePauseToggled}
-              />
-            )}
+            </TallLandscapeColumns>
 
             {/* Avoids content being hidden behind TrainingFooter */}
-            <Box height={FOOTER_HEIGHT} />
+            <Box height={footerHeight} />
           </Box>
         </KeyboardAwareScrollView>
         {/* Skip button & next exercise preview */}
@@ -204,6 +212,7 @@ const TrainingActive: FC<TrainingActiveProps> = () => {
             nextExerciseData?.displayName ?? nextExerciseData?.name
           }
           onSkipPress={handleExerciseSkipped}
+          onHeightChange={setFooterHeight}
         />
       </Box>
     </>

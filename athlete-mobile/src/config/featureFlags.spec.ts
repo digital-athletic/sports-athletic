@@ -10,7 +10,35 @@ describe("featureFlags", () => {
     delete process.env.EXPO_PUBLIC_LINK_AGB;
     delete process.env.EXPO_PUBLIC_LINK_PRIVACY;
     delete process.env.EXPO_PUBLIC_LINK_IMPRINT;
+    delete process.env.EXPO_PUBLIC_LINK_A11Y_STATEMENT;
+    delete process.env.EXPO_PUBLIC_LINK_A11Y_FEEDBACK;
     delete process.env.EXPO_PUBLIC_TRAINING_LIST_VIEW_ENABLED;
+    delete process.env.EXPO_PUBLIC_CONTACT_ENABLED;
+    delete process.env.EXPO_PUBLIC_SUPPORT_EMAIL;
+    delete process.env.EXPO_PUBLIC_PLAN_GENERATOR_ENABLED;
+    delete process.env.EXPO_PUBLIC_PERFORMANCE_TESTS_ENABLED;
+  });
+
+  describe("contactEnabled", () => {
+    it("is false when EXPO_PUBLIC_CONTACT_ENABLED and EXPO_PUBLIC_SUPPORT_EMAIL are unset", () => {
+      expect(featureFlags.contactEnabled).toBe(false);
+    });
+
+    it("is false when EXPO_PUBLIC_SUPPORT_EMAIL is unset", () => {
+      process.env.EXPO_PUBLIC_CONTACT_ENABLED = "true";
+      expect(featureFlags.contactEnabled).toBe(false);
+    });
+
+    it("is false when EXPO_PUBLIC_CONTACT_ENABLED is not 'true'", () => {
+      process.env.EXPO_PUBLIC_SUPPORT_EMAIL = "support@example.com";
+      expect(featureFlags.contactEnabled).toBe(false);
+    });
+
+    it("is true when EXPO_PUBLIC_CONTACT_ENABLED is 'true' and EXPO_PUBLIC_SUPPORT_EMAIL is set", () => {
+      process.env.EXPO_PUBLIC_CONTACT_ENABLED = "true";
+      process.env.EXPO_PUBLIC_SUPPORT_EMAIL = "support@example.com";
+      expect(featureFlags.contactEnabled).toBe(true);
+    });
   });
 
   describe("serverSyncEnabled", () => {
@@ -116,19 +144,67 @@ describe("featureFlags", () => {
     });
   });
 
+  describe("a11yStatementEnabled", () => {
+    it("is false when EXPO_PUBLIC_LINK_A11Y_STATEMENT is unset", () => {
+      expect(featureFlags.a11yStatementEnabled).toBe(false);
+    });
+
+    it("is true when EXPO_PUBLIC_LINK_A11Y_STATEMENT is set", () => {
+      process.env.EXPO_PUBLIC_LINK_A11Y_STATEMENT = "https://example.com/a11y";
+      expect(featureFlags.a11yStatementEnabled).toBe(true);
+    });
+  });
+
+  describe("a11yFeedbackEnabled", () => {
+    it("is false when EXPO_PUBLIC_LINK_A11Y_FEEDBACK is unset", () => {
+      expect(featureFlags.a11yFeedbackEnabled).toBe(false);
+    });
+
+    it("is true when EXPO_PUBLIC_LINK_A11Y_FEEDBACK is set", () => {
+      process.env.EXPO_PUBLIC_LINK_A11Y_FEEDBACK = "https://example.com/report";
+      expect(featureFlags.a11yFeedbackEnabled).toBe(true);
+    });
+  });
+
   describe("trainingListViewEnabled", () => {
-    it("defaults to false when EXPO_PUBLIC_TRAINING_LIST_VIEW_ENABLED is unset", () => {
-      expect(featureFlags.trainingListViewEnabled).toBe(false);
+    it("defaults to true when EXPO_PUBLIC_TRAINING_LIST_VIEW_ENABLED is unset", () => {
+      expect(featureFlags.trainingListViewEnabled).toBe(true);
     });
 
     it("is false when EXPO_PUBLIC_TRAINING_LIST_VIEW_ENABLED is 'false'", () => {
       process.env.EXPO_PUBLIC_TRAINING_LIST_VIEW_ENABLED = "false";
       expect(featureFlags.trainingListViewEnabled).toBe(false);
     });
+  });
 
-    it("is true when EXPO_PUBLIC_TRAINING_LIST_VIEW_ENABLED is 'true'", () => {
-      process.env.EXPO_PUBLIC_TRAINING_LIST_VIEW_ENABLED = "true";
-      expect(featureFlags.trainingListViewEnabled).toBe(true);
+  describe("performanceTestsEnabled", () => {
+    it("defaults to true when EXPO_PUBLIC_PERFORMANCE_TESTS_ENABLED is unset", () => {
+      expect(featureFlags.performanceTestsEnabled).toBe(true);
+    });
+
+    it("is false when EXPO_PUBLIC_PERFORMANCE_TESTS_ENABLED is 'false'", () => {
+      process.env.EXPO_PUBLIC_PERFORMANCE_TESTS_ENABLED = "false";
+      expect(featureFlags.performanceTestsEnabled).toBe(false);
+    });
+
+    it("is true when EXPO_PUBLIC_PERFORMANCE_TESTS_ENABLED is any other value", () => {
+      process.env.EXPO_PUBLIC_PERFORMANCE_TESTS_ENABLED = "true";
+      expect(featureFlags.performanceTestsEnabled).toBe(true);
+    });
+  });
+
+  it("offers no flag for the retired old training generator", () => {
+    expect(Object.keys(featureFlags)).not.toContain("aiwlGeneratorEnabled");
+  });
+
+  describe("planGeneratorEnabled", () => {
+    it("defaults to false when EXPO_PUBLIC_PLAN_GENERATOR_ENABLED is unset", () => {
+      expect(featureFlags.planGeneratorEnabled).toBe(false);
+    });
+
+    it("is true when EXPO_PUBLIC_PLAN_GENERATOR_ENABLED is 'true'", () => {
+      process.env.EXPO_PUBLIC_PLAN_GENERATOR_ENABLED = "true";
+      expect(featureFlags.planGeneratorEnabled).toBe(true);
     });
   });
 

@@ -1,5 +1,5 @@
-import { LOGO_SIZE } from "@/constants/AppConstants";
-import { DividerWithText } from "@/features/onboarding/DividerWithText";
+import { ColumnScrollBox } from "@/common/ColumnScrollBox";
+import { OnboardingHeadline } from "@/features/onboarding/OnboardingHeadline";
 import { EmailInputField } from "@/form/EmailInputField";
 import { Box } from "@/theme/Box";
 import { Button } from "@/theme/Button";
@@ -7,8 +7,10 @@ import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
 import { type FC } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Image, TouchableOpacity } from "react-native";
+import { ActivityIndicator, Image, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+const LOGO_SIZE = 72;
 
 type Props = {
   email: string;
@@ -19,9 +21,9 @@ type Props = {
 };
 
 /**
- * LoginScreen Component
- *
- * Login screen with email input — sends OTP code for passwordless login
+ * Login screen of the passwordless login: the athlete enters an email address
+ * and gets a code by email. Below the login button, athletes without an
+ * account find the way to the registration.
  */
 export const LoginScreen: FC<Props> = ({
   email,
@@ -31,68 +33,83 @@ export const LoginScreen: FC<Props> = ({
   processing,
 }) => {
   const { t } = useTranslation();
-  const theme = useTheme();
+  const { colors, spacing } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
-    <Box
-      flex={1}
-      justifyContent="space-between"
-      alignItems="stretch"
-      style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
-    >
-      <Box
+    <Box flex={1} backgroundColor="surface" style={{ paddingTop: insets.top }}>
+      <ColumnScrollBox
         flex={1}
-        justifyContent="center"
-        alignItems="center"
-        paddingVertical="m"
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          padding: spacing.l,
+          paddingBottom: Math.max(insets.bottom, spacing.l),
+          gap: spacing.xl,
+        }}
       >
         <Image
           resizeMode="contain"
-          style={{ height: LOGO_SIZE, width: LOGO_SIZE, marginTop: 16 }}
+          style={{ height: LOGO_SIZE, width: LOGO_SIZE }}
           source={require("../../../assets/img/logos/SA_dark.png")}
         />
-      </Box>
 
-      <Box flex={4} justifyContent="flex-start" alignItems="center">
-        <DividerWithText text={t("onboarding.login")} />
+        <OnboardingHeadline
+          eyebrow={t("onboarding.loginEyebrow")}
+          heading={t("onboarding.loginHeading")}
+          description={t("onboarding.loginDescription")}
+        />
 
-        <Box alignSelf="stretch" paddingHorizontal="m" paddingVertical="s">
+        <Box gap="m">
           <EmailInputField
             email={email}
+            title={t("onboarding.emailLabel")}
             onChange={onEmailChange}
             onSubmitEditing={onLogin}
           />
-        </Box>
-
-        <Box alignSelf="stretch" paddingHorizontal="m" paddingVertical="s">
-          <Button onPress={onLogin} variant="primary" disabled={processing}>
+          <Button onPress={onLogin} variant="cta" disabled={processing}>
             {processing ? (
-              <ActivityIndicator color={theme.colors.white} />
+              <ActivityIndicator color={colors.onPrimary} />
             ) : (
               t("onboarding.sendCode")
             )}
           </Button>
         </Box>
 
+        <SignupPrompt onSignup={onSignup} />
+      </ColumnScrollBox>
+    </Box>
+  );
+};
+
+/** "or" divider followed by the register button for athletes without an account. */
+const SignupPrompt: FC<{ onSignup: () => void }> = ({ onSignup }) => {
+  const { t } = useTranslation();
+
+  return (
+    <Box gap="xl">
+      <Box flexDirection="row" alignItems="center" gap="m">
         <Box
-          alignSelf="center"
-          flexDirection="row"
-          justifyContent="center"
-          alignItems="center"
-          height={40}
-          paddingHorizontal="m"
-          marginTop="m"
-        >
-          <Text variant="body" color="darkGrey2">
-            {t("onboarding.noAccountYet")}{" "}
-          </Text>
-          <TouchableOpacity onPress={onSignup}>
-            <Text variant="button" color="primary">
-              {t("onboarding.register")}
-            </Text>
-          </TouchableOpacity>
-        </Box>
+          flex={1}
+          height={StyleSheet.hairlineWidth}
+          backgroundColor="outlineVariant"
+        />
+        <Text variant="small" color="onSurfaceVariant">
+          {t("onboarding.or")}
+        </Text>
+        <Box
+          flex={1}
+          height={StyleSheet.hairlineWidth}
+          backgroundColor="outlineVariant"
+        />
+      </Box>
+
+      <Box gap="s">
+        <Text variant="small" color="onSurfaceVariant" textAlign="center">
+          {t("onboarding.noAccountYet")}
+        </Text>
+        <Button onPress={onSignup} variant="ctaOutline">
+          {t("onboarding.register")}
+        </Button>
       </Box>
     </Box>
   );

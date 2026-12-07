@@ -1,4 +1,5 @@
 import { Alert } from "@/common/Alert";
+import { useUserProfileStore } from "@/store/userProfileStore";
 import { act, renderHook } from "@testing-library/react-native";
 import { useTrainingAlerts } from "./useTrainingAlerts";
 
@@ -16,13 +17,31 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-describe("useTrainingAlerts: showPainAlert", () => {
-  it("shows the pain alert and runs the callback on OK", () => {
-    const onAcknowledge = jest.fn();
-    const { result } = renderHook(() => useTrainingAlerts());
+describe("useTrainingAlerts: maybeShowPainAlert", () => {
+  const kneePain = { PAIN: ["KNEE_LEFT"] };
 
-    act(() => {
-      result.current.showPainAlert(onAcknowledge);
+  beforeEach(() => {
+    useUserProfileStore.setState({ warnings: { painAlertSeen: false } });
+  });
+
+  const pressOk = async (callIndex: number) => {
+    const [, , buttons] = (Alert.alert as jest.Mock).mock.calls[callIndex];
+    await act(() => {
+      buttons[0].onPress();
+    });
+  };
+
+  it("shows the pain alert and continues only on OK", async () => {
+    const onContinue = jest.fn();
+    const { result } = await renderHook(() => useTrainingAlerts());
+
+    await act(() => {
+      result.current.maybeShowPainAlert(
+        "TEST_WORKOUT",
+        [],
+        kneePain,
+        onContinue,
+      );
     });
 
     expect(Alert.alert).toHaveBeenCalledWith(
@@ -30,21 +49,97 @@ describe("useTrainingAlerts: showPainAlert", () => {
       "training.active.strengthTestAlert.message",
       expect.any(Array),
     );
-    expect(onAcknowledge).not.toHaveBeenCalled();
+    expect(onContinue).not.toHaveBeenCalled();
 
-    const [, , buttons] = (Alert.alert as jest.Mock).mock.calls[0];
-    act(() => {
-      buttons[0].onPress();
+    await pressOk(0);
+    expect(onContinue).toHaveBeenCalledTimes(1);
+  });
+
+  it("continues without an alert when the training does not qualify", async () => {
+    const onContinue = jest.fn();
+    const { result } = await renderHook(() => useTrainingAlerts());
+
+    await act(() => {
+      result.current.maybeShowPainAlert("BAS", [], kneePain, onContinue);
     });
-    expect(onAcknowledge).toHaveBeenCalledTimes(1);
+
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(onContinue).toHaveBeenCalledTimes(1);
+  });
+
+  it("marks the pain alert as seen on OK", async () => {
+    const { result } = await renderHook(() => useTrainingAlerts());
+
+    await act(() => {
+      result.current.maybeShowPainAlert(
+        "TEST_WORKOUT",
+        [],
+        kneePain,
+        jest.fn(),
+      );
+    });
+    await pressOk(0);
+
+    expect(useUserProfileStore.getState().warnings.painAlertSeen).toBe(true);
+  });
+
+  it("skips the alert on the next training once acknowledged", async () => {
+    const onContinue = jest.fn();
+    const { result } = await renderHook(() => useTrainingAlerts());
+
+    await act(() => {
+      result.current.maybeShowPainAlert(
+        "TEST_WORKOUT",
+        [],
+        kneePain,
+        jest.fn(),
+      );
+    });
+    await pressOk(0);
+    await act(() => {
+      result.current.maybeShowPainAlert(
+        "TEST_WORKOUT",
+        [],
+        kneePain,
+        onContinue,
+      );
+    });
+
+    expect(Alert.alert).toHaveBeenCalledTimes(1);
+    expect(onContinue).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the alert again once the seen flag was reset", async () => {
+    const { result } = await renderHook(() => useTrainingAlerts());
+
+    await act(() => {
+      result.current.maybeShowPainAlert(
+        "TEST_WORKOUT",
+        [],
+        kneePain,
+        jest.fn(),
+      );
+    });
+    await pressOk(0);
+    useUserProfileStore.getState().setWarningSeen("painAlertSeen", false);
+    await act(() => {
+      result.current.maybeShowPainAlert(
+        "TEST_WORKOUT",
+        [],
+        kneePain,
+        jest.fn(),
+      );
+    });
+
+    expect(Alert.alert).toHaveBeenCalledTimes(2);
   });
 });
 
 describe("useTrainingAlerts: maybeShowBarbellAlert", () => {
-  it("shows the barbell alert for a TEST_WORKOUT whose next exercise carries barbell equipment", () => {
-    const { result } = renderHook(() => useTrainingAlerts());
+  it("shows the barbell alert for a TEST_WORKOUT whose next exercise carries barbell equipment", async () => {
+    const { result } = await renderHook(() => useTrainingAlerts());
 
-    act(() => {
+    await act(() => {
       result.current.maybeShowBarbellAlert(
         { tags: ["EQ_BARBELL"] },
         "TEST_WORKOUT",
@@ -58,20 +153,20 @@ describe("useTrainingAlerts: maybeShowBarbellAlert", () => {
     );
   });
 
-  it("does not show the barbell alert for a non TEST_WORKOUT training type", () => {
-    const { result } = renderHook(() => useTrainingAlerts());
+  it("does not show the barbell alert for a non TEST_WORKOUT training type", async () => {
+    const { result } = await renderHook(() => useTrainingAlerts());
 
-    act(() => {
+    await act(() => {
       result.current.maybeShowBarbellAlert({ tags: ["EQ_BARBELL"] }, "PLAN");
     });
 
     expect(Alert.alert).not.toHaveBeenCalled();
   });
 
-  it("does not show the barbell alert when the next exercise has no barbell equipment", () => {
-    const { result } = renderHook(() => useTrainingAlerts());
+  it("does not show the barbell alert when the next exercise has no barbell equipment", async () => {
+    const { result } = await renderHook(() => useTrainingAlerts());
 
-    act(() => {
+    await act(() => {
       result.current.maybeShowBarbellAlert(
         { tags: ["EQ_DUMBBELL"] },
         "TEST_WORKOUT",
@@ -81,10 +176,10 @@ describe("useTrainingAlerts: maybeShowBarbellAlert", () => {
     expect(Alert.alert).not.toHaveBeenCalled();
   });
 
-  it("one shot: suppresses the barbell alert after acknowledging it once", () => {
-    const { result } = renderHook(() => useTrainingAlerts());
+  it("one shot: suppresses the barbell alert after acknowledging it once", async () => {
+    const { result } = await renderHook(() => useTrainingAlerts());
 
-    act(() => {
+    await act(() => {
       result.current.maybeShowBarbellAlert(
         { tags: ["EQ_BARBELL"] },
         "TEST_WORKOUT",
@@ -93,11 +188,11 @@ describe("useTrainingAlerts: maybeShowBarbellAlert", () => {
     expect(Alert.alert).toHaveBeenCalledTimes(1);
 
     const [, , buttons] = (Alert.alert as jest.Mock).mock.calls[0];
-    act(() => {
+    await act(() => {
       buttons[0].onPress();
     });
 
-    act(() => {
+    await act(() => {
       result.current.maybeShowBarbellAlert(
         { tags: ["EQ_BARBELL"] },
         "TEST_WORKOUT",

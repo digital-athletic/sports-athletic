@@ -1,0 +1,852 @@
+{
+  "379": {
+    "tags": [
+      "EQ_SLIPPERY_GROUND",
+      "EQ_TOWEL",
+      "EQ_TYPE_EQUIPMENT",
+      "EXERCISE_DIRECTION_KNEE",
+      "MUSCLE_GLUTES",
+      "MUSCLE_HAMSTRINGS",
+      "MUSCLE_INVOLVEMENT_ISOLATED",
+      "MUSCLE_SECONDARY_CARDIO",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PAUSE_CARDIO_4",
+      "PLACE_HALL",
+      "PLACE_HOME",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "156"
+      },
+      "2": {
+        "exerciseId": "156"
+      },
+      "3": {
+        "exerciseId": "156"
+      }
+    }
+  },
+  "387": {
+    "tags": [
+      "BLOCK_ELBOW",
+      "BLOCK_WRIST",
+      "BLOCK_SHOULDER",
+      "EQ_TOWEL",
+      "EQ_TYPE_EQUIPMENT",
+      "MUSCLE_TRICEPS",
+      "MUSCLE_CHEST",
+      "MUSCLE_SHOULDER",
+      "MUSCLE_INVOLVEMENT_ISOLATED",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_GLUTES",
+      "MUSCLE_SECONDARY_SCAPULAR_STABILIZER_FRONT",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_HOME",
+      "PLACE_OUTSIDE",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_UPPER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL",
+      "AGE_CHILD"
+    ],
+    "levels": {
+      "2": {
+        "exerciseId": "728"
+      },
+      "3": {
+        "exerciseId": "728"
+      }
+    }
+  },
+  "388": {
+    "tags": [
+      "BLOCK_ELBOW",
+      "BLOCK_WRIST",
+      "BLOCK_SHOULDER",
+      "EQ_TOWEL",
+      "EQ_TYPE_EQUIPMENT",
+      "MUSCLE_TRICEPS",
+      "MUSCLE_CHEST",
+      "MUSCLE_SHOULDER",
+      "MUSCLE_INVOLVEMENT_ISOLATED",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_GLUTES",
+      "MUSCLE_SECONDARY_SCAPULAR_STABILIZER_FRONT",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_HOME",
+      "PLACE_OUTSIDE",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_UPPER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL",
+      "BLOCK_HIGH_BMI",
+      "MUSCLE_SECONDARY_QUADRICEPS",
+      "AGE_ADULT"
+    ],
+    "levels": {
+      "2": {
+        "exerciseId": "728"
+      },
+      "3": {
+        "exerciseId": "728"
+      },
+      "4": {
+        "exerciseId": "729"
+      }
+    }
+  },
+  "389": {
+    "tags": [
+      "BLOCK_ELBOW",
+      "BLOCK_WRIST",
+      "BLOCK_SHOULDER",
+      "EQ_TOWEL",
+      "EQ_TYPE_EQUIPMENT",
+      "MUSCLE_TRICEPS",
+      "MUSCLE_CHEST",
+      "MUSCLE_SHOULDER",
+      "MUSCLE_INVOLVEMENT_ISOLATED",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_GLUTES",
+      "MUSCLE_SECONDARY_SCAPULAR_STABILIZER_FRONT",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_HOME",
+      "PLACE_OUTSIDE",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_UPPER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL",
+      "AGE_CHILD"
+    ],
+    "levels": {
+      "2": {
+        "exerciseId": "730"
+      },
+      "3": {
+        "exerciseId": "730"
+      }
+    }
+  },
+  "390": {
+    "tags": [
+      "BLOCK_ELBOW",
+      "BLOCK_WRIST",
+      "BLOCK_SHOULDER",
+      "EQ_TOWEL",
+      "EQ_TYPE_EQUIPMENT",
+      "MUSCLE_TRICEPS",
+      "MUSCLE_CHEST",
+      "MUSCLE_SHOULDER",
+      "MUSCLE_INVOLVEMENT_ISOLATED",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_GLUTES",
+      "MUSCLE_SECONDARY_SCAPULAR_STABILIZER_FRONT",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_HOME",
+      "PLACE_OUTSIDE",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_UPPER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL",
+      "BLOCK_HIGH_BMI",
+      "MUSCLE_SECONDARY_QUADRICEPS",
+      "AGE_ADULT"
+    ],
+    "levels": {
+      "2": {
+        "exerciseId": "730"
+      },
+      "3": {
+        "exerciseId": "730"
+      },
+      "4": {
+        "exerciseId": "731"
+      }
+    }
+  },
+  "391": {
+    "tags": [
+      "EQ_MEDICINE_BALL",
+      "EQ_MEDICINE_BALL_JUMPING",
+      "EQ_TYPE_EQUIPMENT",
+      "EXERCISE_DIRECTION_VERTICAL_PUSH",
+      "MUSCLE_TRICEPS",
+      "MUSCLE_GLUTES",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_SHOULDER_FRONT",
+      "MUSCLE_CALF",
+      "MUSCLE_INVOLVEMENT_COMPLEX",
+      "MUSCLE_SECONDARY_OUTER_THIGH",
+      "MUSCLE_SECONDARY_CHEST",
+      "MUSCLE_SECONDARY_CARDIO",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_HAMSTRINGS",
+      "MUSCLE_SECONDARY_INNER_THIGH",
+      "MUSCLE_SECONDARY_NECK",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_UPPER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "735"
+      },
+      "2": {
+        "exerciseId": "735"
+      },
+      "3": {
+        "exerciseId": "735"
+      }
+    }
+  },
+  "392": {
+    "tags": [
+      "EQ_TYPE_KG",
+      "EXERCISE_DIRECTION_KNEE",
+      "MUSCLE_GLUTES",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_INVOLVEMENT_COMPLEX",
+      "MUSCLE_SECONDARY_OUTER_THIGH",
+      "MUSCLE_SECONDARY_CARDIO",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_HAMSTRINGS",
+      "MUSCLE_SECONDARY_INNER_THIGH",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PAUSE_CARDIO_4",
+      "PLACE_HALL",
+      "PLACE_HOME",
+      "PLACE_OUTSIDE",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL",
+      "MUSCLE_OUTER_THIGH",
+      "MUSCLE_INNER_THIGH",
+      "MUSCLE_CALF",
+      "MUSCLE_SECONDARY_ANKLE",
+      "BLOCK_HIGH_BMI",
+      "BLOCK_HIP",
+      "BLOCK_KNEE",
+      "BLOCK_ANKLE",
+      "BLOCK_SPINE"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "231"
+      },
+      "2": {
+        "exerciseId": "232"
+      },
+      "3": {
+        "exerciseId": "233"
+      }
+    }
+  },
+  "393": {
+    "tags": [
+      "EQ_ADJUSTABLE_BENCH",
+      "EQ_BARBELL_BENCH",
+      "EQ_BENCH",
+      "EQ_EXERCISING_BENCH",
+      "EQ_MULTIPLE_EXERCISING_BENCHES",
+      "EQ_TYPE_EQUIPMENT",
+      "EXERCISE_DIRECTION_KNEE",
+      "MUSCLE_GLUTES",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_CALF",
+      "MUSCLE_INVOLVEMENT_COMPLEX",
+      "MUSCLE_SECONDARY_OUTER_THIGH",
+      "MUSCLE_SECONDARY_CHEST",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_LATISSIMUS",
+      "MUSCLE_SECONDARY_HAMSTRINGS",
+      "MUSCLE_SECONDARY_HIP_FLEXOR",
+      "MUSCLE_SECONDARY_INNER_THIGH",
+      "MUSCLE_SECONDARY_SHOULDER",
+      "MUSCLE_SECONDARY_SCAPULAR_STABILIZER_FRONT",
+      "MUSCLE_SECONDARY_SCAPULAR_STABILIZER_REAR",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PAUSE_CARDIO_4",
+      "PLACE_HALL",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "288"
+      },
+      "2": {
+        "exerciseId": "288"
+      },
+      "3": {
+        "exerciseId": "288"
+      }
+    }
+  },
+  "394": {
+    "tags": [
+      "EQ_MEDICINE_BALL",
+      "EQ_MEDICINE_BALL_JUMPING",
+      "EQ_WALL",
+      "EQ_TYPE_EQUIPMENT",
+      "EXERCISE_DIRECTION_HORIZONTAL_PUSH",
+      "MUSCLE_TRICEPS",
+      "MUSCLE_CHEST",
+      "MUSCLE_SHOULDER_FRONT",
+      "MUSCLE_INVOLVEMENT_COMPLEX",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PAIN_ELBOW",
+      "PAIN_WRIST",
+      "PAIN_SHOULDER",
+      "PAUSE_CARDIO_4",
+      "PLACE_HALL",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_UPPER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "640"
+      },
+      "2": {
+        "exerciseId": "640"
+      },
+      "3": {
+        "exerciseId": "640"
+      }
+    }
+  },
+  "395": {
+    "tags": [
+      "EQ_SLIPPERY_GROUND",
+      "EQ_TOWEL",
+      "EQ_TYPE_EQUIPMENT",
+      "EXERCISE_DIRECTION_HIP",
+      "MUSCLE_RECTUS_ABDOMINIS",
+      "MUSCLE_HIP_FLEXOR",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_OBLIQUES",
+      "MUSCLE_INVOLVEMENT_COMPLEX",
+      "MUSCLE_SECONDARY_TRICEPS",
+      "MUSCLE_SECONDARY_CHEST",
+      "MUSCLE_SECONDARY_CARDIO",
+      "MUSCLE_SECONDARY_GLUTES",
+      "MUSCLE_SECONDARY_HAMSTRINGS",
+      "MUSCLE_SECONDARY_SHIN",
+      "MUSCLE_SECONDARY_SCAPULAR_STABILIZER_FRONT",
+      "MUSCLE_SECONDARY_SHOULDER_FRONT",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_HOME",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "719"
+      },
+      "2": {
+        "exerciseId": "719"
+      },
+      "3": {
+        "exerciseId": "719"
+      }
+    }
+  },
+  "396": {
+    "tags": [
+      "EQ_AREA_10",
+      "EQ_AREA_20",
+      "EQ_AREA_5",
+      "EQ_MARKERS",
+      "EQ_TRACK_20",
+      "EQ_TRACK_5",
+      "EQ_TRACK_LONG",
+      "EQ_TYPE_EQUIPMENT",
+      "MUSCLE_OUTER_THIGH",
+      "MUSCLE_CARDIO",
+      "MUSCLE_GLUTES",
+      "MUSCLE_HAMSTRINGS",
+      "MUSCLE_INNER_THIGH",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_SHIN",
+      "MUSCLE_ANKLE",
+      "MUSCLE_CALF",
+      "MUSCLE_INVOLVEMENT_COMPLEX",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_OUTSIDE",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "738"
+      },
+      "2": {
+        "exerciseId": "738"
+      },
+      "3": {
+        "exerciseId": "738"
+      }
+    }
+  },
+  "397": {
+    "tags": [
+      "EQ_AREA_10",
+      "EQ_AREA_20",
+      "EQ_AREA_5",
+      "EQ_MARKERS",
+      "EQ_TYPE_EQUIPMENT",
+      "MUSCLE_OUTER_THIGH",
+      "MUSCLE_CARDIO",
+      "MUSCLE_GLUTES",
+      "MUSCLE_HAMSTRINGS",
+      "MUSCLE_HIP_FLEXOR",
+      "MUSCLE_INNER_THIGH",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_SHIN",
+      "MUSCLE_ANKLE",
+      "MUSCLE_CALF",
+      "MUSCLE_INVOLVEMENT_COMPLEX",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_OUTSIDE",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "740"
+      },
+      "2": {
+        "exerciseId": "740"
+      },
+      "3": {
+        "exerciseId": "740"
+      }
+    }
+  },
+  "398": {
+    "tags": [
+      "BLOCK_HIP",
+      "BLOCK_KNEE",
+      "BLOCK_ANKLE",
+      "EQ_AREA_20",
+      "EQ_TRACK_20",
+      "EQ_TRACK_LONG",
+      "EQ_TYPE_KG",
+      "MUSCLE_CARDIO",
+      "MUSCLE_GLUTES",
+      "MUSCLE_HAMSTRINGS",
+      "MUSCLE_HIP_FLEXOR",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_SHIN",
+      "MUSCLE_ANKLE",
+      "MUSCLE_CALF",
+      "MUSCLE_INVOLVEMENT_COMPLEX",
+      "MUSCLE_SECONDARY_OUTER_THIGH",
+      "MUSCLE_SECONDARY_CHEST",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_LATISSIMUS",
+      "MUSCLE_SECONDARY_INNER_THIGH",
+      "MUSCLE_SECONDARY_SHOULDER",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_OUTSIDE",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "742"
+      },
+      "2": {
+        "exerciseId": "742"
+      },
+      "3": {
+        "exerciseId": "742"
+      }
+    }
+  },
+  "399": {
+    "tags": [
+      "BLOCK_HIP",
+      "BLOCK_KNEE",
+      "BLOCK_ANKLE",
+      "EQ_AREA_10",
+      "EQ_AREA_20",
+      "EQ_TRACK_20",
+      "EQ_TRACK_LONG",
+      "EQ_TYPE_EQUIPMENT",
+      "MUSCLE_CARDIO",
+      "MUSCLE_GLUTES",
+      "MUSCLE_HAMSTRINGS",
+      "MUSCLE_HIP_FLEXOR",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_SHIN",
+      "MUSCLE_ANKLE",
+      "MUSCLE_CALF",
+      "MUSCLE_INVOLVEMENT_COMPLEX",
+      "MUSCLE_SECONDARY_OUTER_THIGH",
+      "MUSCLE_SECONDARY_CHEST",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_LATISSIMUS",
+      "MUSCLE_SECONDARY_INNER_THIGH",
+      "MUSCLE_SECONDARY_SHOULDER",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_OUTSIDE",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "746"
+      },
+      "2": {
+        "exerciseId": "746"
+      },
+      "3": {
+        "exerciseId": "746"
+      }
+    }
+  },
+  "400": {
+    "tags": [
+      "BLOCK_HIP",
+      "BLOCK_KNEE",
+      "BLOCK_ANKLE",
+      "EQ_AREA_20",
+      "EQ_MARKERS",
+      "EQ_TRACK_20",
+      "EQ_TRACK_LONG",
+      "EQ_TYPE_EQUIPMENT",
+      "MUSCLE_CARDIO",
+      "MUSCLE_GLUTES",
+      "MUSCLE_HAMSTRINGS",
+      "MUSCLE_HIP_FLEXOR",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_SHIN",
+      "MUSCLE_ANKLE",
+      "MUSCLE_CALF",
+      "MUSCLE_INVOLVEMENT_COMPLEX",
+      "MUSCLE_SECONDARY_OUTER_THIGH",
+      "MUSCLE_SECONDARY_CHEST",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_LATISSIMUS",
+      "MUSCLE_SECONDARY_INNER_THIGH",
+      "MUSCLE_SECONDARY_SHOULDER",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_OUTSIDE",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "750"
+      },
+      "2": {
+        "exerciseId": "750"
+      },
+      "3": {
+        "exerciseId": "750"
+      }
+    }
+  },
+  "401": {
+    "tags": [
+      "BLOCK_HIP",
+      "BLOCK_KNEE",
+      "BLOCK_ANKLE",
+      "EQ_AREA_10",
+      "EQ_AREA_20",
+      "EQ_AREA_5",
+      "EQ_MARKERS",
+      "EQ_TYPE_EQUIPMENT",
+      "MUSCLE_CARDIO",
+      "MUSCLE_GLUTES",
+      "MUSCLE_HAMSTRINGS",
+      "MUSCLE_HIP_FLEXOR",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_SHIN",
+      "MUSCLE_ANKLE",
+      "MUSCLE_CALF",
+      "MUSCLE_INVOLVEMENT_COMPLEX",
+      "MUSCLE_SECONDARY_OUTER_THIGH",
+      "MUSCLE_SECONDARY_CHEST",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_LATISSIMUS",
+      "MUSCLE_SECONDARY_INNER_THIGH",
+      "MUSCLE_SECONDARY_SHOULDER",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_OUTSIDE",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_ONE",
+      "SIDE_LEFT",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "755"
+      },
+      "2": {
+        "exerciseId": "755"
+      },
+      "3": {
+        "exerciseId": "755"
+      }
+    }
+  },
+  "402": {
+    "tags": [
+      "EQ_ADJUSTABLE_BENCH",
+      "EQ_BARBELL_BENCH",
+      "EQ_BENCH",
+      "EQ_EXERCISING_BENCH",
+      "EQ_MULTIPLE_EXERCISING_BENCHES",
+      "EQ_TYPE_EQUIPMENT",
+      "EXERCISE_DIRECTION_KNEE",
+      "MUSCLE_GLUTES",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_CALF",
+      "MUSCLE_INVOLVEMENT_COMPLEX",
+      "MUSCLE_SECONDARY_OUTER_THIGH",
+      "MUSCLE_SECONDARY_CARDIO",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_HAMSTRINGS",
+      "MUSCLE_SECONDARY_INNER_THIGH",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "736"
+      },
+      "2": {
+        "exerciseId": "736"
+      },
+      "3": {
+        "exerciseId": "736"
+      }
+    }
+  },
+  "403": {
+    "tags": [
+      "EQ_TOWEL",
+      "EQ_TYPE_EQUIPMENT",
+      "EXERCISE_DIRECTION_LOWER_BODY",
+      "MUSCLE_GLUTES",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_CALF",
+      "MUSCLE_INVOLVEMENT_ISOLATED",
+      "MUSCLE_SECONDARY_CARDIO",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_HAMSTRINGS",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_HOME",
+      "PLACE_OUTSIDE",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "734"
+      },
+      "2": {
+        "exerciseId": "734"
+      },
+      "3": {
+        "exerciseId": "734"
+      }
+    }
+  },
+  "404": {
+    "tags": [
+      "EQ_TOWEL",
+      "EQ_TYPE_EQUIPMENT",
+      "EXERCISE_DIRECTION_LOWER_BODY",
+      "MUSCLE_GLUTES",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_CALF",
+      "MUSCLE_INVOLVEMENT_ISOLATED",
+      "MUSCLE_SECONDARY_OUTER_THIGH",
+      "MUSCLE_SECONDARY_CARDIO",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_HAMSTRINGS",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_HOME",
+      "PLACE_OUTSIDE",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "1": {
+        "exerciseId": "733"
+      },
+      "2": {
+        "exerciseId": "733"
+      },
+      "3": {
+        "exerciseId": "733"
+      }
+    }
+  },
+  "405": {
+    "tags": [
+      "BLOCK_HIGH_BMI",
+      "BLOCK_HIP",
+      "BLOCK_KNEE",
+      "BLOCK_ANKLE",
+      "EQ_ADJUSTABLE_BENCH",
+      "EQ_BARBELL_BENCH",
+      "EQ_BENCH",
+      "EQ_EXERCISING_BENCH",
+      "EQ_MULTIPLE_EXERCISING_BENCHES",
+      "EQ_TYPE_EQUIPMENT",
+      "EXERCISE_DIRECTION_HIP",
+      "MUSCLE_GLUTES",
+      "MUSCLE_QUADRICEPS",
+      "MUSCLE_CALF",
+      "MUSCLE_INVOLVEMENT_COMPLEX",
+      "MUSCLE_SECONDARY_OUTER_THIGH",
+      "MUSCLE_SECONDARY_CARDIO",
+      "MUSCLE_SECONDARY_RECTUS_ABDOMINIS",
+      "MUSCLE_SECONDARY_HAMSTRINGS",
+      "MUSCLE_SECONDARY_INNER_THIGH",
+      "MUSCLE_SECONDARY_OBLIQUES",
+      "MUSCLE_SECONDARY_LOWER_BACK",
+      "PLACE_HALL",
+      "PLACE_STUDIO",
+      "POSITION_FIELD",
+      "REGION_LOWER_BODY",
+      "SEASON_PHASE_COMPETITION",
+      "SEASON_PHASE_PREPARATORY",
+      "SIDE_BOTH",
+      "SKILL_POWER_ENDURANCE_SPECIAL"
+    ],
+    "levels": {
+      "2": {
+        "exerciseId": "732"
+      },
+      "3": {
+        "exerciseId": "732"
+      }
+    }
+  }
+}

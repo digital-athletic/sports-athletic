@@ -3,7 +3,6 @@
     "altText": {
       "coachFace": "Gesicht des Coaches",
       "hintIcon": "Hinweis-Symbol",
-      "icon": "{{title}}-Symbol",
       "image": "{{title}}-Bild",
       "listItem": "Übung",
       "muscleLink": "{{muscleName}} Muskel auswählen",
@@ -13,11 +12,11 @@
     },
     "back": "Zurück",
     "bodyParts": {
-      "flipToBack": "Rückseite anzeigen",
-      "flipToFront": "Vorderseite anzeigen",
       "selected": "ausgewählt",
-      "selectHurtingParts": "Bitte wählen Sie die Bereiche, die Ihnen weh tun",
-      "whereAreAchingMuscles": "Wo sind die schmerzenden Muskeln?"
+      "selectHurtingParts": "Wähle die Bereiche, die dir weh tun",
+      "side": "Körperseite",
+      "front": "Vorne",
+      "back": "Hinten"
     },
     "cancel": "Abbrechen",
     "choose": "Auswählen",
@@ -25,8 +24,9 @@
     "open": "Öffnen",
     "comingSoon": "Demnächst verfügbar",
     "confirm": "Bestätigen",
+    "delete": "Löschen",
     "email": "E-Mail",
-    "error": "Ein unerwarteter Fehler ist aufgetreten.",
+    "error": "Die App konnte das nicht abschließen. Versuche es noch einmal.",
     "goOn": "Weiter",
     "next": "Weiter",
     "no": "Nein",
@@ -41,7 +41,7 @@
     "yes": "Ja",
     "loading": "Laden",
     "retry": "Erneut versuchen",
-    "videoLoadError": "Video konnte nicht geladen werden",
+    "videoLoadError": "Die App konnte das Video nicht laden. Prüfe deine Internetverbindung und versuche es noch einmal.",
     "days": {
       "monday": "Mo",
       "tuesday": "Di",
@@ -56,7 +56,9 @@
       "congratulations": "Glückwunsch!",
       "level": "Level {{level}}",
       "close": "Schließen"
-    }
+    },
+    "stepOf": "Schritt {{current}} von {{total}}",
+    "csv": "CSV"
   },
   "screens": {
     "start": {
@@ -71,13 +73,66 @@
         "title": "Fokus-Trainings",
         "subtitle": "10-20 minütige Trainings für ausgewählte Schwerpunkte"
       },
+      "athleticWarmup": {
+        "title": "Athletik Warm-up",
+        "subtitle": "10 bis 25 Min. Warm-up vor deinem Training"
+      },
       "preventionTraining": {
         "title": "Präventions-Trainings",
         "subtitle": "Beschwerden vorbeugen & verbessern"
       },
-      "imageAlt": {
-        "focusTrainingIcon": "Fokus-Trainings-Symbol",
-        "preventionIcon": "Präventions-Symbol"
+      "trainingShortcuts": {
+        "focusAndPrevention": {
+          "title": "Fokus & Prävention",
+          "subtitle": "Gezielte Trainings für Stabilität, Mobilität und Prävention"
+        },
+        "additionalTrainings": {
+          "title": "Zusatztrainings",
+          "subtitle": "Meine oder vom Trainerteam erstellte Trainings"
+        }
+      },
+      "additionalTrainings": {
+        "title": "Zusatztrainings",
+        "subtitle": "Deine eigenen Trainings und die Trainings deiner Teams.",
+        "ownTrainings": "Deine Trainings",
+        "loadingTeams": "Teams werden geladen",
+        "loadingTrainings": "Trainings werden geladen",
+        "offlineNote": "Du bist offline. Die Liste zeigt die Trainings der letzten Synchronisierung.",
+        "draft": "Entwurf",
+        "noWorkouts": "Aktuell sind keine Workouts verfügbar",
+        "importTraining": "Training importieren",
+        "deleteTraining": "{{name}} löschen",
+        "deleteTrainingTitle": "Training löschen?",
+        "deleteTrainingMessage": "{{name}} wird aus deinen Trainings entfernt. Du kannst es über die Datei erneut importieren.",
+        "refreshTraining": "{{name}} erneuern",
+        "refreshTrainingTitle": "Neue Version",
+        "refreshTrainingMessage": "Neue Version von {{name}} erstellen?",
+        "refreshTrainingConfirm": "Erstellen",
+        "importErrorTitle": "Import fehlgeschlagen",
+        "importError": {
+          "invalidFormat": "Die Datei ist keine gültige Trainingsdatei. Prüfe, ob es eine vollständige AIWL Datei ist.",
+          "unsupportedContent": "Die Datei enthält Fähigkeiten oder Blöcke, die diese App noch nicht unterstützt.",
+          "readFailed": "Die Datei konnte nicht gelesen werden oder ist zu groß. Wähle eine kleinere Datei und versuche es erneut."
+        }
+      },
+      "generateTraining": {
+        "title": "Training generieren",
+        "subtitle": "Wähle Zeit, Fokus und Regionen. Die App stellt dir ein Training zusammen.",
+        "time": "Trainingszeit",
+        "minutes": "{{minutes}} Min.",
+        "focus": "Hauptfokus",
+        "focuses": {
+          "hypertrophy": "Muskelaufbau",
+          "explosive": "Schnellkraft",
+          "mobility": "Mobilität",
+          "cardio": "Ausdauer"
+        },
+        "regions": "Regionen",
+        "trainingName": "{{focus}} {{minutes}} Min."
+      },
+      "focusTrainings": {
+        "title": "Fokus & Prävention",
+        "subtitle": "Kurze Trainings neben deinem Plan. Wähle, was du heute brauchst."
       },
       "workoutWithOwnPlan": "Dein Trainingsplan",
       "startTraining": "Training starten",
@@ -85,9 +140,9 @@
       "phaseEnded": "Deine Trainingsphase ist vorbei. Erstelle einen neuen Plan."
     },
     "welcome": {
-      "title": "Persönliche Daten",
-      "greeting": "Hi!\nIch bin Ingemar, dein persönlicher Athletiktrainer. Lass uns gleich starten und deinen persönlichen Trainingsplan erstellen.",
-      "letsGo": "Los geht's",
+      "title": "Willkommen",
+      "greeting": "Hi!\nIch bin Ingemar, dein Athletiktrainer. Du beantwortest ein paar Fragen. Danach erstelle ich deinen Trainingsplan.",
+      "letsGo": "Loslegen",
       "abortQuestion": "Bearbeitung abbrechen?",
       "abortIncomplete": "Das Profil ist noch nicht vollständig.",
       "abortExplanation": "Deine bisherigen Änderungen gehen verloren.",
@@ -96,10 +151,10 @@
     "sport": {
       "title": "Sportart",
       "goOn": "Weiter",
-      "sportSelected": "Ausgewählt",
       "abortAnamnesisQuestion": "Fragebogen abbrechen?",
       "abortAnamnesisIncomplete": "Dein Profil ist noch nicht vollständig.",
-      "abortAnamnesisExplanation": "Alle deine Änderungen gehen verloren."
+      "abortAnamnesisExplanation": "Alle deine Änderungen gehen verloren.",
+      "question": "Welche Sportart machst du?"
     },
     "userProfile": {
       "title": "Persönliche Daten",
@@ -111,10 +166,10 @@
       "usernameDescription": "Wie sollen wir dich nennen?",
       "usernamePlaceholder": "Gib deinen Namen ein",
       "genderTitle": "Geschlecht",
-      "genderDescription": "Bitte wähle dein Geschlecht aus",
+      "genderDescription": "Wähle dein Geschlecht aus.",
       "male": "Männlich",
       "female": "Weiblich",
-      "birthdayTitle": "Geburtstag",
+      "birthdayTitle": "Geburtsdatum",
       "birthdayDescription": "Wann wurdest du geboren?"
     },
     "anamnesis": {
@@ -127,17 +182,17 @@
     "seasonPhase": {
       "title": "Saisonphase",
       "seasonPhaseLabel": "Saisonphase",
-      "seasonPhaseDescription": "In welcher Saisonphase befindest du dich gerade?",
+      "seasonPhaseDescription": "In welchem Abschnitt deiner Saison bist du gerade? Das nennt die App Saisonphase.",
       "endOfSeasonPhaseLabel": "Ende der Saisonphase",
       "endOfSeasonPhaseDescription": "Wann endet diese Saisonphase ungefähr?",
       "abortQuestion": "Bearbeitung abbrechen?",
       "abortIncomplete": "Deine Trainingsdaten sind nicht vollständig.",
       "abortExplanation": "Deine bisherigen Änderungen gehen verloren.",
       "noPhaseSelectedTitle": "Keine Saisonphase ausgewählt",
-      "noPhaseSelectedMessage": "Bitte wähle eine Saisonphase aus, damit ich deinen Trainingsplan erstellen kann.",
-      "noWorkoutDataTitle": "Nicht genügend Profildaten",
-      "noWorkoutDataMessage": "Damit wir deine Trainingsdaten komplettieren können, brauchen wir zuerst dein restliches Profil.",
-      "goToProfile": "Profil Daten angeben",
+      "noPhaseSelectedMessage": "Wähle eine Saisonphase aus. Dann kann ich deinen Trainingsplan erstellen.",
+      "noWorkoutDataTitle": "Profil unvollständig",
+      "noWorkoutDataMessage": "Dir fehlen noch Angaben im Profil. Fülle zuerst dein Profil aus.",
+      "goToProfile": "Profil ausfüllen",
       "phases": {
         "PAUSE": "Trainingsfrei",
         "PREPARATORY": "Vorbereitung",
@@ -151,13 +206,13 @@
       "abortIncomplete": "Ohne Trainingstage können wir keinen neuen Plan für dich erstellen.",
       "abortExplanation": "Es wird kein neuer Trainingsplan erstellt.",
       "noDaySelectedTitle": "Kein Trainingstag gewählt",
-      "noDaySelectedMessage": "Dein Plan kann nur erstellt werden, wenn du mindestens einen Trainingstag gewählt hast.",
-      "anamnesisIncompleteTitle": "Plan benötigt weitere Daten",
-      "anamnesisIncompleteMessage": "Bitte schließe die Angaben unter 'Mein Profil' ab, um den Trainingsplan zu generieren.",
+      "noDaySelectedMessage": "Wähle mindestens einen Trainingstag. Dann kann die App deinen Plan erstellen.",
+      "anamnesisIncompleteTitle": "Angaben fehlen",
+      "anamnesisIncompleteMessage": "Fülle zuerst 'Mein Profil' aus. Dann kann die App deinen Trainingsplan erstellen.",
       "daySelectionNotPossibleTitle": "Du kannst diesen Tag nicht wählen",
-      "daySelectionNotPossibleChild": "Regeneration ist wichtig!\nDu musst deinem Körper immer einen Tag Ruhe gönnen.",
-      "daySelectionNotPossibleAdult": "Regeneration ist wichtig!\nTrainiere maximal drei Tage hintereinander.",
-      "tooltipRecommendation": "Ich empfehle dir {{days}} Trainingstage zu je {{minutes}} Minuten für die {{phase}}.",
+      "daySelectionNotPossibleChild": "Erholung ist wichtig!\nDein Körper braucht nach jedem Training einen Tag Pause.",
+      "daySelectionNotPossibleAdult": "Erholung ist wichtig!\nTrainiere höchstens 3 Tage hintereinander.",
+      "tooltipRecommendation": "Für die Phase {{phase}} empfehle ich dir {{days}} Trainingstage mit je {{minutes}} Minuten.",
       "coachingMessage": "Bei gutem Fitnesslevel kannst du auch an Mannschaftstrainingstagen trainieren. Lass aber vor und nach einem Spieltag einen Tag Pause.",
       "mondayTraining": "Montagstraining",
       "tuesdayTraining": "Dienstagstraining",
@@ -167,17 +222,17 @@
       "saturdayTraining": "Samstagstraining",
       "sundayTraining": "Sonntagstraining",
       "whereDoYouWorkOut": "Wo trainierst du?",
-      "howManyMinutes": "Wie viele Minuten trainierst du?"
+      "howManyMinutes": "Wie lange trainierst du? Angabe in Minuten"
     },
     "generating": {
       "title": "Plan erstellen",
-      "thanksMessage": "Danke für deine Informationen. Jetzt erstelle ich deine persönlichen Trainingspläne.",
-      "errorTitle": "Ein Fehler ist aufgetreten",
-      "errorMessage": "Mit diesen Daten konnten wir leider keinen passenden Trainingsplan erzeugen. Unsere Entwickler wurden informiert.",
-      "stage1": "Einteilung in Trainingsphasen...",
-      "stage2": "Trainingstage werden generiert...",
-      "stage3": "Verteilung von 18 Trainingsschwerpunkten...",
-      "stage4": "Übungsauwahl aus 900 Trainingsvideos..."
+      "thanksMessage": "Danke für deine Angaben. Jetzt erstelle ich deinen Trainingsplan.",
+      "errorTitle": "Plan nicht erstellt",
+      "errorMessage": "Die App konnte mit deinen Angaben keinen Trainingsplan erstellen. Unsere Entwickler wissen Bescheid. Tippe auf OK und versuche es später noch einmal.",
+      "stage1": "Die App teilt dein Training in Phasen ein...",
+      "stage2": "Die App plant deine Trainingstage...",
+      "stage3": "Die App verteilt 18 Trainingsschwerpunkte...",
+      "stage4": "Die App wählt Übungen aus 900 Videos aus..."
     },
     "more": {
       "title": "Profil"
@@ -197,8 +252,8 @@
       "WARMUP": "Aufwärmen",
       "STABILITY": "Stabilität",
       "CARDIO": "Ausdauer",
-      "FOAM_ROLLER": "Hartschaumrolle",
-      "BR": "Muskeln triggern",
+      "FOAM_ROLLER": "Faszienrolle",
+      "BR": "Muskeln lockern",
       "MOB": "Mobilität",
       "WUPREV": "Warm-Up",
       "WUSPEZIAL": "Spezielles Warm-Up",
@@ -211,13 +266,13 @@
       "SWR2": "Muskelaufbau",
       "SWR2KG": "Muskelaufbau",
       "MAX": "Maximalkraft",
-      "MAX_KRAFT": "Maximalkraft",
+      "MAX_STRENGTH": "Maximalkraft",
       "SK": "Schnellkraft",
       "SKKG": "Schnellkraft",
-      "SA": "Schnelligkeitsausdauer",
-      "SAKG": "Schnelligkeitsausdauer",
-      "SAS": "Schnelligkeitsausdauer",
-      "SASKG": "Schnelligkeitsausdauer",
+      "SA": "Schnellkraftausdauer",
+      "SAKG": "Schnellkraftausdauer",
+      "SAS": "Schnellkraftausdauer Spezial",
+      "SASKG": "Schnellkraftausdauer Spezial",
       "PREV": "Prävention",
       "PREVKNEE": "Knie- und Hüftprävention",
       "PREVSHOULDER": "Schulterprävention",
@@ -242,7 +297,8 @@
     "success": {
       "title": "Trainingsauswertung",
       "calculating": "Ergebnis wird berechnet",
-      "dataMissing": "Deine Trainingsdaten konnten leider nicht korrekt erfasst werden. Unsere Entwickler wurden darüber informiert.\n\nSollte der Fehler weiterhin auftreten, melde dich bitte über den Punkt \"Kontakt\" im \"Profil\" Bereich bei uns.",
+      "dataMissing": "Die App hat deine Trainingsdaten nicht vollständig erfasst. Unsere Entwickler wissen Bescheid.\n\nTritt das Problem wieder auf, schreibe uns eine E-Mail an {{email}}.",
+      "dataMissingNoEmail": "Die App hat deine Trainingsdaten nicht vollständig erfasst. Unsere Entwickler wissen Bescheid.",
       "goOn": "Weiter",
       "summaryDuration": "Dauer",
       "summaryCount": "Übungszahl",
@@ -254,9 +310,9 @@
       "weightIcon": "Gewicht-Symbol"
     },
     "quickstart": {
-      "STABILITY_TILE_BAS": "Beinachsenstabilität",
+      "STABILITY_TILE_BAS": "Beinachsen­stabilität",
       "QUICKSTART_BAS_DESC": "Baue Stabilität in deinem Unterkörper auf",
-      "STABILITY_TILE_GKS": "Ganzkörperstabilität",
+      "STABILITY_TILE_GKS": "Ganzkörper­stabilität",
       "QUICKSTART_GKS_DESC": "Stärke deinen ganzen Körper",
       "QUICKSTART_MOBILITY": "Mobilität",
       "QUICKSTART_MOBILITY_DESC": "Verbessere deinen Bewegungsumfang",
@@ -265,50 +321,71 @@
       "QUICKSTART_WARM_UP": "Warm-up",
       "QUICKSTART_WARM_UP_DESC": "Bereite deinen Körper auf das Training vor",
       "QUICKSTART_COOL_DOWN": "Cool-down",
-      "QUICKSTART_COOL_DOWN_DESC": "Erholung und Dehnung"
+      "QUICKSTART_COOL_DOWN_DESC": "Erholung und Dehnung",
+      "gridEyebrow": "Fokus-Training · 10-20 Min",
+      "gridHeading": "Was möchtest du trainieren?"
+    },
+    "athleticWarmup": {
+      "gridEyebrow": "Athletik Warm-up · 10 bis 25 Min.",
+      "gridHeading": "Wie viel Zeit hast du?",
+      "SHORT_TITLE": "10 bis 15 Min.",
+      "SHORT_DESC": "Kompaktes Warm-up vor deinem Training",
+      "LONG_TITLE": "20 bis 25 Min.",
+      "LONG_DESC": "Erweitertes Warm-up mit mehr Stabilität und Sprüngen"
     },
     "prevention": {
       "PREVENTION_TILE_ANKLE": "Knöchel",
       "PREVENTION_TILE_KNEE": "Knie & Hüfte",
       "PREVENTION_TILE_SPINE": "Wirbelsäule",
       "PREVENTION_TILE_SHOULDER": "Schulter",
-      "PREVENTION_TILE_WRIST": "Handgelenk & Ellbogen"
+      "PREVENTION_TILE_WRIST": "Handgelenk & Ellbogen",
+      "selection": {
+        "eyebrow": "Präventionstraining",
+        "heading": "Wo hast du Beschwerden?",
+        "description": "Wähle die Körperstelle. Das Training zielt darauf."
+      }
     },
     "generator": {
-      "errorMsgOther": "Ein unerwarteter Fehler ist aufgetreten.",
-      "errorTitleGenerator": "Es konnte kein Training erstellt werden",
-      "errorTitleNoExercisesParamsX": "Folgende Probleme traten auf: {{params}}",
-      "errorTitleNoExercisesSubtypeX": "Aus folgendem Grund konnten keine Übungen gefunden werden: {{subtype}}",
-      "errorTitleTooMuchSorenessParamsX": "Folgende Bereiche benötigen noch Regeneration: {{params}}\nDu kannst stattdessen ein Fokus- oder Präventionstraining für die anderen Bereiche machen.",
-      "errorTitleTooMuchSorenessSubtypeX": "Momentan solltest du deinen Körper nicht belasten: {{subtype}}",
-      "errorTitleTooMuchSorenessTestWorkout": "Mit Muskelkater kannst du den Krafttest nicht machen. Absolviere stattdessen einen regenerativen Lauf oder ein Fokus-Training.",
-      "errorTitleNoAnamnesisParamsX": "Keine Anamnesedaten: {{params}}",
-      "failedToLoadExerciseList": "Laden der Übungsliste fehlgeschlagen",
+      "errorMsgOther": "Die App konnte das Training nicht erstellen. Versuche es noch einmal.",
+      "errorTitleGenerator": "Die App konnte kein Training erstellen",
+      "errorTitleNoExercisesParamsX": "Betroffen: {{params}}\nÄndere unter Profil deine Ausrüstung oder deine Beschwerden, oder wähle ein anderes Training.",
+      "errorTitleNoExercisesSubtypeX": "Die App hat keine passenden Übungen gefunden. Grund: {{subtype}}",
+      "errorTitleTooMuchSorenessParamsX": "Diese Bereiche brauchen noch Erholung: {{params}}\nDu kannst stattdessen ein Fokus-Training oder Präventionstraining für die anderen Bereiche machen.",
+      "errorTitleTooMuchSorenessSubtypeX": "Dein Körper braucht jetzt Erholung. Grund: {{subtype}}",
+      "errorTitleTooMuchSorenessTestWorkout": "Mit Muskelkater kannst du den Krafttest nicht machen. Mache stattdessen einen lockeren Lauf oder ein Fokus-Training.",
+      "errorTitleNoAnamnesisParamsX": "Es fehlen Angaben aus den Fragen am Anfang: {{params}}\nBeantworte sie unter Profil bei 'Mein Profil'.",
+      "failedToLoadExerciseList": "Die App konnte die Übungsliste nicht laden. Versuche es noch einmal.",
       "errorSubtype": {
-        "SKILL_TREE": "Skillbaum",
+        "SKILL_TREE": "Übungsauswahl",
         "SORENESS": "Muskelkater",
         "PAIN": "Beschwerden",
         "EQUIPMENT": "Ausrüstung",
-        "OTHER": "Anderer",
+        "AGE": "Alter",
+        "GENDER": "Geschlecht",
+        "OTHER": "Sonstiges",
         "TEST_WORKOUT": "Krafttest",
         "MULTIPLE_REGIONS": "Muskelkater in mehreren Regionen",
         "MISSING_WORKOUT_DATA": "Keine Trainingsdaten",
-        "PREV_SHORT_TRAINING_SORENESS": "Kein Präventions-Training mit Muskelkater in dieser Region möglich."
+        "PREV_SHORT_TRAINING_SORENESS": "Kein Präventions-Training mit Muskelkater in dieser Region möglich.",
+        "BLOCK_KIND": "Nicht unterstützter Trainingsblock"
       }
     },
     "selectTraining": {
       "title": "Dein Training starten",
-      "workoutNowMsg": "Starte jetzt dein Training!",
-      "workoutNowSpeedMsg": "Mach dich bereit für eine kraftvolle Trainingseinheit!",
-      "coachSportProhibitionMsg": "Achte darauf, dass du nicht verletzt bist, bevor du startest!",
-      "coachSportPreventionMsg": "Präventionsübungen helfen dir, verletzungsfrei zu bleiben.",
-      "coachSportStabilityMsg": "Baue eine starke Grundlage mit Stabilitätsübungen.",
-      "timeAndPlace": "{{focus}}, {{time}} Minuten"
+      "trainingGap": {
+        "title": "Willkommen zurück",
+        "message": "Du hast seit mehr als drei Wochen nicht trainiert. Möchtest du einen neuen Trainingsplan erstellen?"
+      },
+      "eyebrow": "Dein Plan · {{phase}}",
+      "heading": "Welches Training startest du?",
+      "description": "Deine Trainingstage dieser Woche. Wähle den, an dem du heute trainierst.",
+      "dayDetails": "{{focus}} · {{time}} Min · {{place}}"
     },
     "powerTest": {
       "title": "Krafttest",
       "description": "Mach so viele Wiederholungen, wie du mit sauberer Technik schaffst.",
       "placeholder": "Wiederholungen",
+      "inputLabel": "{{exercise}}, Wiederholungen",
       "todayIsPowerTest": "Heute ist dein Krafttest! Lass uns sehen, wie stark du bist.",
       "startPowerTest": "Krafttest starten",
       "skipPowerTest": "Krafttest überspringen"
@@ -325,20 +402,28 @@
       "weightPlaceholder": "Gewicht",
       "repsPlaceholder": "Wdh.",
       "weightUnit": "kg",
+      "weightLabel": "{{exercise}}, Gewicht in kg",
+      "repsLabel": "{{exercise}}, Wiederholungen",
       "save": "Ergebnisse speichern",
       "success": "Ergebnisse erfolgreich gespeichert",
-      "validationError": "Bitte gib mindestens eine vollständige Übung ein (Gewicht und Wiederholungen)",
-      "incompleteError": "Bitte fülle für jede Übung sowohl Gewicht als auch Wiederholungen aus"
+      "validationError": "Du hast keine Übung vollständig ausgefüllt. Gib bei mindestens einer Übung Gewicht in kg und Wiederholungen ein. Beide Zahlen müssen größer als 0 sein.",
+      "incompleteError": "Bei einer Übung fehlt das Gewicht oder die Wiederholungen. Gib bei jeder Übung beides ein oder lasse beide Felder leer."
     },
     "muscleSoreness": {
       "loading": "Training wird vorbereitet",
       "title": "Muskelkater",
       "placeAndEquipment": "Trainingsort & Ausrüstung",
-      "continue": "Weiter"
+      "continue": "Weiter",
+      "eyebrow": "Vor deinem Training",
+      "heading": "Wo hast du Muskelkater?",
+      "description": "Tippe die betroffenen Muskeln an. Dein Training schont sie.",
+      "placeHeading": "Wo trainierst du heute?",
+      "placeDescription": "Das Training nutzt die Ausstattung dieses Ortes."
     },
     "status": {
       "week": "Woche",
       "intensity": "Intensität",
+      "sectionA11yLabel": "Woche {{weeks}}: {{section}}",
       "noSections": "Du hast derzeit keine Trainingsphasen"
     },
     "sections": {
@@ -347,23 +432,23 @@
       "SWR2": "Muskelaufbau",
       "SWR2KG": "Muskelaufbau",
       "MAX": "Maximalkraft",
-      "MAX_KRAFT": "Maximalkraft",
+      "MAX_STRENGTH": "Maximalkraft",
       "SK": "Schnellkraft",
       "SKKG": "Schnellkraft",
-      "SA": "Schnelligkeitsausdauer",
-      "SAKG": "Schnelligkeitsausdauer"
+      "SA": "Schnellkraftausdauer",
+      "SAKG": "Schnellkraftausdauer"
     },
     "sectionDetails": {
       "title": "Schwerpunkte",
       "target": "Ziel",
-      "speed": "Takt der Ausführung",
+      "speed": "Tempo der Übung",
       "chooseSection": "Bitte wähle einen Trainingsschwerpunkt",
-      "noVideo": "Es existiert kein Video zu diesem Schwerpunkt",
+      "noVideo": "Zu diesem Schwerpunkt gibt es kein Video",
       "sectionTitles": {
         "SWR": "Sprung-, Wurf- und Körperkraft",
         "MAX": "Maximalkraft",
         "SK": "Schnellkraft",
-        "SA": "Schnelligkeitsausdauer"
+        "SA": "Schnellkraftausdauer"
       },
       "captions": {
         "SWR": "Konzentriere dich auf saubere Ausführung",
@@ -375,11 +460,11 @@
         "SWR": "Infos zu Muskelaufbau",
         "MAX": "Infos zu Maximalkraft",
         "SK": "Infos zu Schnellkraft",
-        "SA": "Infos zu Schnelligkeitsausdauer"
+        "SA": "Infos zu Schnellkraftausdauer"
       }
     },
     "exerciseInformation": {
-      "loading": "Ergebnis wird berechnet",
+      "loading": "Die App lädt die Übung",
       "musclesTrained": "Trainierte Muskeln",
       "legendActiveMuscles": "Aktiv arbeitende Muskeln",
       "legendSupportingMuscles": "Unterstützend arbeitende Muskeln",
@@ -392,6 +477,8 @@
       "exerciseList": "Übungsliste",
       "startTraining": "Training starten",
       "startAsChecklist": "Ohne Anleitung starten",
+      "swapExercise": "Übung {{name}} tauschen",
+      "swapExerciseUnavailable": "Keine Alternative für {{name}}",
       "oneSet": "1 Satz",
       "setCount": "{{count}} Sätze",
       "supportExercises": "Unterstützungsübungen",
@@ -404,11 +491,55 @@
     "list": {
       "title": "Trainings-Checkliste",
       "skipExercise": "Übung überspringen",
-      "finishTraining": "Training beenden"
+      "start": "Start",
+      "startExercise": "Übung starten",
+      "startNextExercise": "Nächste Übung starten",
+      "continueExercise": "Übung bei {{time}} fortsetzen",
+      "retakeExercise": "Übersprungene Sätze nachholen",
+      "skipped": "Übersprungen",
+      "skippedOfSets": "{{count}} von {{total}} übersprungen",
+      "nextSet": "Weiter",
+      "setKilos": "{{weight}} kg",
+      "weightUnit": "kg",
+      "setSeconds": "{{count}} s",
+      "setMinutes": "{{minutes}} min",
+      "minutesUnit": "min",
+      "heartRateUnit": "Puls",
+      "setReps": "{{count}} Wdh.",
+      "finishTraining": "Training beenden",
+      "rest": {
+        "skip": "Pause überspringen",
+        "nextSet": "Nächster Satz"
+      },
+      "timer": {
+        "hold": "Anhalten",
+        "resume": "Fortsetzen"
+      },
+      "discard": {
+        "question": "Training verwerfen?",
+        "explanation": "Das Training endet ohne Ergebnis und wird nicht in deinem Verlauf gespeichert."
+      },
+      "feedback": {
+        "tooHard": "Zu schwer",
+        "succeeded": "Geschafft",
+        "tooEasy": "Zu einfach"
+      },
+      "finishEarly": {
+        "question": "Training vorzeitig beenden?",
+        "savedExplanation": "Noch nicht alle Sätze sind erledigt. Das Training wird mit deinen erledigten Sätzen gespeichert.",
+        "discardedExplanation": "Noch nicht alle Sätze sind erledigt. Das Training endet ohne Ergebnis und wird nicht gespeichert."
+      }
+    },
+    "share": {
+      "label": "Training als Text teilen",
+      "copied": "Das Training ist kopiert. Du kannst es in deine Notizen einfügen.",
+      "setNumber": "Satz {{number}}",
+      "title": "Training"
     },
     "active": {
       "title": {
-        "focus": "Fokustraining",
+        "focus": "Fokus-Training",
+        "athleticWarmup": "Athletik Warm-up",
         "plan": "Training",
         "prevention": "Präventionstraining",
         "strengthTest": "Krafttest"
@@ -428,107 +559,133 @@
       "heartRateMax": "MAX.",
       "a11y": {
         "showExerciseInfo": "Übungsinformationen anzeigen",
-        "abortTraining": "Training abbrechen"
+        "abortTraining": "Training abbrechen",
+        "finishExercise": "Übung abschließen",
+        "completedSucceeded": "Erledigt",
+        "completedTooEasy": "Erledigt: zu einfach",
+        "completedTooHard": "Erledigt: zu schwer"
       },
       "strengthTestAlert": {
         "title": "Achtung bei Beschwerden",
-        "message": "Du hast Beschwerden angegeben. Achte bei Max-Kraft-Übungen besonders auf deinen Körper.\nBeende eine Übung sofort, wenn sich die Ausführung nicht gut anfühlt."
+        "message": "Du hast Beschwerden angegeben. Achte bei Übungen mit Maximalkraft besonders auf deinen Körper.\nBeende eine Übung sofort, wenn sie sich nicht gut anfühlt."
       },
       "weightCalculationAlert": {
         "title": "Gewichtsangaben",
-        "message": "Das angegebene Langhantel-Gewicht ist immer Hantelstange + Zusatzgewicht."
+        "message": "Bei der Langhantel zählt die Stange mit. Das Gewicht ist die Stange plus die Gewichtsscheiben."
       },
       "controls": {
-        "clickToPause": "Hier klicken zum Pausieren"
+        "clickToPause": "Tippe zum Pausieren"
       },
       "pause": {
         "label": "Pause",
-        "goOn": "Weiter"
+        "goOn": "Weiter",
+        "pauseAction": "Pausieren",
+        "resumeAction": "Fortsetzen",
+        "secondsLeft": "noch {{seconds}} Sekunden"
       },
       "abort": {
         "question": "Training abbrechen?",
-        "explanation": "Gib dir einen Ruck und mach weiter. Du hast es bald geschafft! Willst du das Training wirklich abbrechen?"
+        "explanation": "Du hast es bald geschafft. Willst du das Training wirklich abbrechen?"
       },
       "feedback": {
         "tooEasy": "zu einfach",
         "tooHard": "zu schwer"
       },
       "syncIndicator": {
-        "synchronizing": "Synchronisierung läuft...",
-        "synchronized": "Synchronisiert",
-        "failed": "Synchronisierung fehlgeschlagen",
-        "failedTitle": "Synchronisierungsfehler",
-        "failedMessage": "Die Synchronisierung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut."
+        "synchronizing": "Die App sendet deine Daten...",
+        "synchronized": "Daten gesendet",
+        "failed": "Daten nicht gesendet",
+        "failedTitle": "Daten nicht gesendet",
+        "failedMessage": "Die App konnte deine Daten nicht senden. Prüfe deine Internetverbindung und versuche es noch einmal."
       }
     }
   },
   "onboarding": {
     "loginOrRegisterForFree": "Anmelden oder kostenlos registrieren",
-    "login": "Anmelden",
     "registration": "Registrierung",
     "buttonRegister": "Registrieren",
-    "sendCode": "Code senden",
+    "sendCode": "Anmelden",
+    "loginEyebrow": "Willkommen",
+    "loginHeading": "Melde dich an",
+    "loginDescription": "Wir schicken dir einen Code per E-Mail. Ein Passwort brauchst du nicht.",
+    "noAccountYet": "Noch kein Konto?",
+    "or": "oder",
+    "registerHeading": "Erstelle dein Konto",
+    "registerDescription": "Du brauchst nur deine E-Mail-Adresse. Wir schicken dir einen Code, mit dem du sie bestätigst.",
+    "verifyEyebrow": "Fast geschafft",
+    "noCodeReceived": "Kein Code angekommen?",
     "continue": "Weiter",
-    "back": "Zurück",
     "confirmEmailAddressTitle": "E-Mail bestätigen",
-    "confirmEmailAddressMessage": "Bitte überprüfe deinen Posteingang und bestätige deine E-Mail-Adresse, um die Registrierung abzuschließen.",
-    "resendEmail": "Bestätigungs-E-Mail erneut senden",
-    "emailResent": "Eine neue Bestätigungs-E-Mail wurde an deinen Posteingang gesendet.",
-    "emailNotConfirmed": "Deine E-Mail-Adresse wurde noch nicht bestätigt. Bitte überprüfe deinen Posteingang und gib den Bestätigungscode ein.",
-    "enterVerificationCode": "Gib den 6-stelligen Code aus der E-Mail ein:",
+    "emailLabel": "E-Mail-Adresse",
+    "confirmEmailAddressMessage": "Wir haben dir eine E-Mail mit einem Code geschickt. Schau in deinen Posteingang.",
+    "resendEmail": "Code noch einmal senden",
+    "emailResent": "Die App hat dir einen neuen Code geschickt.",
+    "emailNotConfirmed": "Du hast deine E-Mail-Adresse noch nicht bestätigt. Gib den Code aus der E-Mail ein.",
+    "enterVerificationCode": "Gib den 6-stelligen Code aus der E-Mail ein.",
     "verificationCodeInput": "Bestätigungscode",
     "verifyCode": "Bestätigen",
-    "invalidVerificationCode": "Der eingegebene Code ist ungültig oder abgelaufen. Bitte versuche es erneut oder fordere einen neuen Code an.",
-    "anonymisedDataUse": "Ich bin damit einverstanden, durch das Teilen von Nutzungsdaten zur Verbesserung der App beizutragen.",
-    "privacyFull": "Mit der Anmeldung erkläre ich mich mit den <agb>AGB</agb> und <privacy>Datenschutzbestimmungen</privacy> von Sports Athletic einverstanden.",
-    "privacySimple": "Mit der Anmeldung erkläre ich mich mit den <privacy>Datenschutzbestimmungen</privacy> einverstanden.",
-    "healthConsent": "Ich bin damit einverstanden, dass für die Erstellung persönlicher Trainingspläne meine Gesundheitsdaten verarbeitet werden. <info>Mehr Informationen</info>",
-    "errorInvalidMailAdressTitle": "Ungültige E-Mail Adresse",
-    "errorInvalidMailAdressMsg": "Bitte gib eine valide E-Mail Adresse an.",
-    "errorMessageTooManyRequests": "Zu viele Anfragen. Bitte warte einen Moment und versuche es erneut.",
-    "errorTitleAcceptPrivacyInfo": "AGBs akzeptieren",
-    "errorMessageAcceptPrivacyInfo": "Bitte akzeptiere unsere AGBs und Datenschutzbestimmungen.",
-    "errorMessageAcceptHealth": "Bitte erlaube uns, deine Gesundheitsdaten für personalisierte Trainingspläne zu verarbeiten.",
-    "errorMessageAcceptAnalytics": "Bitte stimme zu, durch das Teilen von Nutzungsdaten zur Verbesserung der App beizutragen.",
-    "invalidEmail": "Bitte gib eine gültige E-Mail Adresse an!",
-    "errorMessageNoInternetConnection": "Für die Registrierung benötigst du eine stabile Internetverbindung.\\n\\nBitte versuche es erneut, wenn deine Verbindung stabil ist.",
-    "errorUnknownMsgRetry": "Bitte versuche es noch einmal oder kontaktiere uns unter service@sports-athletic.com. Häufig hilft es auch die App neu zu installieren.\\n\\nVielen Dank",
-    "alertErrorTitle": "Fehler",
-    "alertAnErrorOccuredTitle": "Ein Fehler ist aufgetreten.",
+    "invalidVerificationCode": "Der Code ist falsch oder abgelaufen. Gib ihn noch einmal ein oder fordere einen neuen Code an.",
+    "anonymisedDataUse": "Ich stimme zu, dass ich Nutzungsdaten teile, um die App zu verbessern.",
+    "privacyFull": "Ich stimme den <agb>Allgemeinen Geschäftsbedingungen (AGB)</agb> und den <privacy>Datenschutzbestimmungen</privacy> von Sports Athletic zu.",
+    "privacySimple": "Ich stimme den <privacy>Datenschutzbestimmungen</privacy> von Sports Athletic zu.",
+    "checkboxAnonymisedDataUse": "Zustimmen: Nutzungsdaten teilen, um die App zu verbessern",
+    "checkboxPrivacyFull": "Zustimmen: AGB und Datenschutzbestimmungen",
+    "checkboxPrivacySimple": "Zustimmen: Datenschutzbestimmungen",
+    "healthConsent": "Ich stimme zu, dass die App meine Gesundheitsdaten verarbeitet, um meine persönlichen Trainingspläne zu erstellen. <info>Mehr Informationen</info>",
+    "errorInvalidMailAdressTitle": "E-Mail-Adresse ungültig",
+    "errorInvalidMailAdressMsg": "Die E-Mail-Adresse ist ungültig. Prüfe sie auf Tippfehler und gib sie noch einmal ein.",
+    "errorMessageTooManyRequests": "Du hast es zu oft hintereinander versucht. Warte einen Moment und versuche es dann noch einmal.",
+    "errorTitleAcceptPrivacyInfo": "Zustimmung fehlt",
+    "errorMessageAcceptPrivacyInfo": "Ohne Zustimmung kannst du nicht weitermachen. Setze den Haken bei der Zustimmung zu den Bedingungen.",
+    "errorMessageAcceptHealth": "Ohne Zustimmung kann die App keinen Trainingsplan für dich erstellen. Setze den Haken bei den Gesundheitsdaten.",
+    "errorMessageAcceptAnalytics": "Ohne Zustimmung kannst du nicht weitermachen. Setze den Haken bei den Nutzungsdaten.",
+    "invalidEmail": "Die E-Mail-Adresse ist ungültig. Prüfe sie auf Tippfehler.",
+    "errorMessageNoInternetConnection": "Die App hat keine Internetverbindung. Du brauchst sie für die Registrierung.\n\nVerbinde dich mit dem Internet und versuche es noch einmal.",
+    "errorUnknownMsgRetry": "Die Registrierung hat nicht geklappt. Versuche es noch einmal.\n\nHilft das nicht, schreibe uns an {{email}}. Du kannst auch die App neu installieren.",
+    "errorUnknownMsgRetryNoEmail": "Die Registrierung hat nicht geklappt. Versuche es noch einmal.\n\nHilft das nicht, installiere die App neu.",
+    "alertErrorTitle": "Das hat nicht geklappt",
+    "alertAnErrorOccuredTitle": "Die App konnte das nicht abschließen. Versuche es noch einmal.",
     "logoutButton": "Abmelden",
     "logoutQuestionTitle": "Abmelden",
-    "logoutQuestionMessage": "Bist du sicher, dass du dich abmelden möchtest?",
-    "yesCaps": "JA",
-    "noCaps": "NEIN",
-    "noAccountYet": "Noch kein Konto?",
+    "logoutQuestionMessage": "Möchtest du dich abmelden?",
     "register": "Registrieren",
-    "initializing": "Initialisierung",
+    "initializing": "Die App startet",
     "webContent": "Webinhalt",
     "consentTitle": "Datenschutz",
-    "consentSubtitle": "Um die App weiter zu nutzen, akzeptiere bitte unsere Datenschutzbestimmungen.",
+    "consentSubtitle": "Bevor du die App weiter nutzt, musst du den Datenschutzbestimmungen zustimmen.",
     "consentAccept": "Weiter",
-    "errorMessageConsentSaveFailed": "Deine Einwilligung konnte nicht gespeichert werden. Bitte prüfe deine Verbindung und versuche es erneut."
+    "errorMessageConsentSaveFailed": "Die App konnte deine Zustimmung nicht speichern. Prüfe deine Internetverbindung und versuche es noch einmal."
   },
   "sports": {
-    "HANDBALL_SPORT": "Handball",
-    "FOOTBALL_SPORT": "Fußball",
-    "VOLLEYBALL_SPORT": "Volleyball",
-    "BASKETBALL_SPORT": "Basketball",
-    "ICE_HOCKEY_SPORT": "Eishockey",
-    "HOCKEY_SPORT": "Hockey",
-    "AMERICAN_FOOTBALL_SPORT": "American Football",
-    "RUGBY_SPORT": "Rugby",
-    "OTHER_SPORT": "Allgemeine Athletik"
+    "SPORT_HANDBALL": "Handball",
+    "SPORT_FOOTBALL": "Fußball",
+    "SPORT_VOLLEYBALL": "Volleyball",
+    "SPORT_BASKETBALL": "Basketball",
+    "SPORT_ICE_HOCKEY": "Eishockey",
+    "SPORT_HOCKEY": "Hockey",
+    "SPORT_AMERICAN_FOOTBALL": "American Football",
+    "SPORT_RUGBY": "Rugby",
+    "SPORT_OTHER": "Allgemeine Athletik"
   },
   "more": {
     "title": "Profil",
+    "linkError": {
+      "title": "Der Link ließ sich nicht öffnen",
+      "message": "Die App konnte den Link nicht öffnen. Prüfe, ob dein Gerät einen Browser hat, und versuche es noch einmal.",
+      "mailMessage": "Die App konnte kein E-Mail-Programm öffnen. Schreibe uns an {{email}}."
+    },
     "myProfile": "Mein Profil",
     "mySport": "Meine Sportart",
     "myEquipment": "Meine Ausrüstung",
     "myTrainingData": "Meine Trainingsdaten",
     "startNewTestWorkout": "Krafttest starten",
     "enterTestManually": "Krafttestergebnisse eingeben",
-    "technicalVideos": "Technikvideos",
+    "introductionVideos": "Einführungsvideos",
+    "introVideosTrainers": "Einführungsvideos für Trainer*innen",
+    "introVideosPlayers": "Einführungsvideos für Spieler*innen",
+    "consentU16": "Einwilligungserklärung U16",
+    "feedbackReport": "Bericht für Fehler und Änderungswünsche",
+    "survey": "Umfrage",
     "agb": "AGB",
     "privacy": "Datenschutz",
     "notificationsSettings": "Benachrichtigungseinstellungen",
@@ -536,39 +693,134 @@
       "settings": "Nachrichten-Einstellungen",
       "settingsTitle": "Erhalte Benachrichtigungen",
       "settingsText": "Damit ich kein Training verpasse, möchte ich an meinen Trainingstagen mit einer Nachricht daran erinnert werden.",
-      "systemSettingsTitle": "Berechtigungen für Notifications nicht vorhanden",
+      "systemSettingsTitle": "Benachrichtigungen sind nicht erlaubt",
       "systemSettingsButtonText": "Zu den Systemeinstellungen",
-      "systemSettingsText": "Ändere deine Notification-Preferenzen in den Systemeinstellungen"
+      "systemSettingsText": "Ändere die Einstellungen für Benachrichtigungen in den Systemeinstellungen"
     },
     "contact": "Kontakt",
     "imprint": "Impressum",
+    "a11yStatement": "Erklärung zur Barrierefreiheit",
+    "a11yFeedback": "Barriere melden",
+    "glossary": {
+      "menuItem": "Begriffe",
+      "title": "Begriffe",
+      "intro": "Hier erklären wir Wörter aus der App in einfachen Worten.",
+      "terms": {
+        "anamnesis": {
+          "term": "Anamnese",
+          "explanation": "Das sind die Fragen am Anfang. Du sagst uns zum Beispiel deine Sportart, dein Level und ob du Schmerzen hast."
+        },
+        "fitnessLevel": {
+          "term": "Fitnesslevel",
+          "explanation": "Das zeigt, wie fit du bist: Anfänger, Fortgeschritten oder Profi. Du wählst es bei den Fragen am Anfang."
+        },
+        "seasonPhase": {
+          "term": "Saisonphase",
+          "explanation": "Das ist der Abschnitt deiner Saison: Pause, Vorbereitung oder Wettkampf. Die App passt dein Training daran an."
+        },
+        "trainingPlan": {
+          "term": "Trainingsplan",
+          "explanation": "Das ist dein Plan für mehrere Wochen. Die App erstellt ihn aus deinen Antworten."
+        },
+        "trainingDay": {
+          "term": "Trainingstag",
+          "explanation": "Das ist ein Wochentag, an dem du trainierst. Du legst fest, wie lange und wo."
+        },
+        "trainingPlace": {
+          "term": "Trainingsort",
+          "explanation": "Hier trainierst du: zu Hause, im Studio, in der Halle oder draußen. Die App wählt Übungen, die zu den Geräten passen."
+        },
+        "focusTraining": {
+          "term": "Fokus-Training",
+          "explanation": "Das ist ein kurzes Training von 10 bis 20 Minuten. Es ist unabhängig von deinem Plan und übt eine Sache, zum Beispiel stabile Beine."
+        },
+        "preventionTraining": {
+          "term": "Präventionstraining",
+          "explanation": "Das ist ein kurzes Training gegen deine Beschwerden, zum Beispiel am Knie oder an der Schulter. Es hilft dir, Verletzungen zu vermeiden."
+        },
+        "hypertrophy": {
+          "term": "Muskelaufbau",
+          "explanation": "Hier wachsen deine Muskeln. Du trainierst mit mittlerem Gewicht und mehr Wiederholungen."
+        },
+        "maxStrength": {
+          "term": "Maximalkraft",
+          "explanation": "Hier trainierst du mit schweren Gewichten und wenigen Wiederholungen. Das gibt es ab 16 Jahren für Fortgeschrittene und Profis."
+        },
+        "explosivePower": {
+          "term": "Schnellkraft",
+          "explanation": "Hier trainierst du schnelle und kräftige Bewegungen, zum Beispiel Sprünge."
+        },
+        "powerEndurance": {
+          "term": "Schnellkraftausdauer",
+          "explanation": "Hier machst du kräftige Bewegungen besonders oft hintereinander. Du hältst die Kraft länger durch."
+        },
+        "warmUp": {
+          "term": "Warm-Up",
+          "explanation": "So wärmst du dich zu Beginn auf. Dein Körper wird warm und bereit für das Training."
+        },
+        "coolDown": {
+          "term": "Cool-Down",
+          "explanation": "Das ist das Dehnen am Ende. Dein Körper beruhigt sich wieder."
+        },
+        "mobility": {
+          "term": "Mobilität",
+          "explanation": "Das sind Übungen für bewegliche Gelenke. Du kannst dich danach freier bewegen."
+        },
+        "foamRoller": {
+          "term": "Faszienrolle",
+          "explanation": "Mit der Rolle oder einem Ball massierst du deine Muskeln selbst. Das löst Verspannungen."
+        },
+        "legAxisStability": {
+          "term": "Beinachsenstabilität",
+          "explanation": "Das ist die Kontrolle über deine Beine bei Sprüngen und Landungen. Deine Knie bleiben stabil."
+        },
+        "fullBodyStability": {
+          "term": "Ganzkörperstabilität",
+          "explanation": "Das sind Übungen für Rumpf und ganzen Körper. Du stehst und bewegst dich sicherer."
+        },
+        "repetition": {
+          "term": "Wiederholung",
+          "explanation": "Du machst die Bewegung einmal. Zum Beispiel ist eine Kniebeuge eine Wiederholung."
+        },
+        "set": {
+          "term": "Satz",
+          "explanation": "Das ist eine Runde einer Übung, mit mehreren Wiederholungen oder fester Zeit. Danach machst du Pause."
+        },
+        "muscleSoreness": {
+          "term": "Muskelkater",
+          "explanation": "Deine Muskeln tun nach dem Training weh. Du markierst die Stellen vor dem Training, die Markierung gilt 24 Stunden."
+        },
+        "strengthTest": {
+          "term": "Krafttest",
+          "explanation": "Du hebst ein Gewicht so oft wie möglich, und die App schätzt daraus deine größte Kraft. Den Test gibt es ab 16 Jahren."
+        }
+      }
+    },
     "thirdPartyNotices": {
       "menuItem": "Open-Source-Lizenzen",
       "title": "Open-Source-Lizenzen",
       "intro": "Diese App enthält die folgende Open-Source-Software.",
       "versionAndLicense": "{{version}} · {{license}}"
     },
-    "deleteUser": "Nutzer löschen",
+    "deleteUser": "Konto löschen",
     "logout": "Abmelden",
     "testPersonas": "Test Personas",
-    "trainingPlans": "Trainingspläne",
-    "exercises": "Übungen",
-    "deleteQuestionTitle": "Nutzer löschen?",
-    "deleteQuestionMessage": "Bist du sicher, dass du deinen Account unwiderruflich löschen möchtest?",
+    "deleteQuestionTitle": "Konto löschen?",
+    "deleteQuestionMessage": "Bist du sicher, dass du dein Konto unwiderruflich löschen möchtest?",
     "logoutQuestionTitle": "Abmelden?",
     "logoutQuestionMessage": "Bist du sicher, dass du dich abmelden möchtest?",
-    "deleteFailed": "Löschen fehlgeschlagen",
-    "logoutFailed": "Abmelden fehlgeschlagen",
+    "deleteFailed": "Die App konnte dein Konto nicht löschen. Prüfe deine Internetverbindung und versuche es noch einmal.",
+    "logoutFailed": "Die App konnte dich nicht abmelden. Versuche es noch einmal.",
     "loggingOut": "Melde ab...",
     "deletingAccount": "Konto wird gelöscht...",
-    "loadingTutorials": "Lade Technikvideos...",
-    "tutorialVideoAlt": "{{title}} Technikvideo",
+    "tutorialVideoAlt": "{{title}} Einführungsvideo",
     "imageAlt": {
       "trainingData": "Meine Trainingsdaten Icon",
       "powerTest": "Krafttest Icon"
     },
     "joinTeam": {
       "menuItem": "Teamverwaltung",
+      "trainerAccess": "Zugang für Trainer*innen",
       "title": "Teamverwaltung",
       "yourTeams": "Deine Teams",
       "noTeams": "Du bist noch kein Mitglied eines Teams.",
@@ -577,26 +829,109 @@
       "leaveConfirmMessage": "Möchtest du {{teamName}} wirklich verlassen?",
       "leaveConfirmButton": "Verlassen",
       "leaveErrorNotMember": "Du bist kein Mitglied dieses Teams.",
-      "leaveErrorNotFound": "Team nicht gefunden.",
-      "leaveErrorOwner": "Der Teaminhaber kann das Team nicht verlassen.",
+      "leaveErrorNotFound": "Die App hat dieses Team nicht gefunden. Versuche es später noch einmal.",
+      "leaveErrorOwner": "Du bist Eigentümer*in dieses Teams. Teameigentümer*innen können ein Team nicht verlassen.",
       "joinSection": "Team beitreten",
       "codeLabel": "Einladungscode",
       "codePlaceholder": "______",
       "submit": "Beitreten",
       "successMessage": "Du bist erfolgreich {{teamName}} beigetreten!",
-      "errorInvalidCode": "Ungültiger Einladungscode.",
+      "errorInvalidCode": "Den Einladungscode gibt es nicht. Prüfe den Code und gib ihn noch einmal ein.",
       "errorAlreadyMember": "Du bist bereits Mitglied dieses Teams.",
-      "errorExpired": "Dieser Einladungscode ist abgelaufen.",
-      "errorInactive": "Dieser Einladungscode ist nicht mehr aktiv.",
-      "errorMaxUses": "Dieser Einladungscode hat die maximale Anzahl an Verwendungen erreicht.",
-      "errorGeneric": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+      "errorExpired": "Der Einladungscode ist abgelaufen. Bitte die Person, die dich eingeladen hat, um einen neuen Code.",
+      "errorInactive": "Der Einladungscode gilt nicht mehr. Bitte die Person, die dich eingeladen hat, um einen neuen Code.",
+      "errorMaxUses": "Zu viele Personen haben den Einladungscode schon benutzt. Bitte die Person, die dich eingeladen hat, um einen neuen Code.",
+      "errorGeneric": "Die App konnte das nicht abschließen. Versuche es noch einmal."
+    },
+    "teamInfo": {
+      "title": "Teaminfo",
+      "openHint": "Öffnet die Teamseite",
+      "guidanceTitle": "Hinweise deines Trainers",
+      "weeklyTargetTitle": "Wochenziel",
+      "weeklyTarget_one": "{{count}} Trainingstag pro Woche",
+      "weeklyTarget_other": "{{count}} Trainingstage pro Woche",
+      "noGuidance": "Dein Trainer hat für dieses Team noch keine Hinweise hinterlegt.",
+      "loadError": "Die App konnte dieses Team nicht laden. Prüfe deine Verbindung und versuche es erneut.",
+      "retry": "Erneut versuchen",
+      "notMember": "Du bist kein Mitglied dieses Teams mehr."
+    },
+    "performanceTests": {
+      "menuItem": "Leistungstests",
+      "description": "Die Referenzwerte für deine Sportart, deine Position und dein Alter.",
+      "title": "Leistungstests",
+      "reference": "Referenz {{start}} bis {{end}} {{unit}}",
+      "noReference": "Keine Referenz für deine Trainingsstufe",
+      "empty": "Für deine Sportart gibt es noch keine Leistungstests.",
+      "notFound": "Diesen Leistungstest gibt es nicht.",
+      "loadError": "Die App konnte die Leistungstests nicht laden. Prüfe deine Verbindung und versuche es erneut.",
+      "noValue": "Kein Wert",
+      "latestValue": "Letzter Wert",
+      "yourValues": "Deine Werte",
+      "noValuesYet": "Du hast noch keinen Wert eingetragen. Trage unten deinen ersten Wert ein.",
+      "addValue": "Wert hinzufügen",
+      "value": "Wert",
+      "valueLabel": "Wert in {{unit}}",
+      "bodyWeight": "Körpergewicht: {{weight}} kg",
+      "liftedWeight": "Bewegtes Gewicht",
+      "liftedWeightLabel": "Bewegtes Gewicht in kg",
+      "weightUnit": "kg",
+      "entryMode": "Eingabe",
+      "dateLabel": "Datum",
+      "save": "Speichern",
+      "invalidValue": "Gib eine Zahl ab 0 ein, zum Beispiel 8,1.",
+      "invalidDate": "Das Datum darf nicht in der Zukunft liegen.",
+      "legendValues": "Deine Werte",
+      "legendRange": "Referenzbereich",
+      "chartSummary_one": "Liniendiagramm mit {{count}} Wert im Zeitverlauf",
+      "chartSummary_other": "Liniendiagramm mit {{count}} Werten im Zeitverlauf",
+      "allCategories": "Alle Kategorien",
+      "categoryFilter": "Nach Kategorie filtern",
+      "categories": {
+        "SPEED": "Schnelligkeit",
+        "EXPLOSIVE_POWER": "Schnellkraft",
+        "MAXIMUM_STRENGTH": "Maximalkraft",
+        "ENDURANCE": "Ausdauer"
+      },
+      "status": {
+        "IN_RANGE": "im Bereich",
+        "BELOW_RANGE": "unter dem Bereich",
+        "ABOVE_RANGE": "über dem Bereich"
+      },
+      "export": {
+        "label": "Leistungstest-Ergebnisse als CSV herunterladen",
+        "noResults": "Du hast noch kein Leistungstest-Ergebnis eingetragen.",
+        "headers": {
+          "date": "Datum",
+          "sport": "Sportart",
+          "test": "Test",
+          "value": "Wert",
+          "unit": "Einheit"
+        }
+      }
+    },
+    "account": {
+      "menuItem": "Konto",
+      "title": "Konto",
+      "dataExport": {
+        "title": "Datenexport",
+        "intro": "Lade eine Kopie aller Daten, die der Server über dich speichert, als JSON-Datei herunter.",
+        "download": "Meine Daten herunterladen"
+      }
+    }
+  },
+  "performanceTests": {
+    "trainingStages": {
+      "FOUNDATION_TRAINING": "Grundlagentraining",
+      "BUILD_UP_TRAINING_1": "Aufbautraining 1",
+      "BUILD_UP_TRAINING_2": "Aufbautraining 2",
+      "TRANSITION_TRAINING": "Anschlusstraining"
     }
   },
   "muscles": {
     "ABDUCTORS_LEFT": "linker äußerer Oberschenkel",
     "ABDUCTORS_RIGHT": "rechter äußerer Oberschenkel",
     "ABDUCTORS": "äußerer Oberschenkel",
-    "OUTER_THIGH_REAR_LEFT": "linker äußer hinterer Oberschenkel",
+    "OUTER_THIGH_REAR_LEFT": "linker äußerer hinterer Oberschenkel",
     "OUTER_THIGH_REAR_RIGHT": "rechter äußerer hinterer Oberschenkel",
     "TRICEPS": "Armstrecker",
     "TRICEPS_LEFT": "linker Armstrecker",
@@ -689,11 +1024,10 @@
     "UPPER_BODY": "Oberkörper",
     "LOWER_BODY": "Unterkörper",
     "FULL_BODY": "Ganzkörper",
-    "CORE": "Core"
+    "CORE": "Rumpf"
   },
   "equipment": {
     "title": "Ausrüstung",
-    "trainingLocation": "Trainingsort",
     "coachMessage": "Verrate mir, welche Trainingsgeräte du zur Verfügung hast, damit ich deine Übungen entsprechend auswählen kann.",
     "equipmentAtHome": "Ausrüstung zu Hause",
     "equipmentAtStudio": "Ausrüstung im Fitnessstudio",
@@ -703,7 +1037,7 @@
     "xPieces": "{{count}} Stück",
     "leavePageQuestion": "Seite verlassen?",
     "changesWillBeLost": "Deine Änderungen gehen verloren",
-    "planWillBeUpdated": "Dein Plan wird aktualisiert",
+    "planWillBeUpdated": "Die App aktualisiert deinen Plan",
     "leave": "Verlassen",
     "abort": "Abbrechen",
     "items": {
@@ -757,12 +1091,12 @@
       "MARKERS": "Hütchen/Pylonen",
       "HURDELS": "Hürden",
       "HURDELS_TALL": "Hohe Hürden",
-      "MINIBANDS_WEAK": "Leichte Minibänder",
-      "MINIBANDS_NORMAL": "Normale Minibänder",
-      "MINIBANDS_STRONG": "Starke Minibänder",
-      "MINIBANDS_SUPER": "Superstarke Minibänder",
-      "TUBE": "Tube",
-      "MINIBAND": "Miniband",
+      "MINIBANDS_WEAK": "Leichte kleine Widerstandsbänder",
+      "MINIBANDS_NORMAL": "Normale kleine Widerstandsbänder",
+      "MINIBANDS_STRONG": "Starke kleine Widerstandsbänder",
+      "MINIBANDS_SUPER": "Superstarke kleine Widerstandsbänder",
+      "TUBE": "Widerstandsband mit Griffen",
+      "MINIBAND": "Kleines Widerstandsband",
       "TRACK": "Laufstrecke",
       "AREA": "Lauffläche"
     }
@@ -771,7 +1105,41 @@
     "screenTitle": "Auswertung",
     "tabs": {
       "workouts": "Training",
-      "powerTest": "Krafttest"
+      "powerTest": "Krafttest",
+      "label": "Ansicht der Auswertung"
+    },
+    "export": {
+      "label": "Auswertung als CSV herunterladen",
+      "headers": {
+        "workoutId": "Workout-ID",
+        "date": "Datum",
+        "exerciseId": "Übungs-ID",
+        "exercise": "Übung",
+        "skill": "Skill",
+        "set": "Satz",
+        "setCount": "Sätze",
+        "repetitions": "Wiederholungen",
+        "weightKg": "Gewicht (kg)",
+        "weightType": "Gewichtsart",
+        "weightPercentFMax": "Gewicht (% F-Max)",
+        "durationSeconds": "Dauer (s)",
+        "heightCm": "Höhe (cm)",
+        "difficulty": "Schwierigkeit",
+        "squat": "Kniebeuge (kg)",
+        "deadlift": "Kreuzheben (kg)",
+        "benchPress": "Bankdrücken (kg)",
+        "rowing": "Rudern (kg)",
+        "shoulderPress": "Schulterdrücken (kg)"
+      },
+      "weightType": {
+        "perDumbbell": "Pro Kurzhantel",
+        "total": "Gesamt"
+      },
+      "difficulty": {
+        "tooEasy": "Zu einfach",
+        "tooHard": "Zu schwer",
+        "succeeded": "Passend"
+      }
     },
     "powerTest": {
       "title": "Krafttest",
@@ -788,6 +1156,7 @@
       "legendShoulderPress": "Schulterdrücken",
       "startNewTest": "Krafttest starten",
       "enterManually": "Krafttestergebnisse eingeben",
+      "showPerformanceTests": "Leistungstests anzeigen",
       "toggleEntry": "Testergebnis für {{date}} umschalten",
       "squad": "Kniebeuge",
       "deadlift": "Kreuzheben",
@@ -804,13 +1173,27 @@
         "year": "Letztes Jahr",
         "total": "Gesamt"
       },
+      "scalesShort": {
+        "week": "Woche",
+        "month": "Monat",
+        "year": "Jahr",
+        "total": "Gesamt"
+      },
+      "scalesLabel": "Zeitraum",
       "noWorkoutYet": "Keine Trainings bisher",
-      "recentWorkouts": "Letzte Workouts",
+      "recentWorkouts": "Letzte Trainings",
+      "workoutTitle": "{{date}} · {{time}}",
+      "workoutLine": {
+        "exercises_one": "{{count}} Übung",
+        "exercises_other": "{{count}} Übungen",
+        "points": "{{count}} Pkt.",
+        "summary": "{{duration}}, {{exercises}}, {{points}}, {{weight}}"
+      },
       "testWorkout": "Krafttest",
       "summary": {
         "duration": "Dauer",
         "durationAlt": "Dauer-Symbol",
-        "count": "Übungszahl",
+        "count": "Übungen",
         "countAlt": "Übungszahl-Symbol",
         "xp": "Punkte",
         "xpAlt": "Punkte-Symbol",
@@ -823,7 +1206,8 @@
         "CARDIO": "Ausdauer",
         "STABILITY": "Stabilität",
         "WARMUP": "Aufwärmen",
-        "SWR": "Kraft"
+        "SWR": "Kraft",
+        "summary": "Fähigkeitsprofil: {{values}}"
       }
     }
   },
@@ -840,12 +1224,12 @@
     },
     "height": {
       "title": "Größe (cm)",
-      "description": "Deine Körpergröße hat Einfluss auf die Übungsauswahl.",
+      "description": "Die App wählt Übungen passend zu deiner Größe.",
       "placeholder": "175"
     },
     "weight": {
       "title": "Gewicht (kg)",
-      "description": "Auch dein Gewicht beeinflusst die Übungsauswahl.",
+      "description": "Die App wählt Übungen auch passend zu deinem Gewicht.",
       "placeholder": "75"
     },
     "position": {
@@ -854,21 +1238,26 @@
       "options": {
         "field": "Feldspieler/in",
         "goal": "Tor",
-        "other": "sonstige",
+        "other": "Sonstige",
         "backcourt": "Rückraum",
         "wing": "Außen",
         "pivot": "Kreis",
         "goalkeeper": "Tor",
-        "referee": "Schiri"
+        "referee": "Schiedsrichter/in"
       }
     },
     "fitnessLevel": {
       "title": "Fitnesslevel",
-      "description": "Wie oft machst du Krafttraining zusätzlich zum Mannschaftstraining?\n\nAnfänger: Selten\n\nFortgeschrittener: Seit über 6 Monaten mindestens 1x pro Woche\n\nProfi: Seit 1,5 Jahren mindestens 2x pro Woche",
+      "description": "Wie oft machst du Krafttraining zusätzlich zum Mannschaftstraining?",
       "options": {
         "beginner": "Anfänger",
         "advanced": "Fortgeschrittener",
         "professional": "Profi"
+      },
+      "optionDescriptions": {
+        "beginner": "Selten",
+        "advanced": "Seit über 6 Monaten mindestens 1-mal pro Woche",
+        "professional": "Seit 1,5 Jahren mindestens 2-mal pro Woche"
       }
     },
     "pain": {

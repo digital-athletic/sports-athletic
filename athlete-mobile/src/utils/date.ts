@@ -13,6 +13,8 @@
  * in the user's local context.
  */
 
+import { SharedConstants } from "@/constants/sharedConstants";
+
 /** ISO 8601 date string format (YYYY-MM-DD) */
 export type ISODateString = string;
 
@@ -79,31 +81,68 @@ export const addDays = (date: Date, days: number): Date => {
 };
 
 /**
- * Calculates age in years from an ISO 8601 birthday string.
- * @returns Age in years, or null if the birthday is invalid
+ * Calculates the age in years the person born on the birthday has on the given date.
+ * @returns Age in years, or null if the birthday or the date is invalid
  */
-export const calculateAgeFromBirthday = (
+export const ageOnDate = (
   birthday: ISODateString,
+  date: ISODateString,
 ): number | null => {
-  if (!isISODate(birthday)) {
+  if (!isISODate(birthday) || !isISODate(date)) {
     return null;
   }
 
   const birthDate = ISODateToDate(birthday);
-  const today = new Date();
+  const onDate = ISODateToDate(date);
 
-  let age = today.getFullYear() - birthDate.getFullYear();
-  const monthDiff = today.getMonth() - birthDate.getMonth();
+  let age = onDate.getFullYear() - birthDate.getFullYear();
+  const monthDiff = onDate.getMonth() - birthDate.getMonth();
 
   if (
     monthDiff < 0 ||
-    (monthDiff === 0 && today.getDate() < birthDate.getDate())
+    (monthDiff === 0 && onDate.getDate() < birthDate.getDate())
   ) {
     age--;
   }
 
   return age;
 };
+
+/**
+ * Calculates age in years from an ISO 8601 birthday string.
+ * @returns Age in years, or null if the birthday is invalid
+ */
+export const calculateAgeFromBirthday = (
+  birthday: ISODateString,
+): number | null => ageOnDate(birthday, formatDateToISO(new Date()));
+
+/**
+ * Returns the date on which an athlete born on the birthday reaches the age.
+ * A 29 February birthday falls on 1 March in a common year.
+ */
+export const dateOfAge = (
+  birthday: ISODateString,
+  age: number,
+): ISODateString => {
+  const date = ISODateToDate(birthday);
+  // setFullYear rolls an impossible 29 February over to 1 March
+  date.setFullYear(date.getFullYear() + age);
+  return formatDateToISO(date);
+};
+
+/**
+ * Counts the calendar days from one date to another, negative when the second
+ * date comes first.
+ */
+export const daysBetweenISODates = (
+  from: ISODateString,
+  to: ISODateString,
+): number =>
+  // A local day across a daylight saving change lasts 23 or 25 hours, so round to whole days
+  Math.round(
+    (ISODateToDate(to).getTime() - ISODateToDate(from).getTime()) /
+      SharedConstants.TIME_IN_MS.DAY,
+  );
 
 /**
  * Converts a Date to HH:mm format (24-hour).
@@ -113,6 +152,23 @@ export const dateToHHMM = (date: Date): string => {
   const minutes = String(date.getMinutes()).padStart(2, "0");
   return `${hours}:${minutes}`;
 };
+
+/**
+ * Formats a number of seconds as mm:ss, e.g. 75 -> "01:15". Negative values show as "00:00".
+ */
+export const secondsToMMSS = (totalSeconds: number): string => {
+  const seconds = Math.max(0, Math.floor(totalSeconds));
+  return `${pad2(Math.floor(seconds / 60))}:${pad2(seconds % 60)}`;
+};
+
+/**
+ * Formats a planned duration in minutes, e.g. 1800 -> "30". A remainder of
+ * seconds shows as mm:ss, e.g. 630 -> "10:30".
+ */
+export const formatPlannedMinutes = (totalSeconds: number): string =>
+  totalSeconds % 60 === 0
+    ? String(totalSeconds / 60)
+    : secondsToMMSS(totalSeconds);
 
 /**
  * Creates a Date with today's date and the specified time (HH:mm format).

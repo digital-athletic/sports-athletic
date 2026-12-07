@@ -1,8 +1,12 @@
 import { TagGroups } from "@/constants/tagGroups";
+import { loadSkillCatalogEntry } from "@/data/loadSkillCatalog";
 import { areaToRegion } from "./exerciseUtils";
+import { getRegionsForPreventionSkills } from "./preventionUtils";
 import { WorkoutConstants } from "@/constants/workoutConstants";
 import type { SkillTreesState } from "@/data/skillTreeRegistry";
 import type { ExerciseType } from "@/schemas/exercise.schema";
+import type { SkillCode } from "@/schemas/generator.schema";
+import type { FocusArea } from "@/schemas/sync.schema";
 import type {
   SkillBranchType,
   SkillTreeType,
@@ -10,8 +14,18 @@ import type {
 import type { UserExerciseBranchDataType } from "@/store/exerciseProgressStore";
 import { getTagValues } from "../../../utils/tagUtils";
 import { TemporalDataType } from "../models/TemporalData";
-import type { FocusArea } from "../models/Training";
 import { hasWeights } from "./equipmentUtils";
+
+const keepBranchesWithLevels = (tree: SkillTreeType): SkillTreeType =>
+  Object.keys(tree).reduce<SkillTreeType>((acc, branchId) => {
+    if (
+      tree[branchId].levels &&
+      Object.keys(tree[branchId].levels).length > 0
+    ) {
+      acc[branchId] = tree[branchId];
+    }
+    return acc;
+  }, {});
 
 /**
  * Gets the appropriate skill tree based on skill and context
@@ -21,7 +35,6 @@ export function getSkillTree(
   skill: string,
   prevSkills: string[] = [],
   hasWeightsFlag: boolean = false,
-  isShortWorkout?: boolean,
   temporalData?: TemporalDataType[],
   replacementCount?: number,
 ): SkillTreeType {
@@ -39,6 +52,22 @@ export function getSkillTree(
       result = skillTrees["PLYO"];
       break;
 
+    // plyometric intensities are tags inside the PLYO tree; medium and low are one category
+    case "PLYO_HIGH":
+    case "PLYO_MEDIUM":
+    case "PLYO_LOW": {
+      const intensityTags =
+        skill === "PLYO_HIGH"
+          ? ["SKILL_PLYO_HIGH"]
+          : ["SKILL_PLYO_MEDIUM", "SKILL_PLYO_LOW"];
+      result = Object.fromEntries(
+        Object.entries(skillTrees["PLYO"] ?? {}).filter(([, branch]) =>
+          branch.tags.some((tag) => intensityTags.includes(tag)),
+        ),
+      );
+      break;
+    }
+
     case "PREVKNEE":
     case "PREVSHOULDER":
     case "PREVANKLE":
@@ -47,12 +76,6 @@ export function getSkillTree(
       let prevSkillTree = hasWeightsFlag
         ? skillTrees["PREV"]
         : skillTrees["PREVKG"];
-      if (isShortWorkout) {
-        prevSkillTree = {
-          ...skillTrees["PREV"],
-          ...skillTrees["PREVKG"],
-        };
-      }
       if (temporalData && replacementCount) {
         if (prevSkills.length > 0) {
           const prevRegion = getRegionsForPreventionSkills([skill]);
@@ -257,21 +280,7 @@ export function getSkillTree(
     result = {};
   }
 
-  // Remove branches without levels
-  const filtered = Object.keys(result).reduce<SkillTreeType>(
-    (acc, branchId) => {
-      if (
-        result[branchId].levels &&
-        Object.keys(result[branchId].levels).length > 0
-      ) {
-        acc[branchId] = result[branchId];
-      }
-      return acc;
-    },
-    {},
-  );
-
-  return filtered;
+  return keepBranchesWithLevels(result);
 }
 
 /**
@@ -355,6 +364,57 @@ export function getBranchIdsByNames(
 }
 
 /**
+ * Maps the user's fitness level to the branch entry level.
+ */
+export function getEntryLevel(userLevel: string): number {
+  if (userLevel === "PROFESSIONAL") {
+    return 3;
+  }
+  if (userLevel === "ADVANCED") {
+    return 2;
+  }
+  return 1; // BEGINNER
+}
+
+/**
+ * Resolves the branch level from the stored branch level, otherwise from the
+ * entry level of the user's fitness level, falling back downward.
+ */
+export function resolveBranchLevel(
+  branchData: SkillBranchType,
+  userLevel: string,
+  userBranchData?: UserExerciseBranchDataType | null,
+): number | null {
+  if (userBranchData?.level && branchData.levels[userBranchData.level]) {
+    return userBranchData.level;
+  }
+
+  for (let level = getEntryLevel(userLevel); level > 0; level--) {
+    if (branchData.levels[level]) {
+      return level;
+    }
+  }
+  return null;
+}
+
+/**
+ * Resolves the exercise ID of a branch at its resolved level.
+ */
+export function resolveBranchExerciseId(
+  branchData: SkillBranchType,
+  userLevel: string,
+  userBranchData?: UserExerciseBranchDataType | null,
+): string | null {
+  const level = resolveBranchLevel(branchData, userLevel, userBranchData);
+  if (level === null) {
+    return null;
+  }
+  const levelData: { exerciseId?: string; id?: string } =
+    branchData.levels[level];
+  return levelData.exerciseId || levelData.id || null;
+}
+
+/**
  * Gets the appropriate exercise from a skill branch based on user level/progress
  */
 export function getUserExerciseFromBranch(
@@ -364,31 +424,11 @@ export function getUserExerciseFromBranch(
   userBranchData?: UserExerciseBranchDataType | null,
   log = false,
 ): ExerciseType | null {
-  let exerciseId: string | null = null;
-
-  // First try user's specific progress level
-  if (userBranchData?.level && branchData.levels[userBranchData.level]) {
-    const levelData = branchData.levels[userBranchData.level] as any;
-    exerciseId = levelData.exerciseId ? levelData.exerciseId : levelData.id;
-  } else {
-    // Fall back to user's general skill level
-    let level = 1; // BEGINNER
-    if (userLevel === "ADVANCED") {
-      level = 2;
-    }
-    if (userLevel === "PROFESSIONAL") {
-      level = 3;
-    }
-
-    // Use most specific available level
-    for (; level > 0; level--) {
-      if (branchData.levels[level]) {
-        const levelData = branchData.levels[level] as any;
-        exerciseId = levelData.exerciseId ? levelData.exerciseId : levelData.id;
-        break;
-      }
-    }
-  }
+  const exerciseId = resolveBranchExerciseId(
+    branchData,
+    userLevel,
+    userBranchData,
+  );
 
   if (exerciseId === null) {
     if (log) {
@@ -428,40 +468,12 @@ export function getNextTypeFiltered<T extends { tags: string[] }>(
 }
 
 /**
- * Returns regions for given prevention skills
- */
-function getRegionsForPreventionSkills(preventionSkills: string[]): string[] {
-  let prevRegions: string[] = [];
-  for (const skill of preventionSkills) {
-    switch (skill) {
-      case "PREVANKLE":
-        prevRegions = prevRegions.concat(["ANKLE"]);
-        break;
-      case "PREVKNEE":
-        prevRegions = prevRegions.concat(["KNEE", "HIP", "KNEE_HIP"]);
-        break;
-      case "PREVSHOULDER":
-        prevRegions = prevRegions.concat(["SHOULDER"]);
-        break;
-      case "PREVSPINE":
-        prevRegions = prevRegions.concat(["SPINE"]);
-        break;
-      case "PREVWRIST":
-        prevRegions = prevRegions.concat(["WRIST", "ELBOW", "WRIST_ELBOW"]);
-        break;
-    }
-  }
-  return prevRegions;
-}
-
-/**
  * Filters branches by soreness/temporal data
  */
 function filterBySoreness(
   branches: SkillTreeType,
   temporalData: TemporalDataType[] | undefined,
   skill: string,
-  isShortWorkout = false,
 ): { keep: SkillTreeType; replace: string[] } {
   if (
     !temporalData ||
@@ -475,32 +487,6 @@ function filterBySoreness(
   }
 
   const areas = getAreasFor(temporalData.map((entry) => entry.tag));
-
-  if (isShortWorkout && isPreventionSkill(skill)) {
-    let soreInArea = false;
-    switch (skill) {
-      case "PREVSHOULDER":
-      case "PREVWRIST":
-        soreInArea = areas.includes("upperBody");
-        break;
-      case "PREVSPINE":
-        soreInArea = areas.includes("core");
-        break;
-      case "PREVKNEE":
-      case "PREVANKLE":
-        soreInArea = areas.includes("lowerBody");
-        break;
-      default:
-        break;
-    }
-    if (soreInArea) {
-      throw {
-        type: "TOO_MUCH_SORENESS",
-        subtype: "PREV_SHORT_TRAINING_SORENESS",
-        params: areas.map(areaToRegion),
-      };
-    }
-  }
 
   if (areas.length > 1) {
     throw {
@@ -631,7 +617,8 @@ function getAreasFor(muscles: string[]): string[] {
  *
  * Handles:
  * - FocusArea pass-through (e.g., "MOBILITY" -> "MOBILITY")
- * - SkillCode conversion (e.g., "MOB" -> "MOBILITY")
+ * - Short workout template keys, by their focusArea (e.g., "MOB" -> "MOBILITY")
+ * - SkillCode conversion (e.g., "WUSPEZIAL" -> "WARMUP")
  * - Legacy SkillType (e.g., "FOAM_ROLLER" -> "MOBILITY")
  */
 export const mapSkillCodeToFocusArea = (
@@ -646,33 +633,22 @@ export const mapSkillCodeToFocusArea = (
     case "STABILITY":
     case "CARDIO":
       return skillCode;
+  }
 
-    // Prevention codes
-    case "PREV":
-    case "PREVKNEE":
-    case "PREVSHOULDER":
-    case "PREVWRIST":
-    case "PREVANKLE":
-    case "PREVSPINE":
-      return "PREVENTION";
+  const entry = loadSkillCatalogEntry(skillCode);
+  if (entry?.focusArea) return entry.focusArea;
 
-    // Warmup codes (including cooldown)
-    case "WU":
+  switch (skillCode) {
+    // Warmup codes
     case "WUPREV":
-    case "WUSPEZIAL":
     case "WUSKSA":
-    case "CD":
       return "WARMUP";
 
-    // Mobility codes (including foam roller)
-    case "MOB":
-    case "BR":
+    // Mobility codes
     case "FOAM_ROLLER":
       return "MOBILITY";
 
     // Stability codes
-    case "BAS":
-    case "GKS":
     case "GKSKG":
       return "STABILITY";
 
@@ -684,7 +660,7 @@ export const mapSkillCodeToFocusArea = (
     case "SK":
     case "SKKG":
     case "MAX":
-    case "MAX_KRAFT":
+    case "MAX_STRENGTH":
     case "main":
     case "PHASE":
     case "TEST":
@@ -707,7 +683,7 @@ export const mapSkillCodeToFocusArea = (
 
     // Non-focus skill types (excluded from radar chart)
     case "SUPPORT":
-    case "SCHNELLIGKEITSAUSDAUER_SPECIAL":
+    case "POWER_ENDURANCE_SPECIAL":
       return undefined;
 
     default:
@@ -715,7 +691,36 @@ export const mapSkillCodeToFocusArea = (
   }
 };
 
-const PREVENTION_PREFIX = "PREV";
+export const isPreventionTraining = (type: string): boolean =>
+  loadSkillCatalogEntry(type)?.focusArea === "PREVENTION";
 
-export const isPreventionSkill = (skill: string): boolean =>
-  skill.startsWith(PREVENTION_PREFIX);
+// Unlike getSkillTree, no name remapping: STABILITY without weights reads GKS, not GKSKG.
+export const readLiteralSkillTree = (
+  skillTrees: Record<string, SkillTreeType>,
+  name: string,
+): SkillTreeType =>
+  keepBranchesWithLevels(
+    Object.hasOwn(skillTrees, name) ? skillTrees[name] : {},
+  );
+
+export const getSkillBranchesForProgress = (
+  skillTrees: Record<string, SkillTreeType>,
+  skill: SkillCode,
+): SkillTreeType => {
+  const skillTree = loadSkillCatalogEntry(skill)?.skillTree;
+  const branches: SkillTreeType = {};
+  if (skillTree) {
+    const names = [...skillTree.withWeights, ...skillTree.withoutWeights];
+    for (const name of names) {
+      Object.assign(branches, readLiteralSkillTree(skillTrees, name));
+    }
+    return branches;
+  }
+  for (const hasWeightsFlag of [true, false]) {
+    Object.assign(
+      branches,
+      getSkillTree(skillTrees, skill, [], hasWeightsFlag),
+    );
+  }
+  return branches;
+};

@@ -66,8 +66,9 @@ flowchart TD
 | userWorkoutStore | `user-workout-storage` | Central domain entity: training config (sport, tags, season phase, max strength), the generated `trainingPlan`, and optional `temporalData` (expiring tags, e.g. soreness, that the generator uses to filter or replace branches). |
 | trainingScheduleStore | `training-schedule-storage` | 7 day entries (Mon-Sun): active flag, duration (`DurationMinutes`), and location. Feeds session count and length into the generator. |
 | placesStore | `places-storage` | Equipment lists for HOME, STUDIO, HALL, OUTSIDE. Equipment filters exercise selection during generation. |
-| exerciseProgressStore | `exercise-progress-storage` | Per-exercise data (reps, weight, feedback), per-branch level, cumulative totals, XP and derived level, and max-strength test history. |
+| exerciseProgressStore | `exercise-progress-storage` | Per-exercise data (reps, weight, feedback) per skill in `exerciseProgress`, per-branch level, cumulative totals, XP and derived level, and max-strength test history. `exerciseData` keeps one record per exercise from the skill that wrote it last; only the legacy generator reads it. Version 20 copied each `exerciseData` record into `exerciseProgress` under the skill it names. |
 | completedWorkoutsStore | `completed-workouts-storage` | Workout history with full exercise snapshots and pre-calculated aggregates, a lightweight `workoutsList` index, and archived training plans. |
+| customWorkoutsStore | `custom-workouts-storage` | AIWL templates keyed by app id. Imported templates have `teamId` null and exist only on the device. Team workouts have `teamId` set and copy the published `team_workouts` rows of the last sync that pass the import rules; drafts never reach the app. Each tap on the team tile replaces them. The athlete cannot delete team workouts; logout or leaving the team removes them. |
 | syncQueueStore | `sync-queue-storage` | Persistent queue of sync operations to Supabase with status, retry count (max 5), and a 500-item cap. |
 | trainingStore | `training-storage` | In-progress session: live exercise list, feedback, timers, active index. Cleared when the session finishes. (`src/features/training/`) |
 | userDataBackupStore | `user-data-backup-storage` | Per-user profile snapshots keyed by userId. Saved on logout, restored on next sign-in. |
@@ -82,6 +83,14 @@ Exercise and skill tree data are bundled JSON, loaded once per launch into modul
 |----------|------|--------|--------|
 | exerciseRegistry | `src/data/exerciseRegistry.ts` | `assets/.../Exercises.json` | `getExerciseById`, `getExercisesByTag`, `getAllExercises` |
 | skillTreeRegistry | `src/data/skillTreeRegistry.ts` | 27 files in `assets/.../skillTrees/` | `getSkillTree`, `getAllSkillTrees`, `getSkillTreeNames` |
+| loadSkillPriorities | `src/data/loadSkillPriorities.ts` | `assets/.../skillPriorities.json` | `loadSkillPriorities` |
+| loadMaxMinutes | `src/data/loadMaxMinutes.ts` | `assets/.../maxMinutes.json` | `loadMaxMinutes` |
+| loadStrengthTest | `src/data/loadStrengthTest.ts` | `assets/.../strengthTest.json` | `loadStrengthTest` |
+| loadDirections | `src/data/loadDirections.ts` | `assets/.../directions.json` | `loadDirections` |
+| loadRegionConfig | `src/data/loadRegionConfig.ts` | `assets/.../regions.json` | `loadRegionConfig(name)` |
+| loadIntensityConfig | `src/data/loadIntensityConfig.ts` | `assets/.../intensity.json` | `loadIntensityConfig(name)` |
+| loadTemplates | `src/data/loadTemplates.ts` | 13 AIWL files in `assets/data/templates/<ID>.json`, imported by name | `loadTemplates`, `loadTemplate(id)`, `readLocalizedTemplateName(name, language)` |
+| loadSkillCatalog | `src/data/loadSkillCatalog.ts` | `assets/data/generator/skills.json` | `loadSkillCatalog`, `loadSkillCatalogEntry(code)` |
 
 A skill branch maps `levels[n] -> { exerciseId }` into the exercise registry. Training plans reference branches by `branchId`.
 
@@ -120,7 +129,7 @@ flowchart LR
 | trainingScheduleStore `place` | placesStore | selects active equipment |
 | skillTreeRegistry `levels[n]` | exerciseRegistry | `exerciseId` |
 | userWorkoutStore plan `branchId` | skillTreeRegistry | branch key |
-| exerciseProgressStore `exerciseData`/`branchData` | registries | `exerciseId` / `branchId` |
+| exerciseProgressStore `exerciseProgress[skill][exerciseId]`/`exerciseData`/`branchData` | registries | `exerciseId` / `branchId` |
 | exerciseProgressStore `testHistory` | userWorkoutStore `maxValues` | same shape |
 | completedWorkoutsStore `trainingPlans` | userWorkoutStore `trainingPlan` | same shape |
 

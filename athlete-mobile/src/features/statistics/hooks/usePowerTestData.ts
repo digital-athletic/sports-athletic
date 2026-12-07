@@ -1,63 +1,56 @@
 import { useExerciseProgressStore } from "@/store/exerciseProgressStore";
 import { useUserProfileStore } from "@/store/userProfileStore";
-import { useCallback, useMemo, useState } from "react";
+import { useState } from "react";
 import {
   PowerTestChartData,
   processTestHistory,
   sortTestHistoryByDate,
 } from "../models/ChartData";
+import { filterStrengthTestsByRange } from "../models/rangeFilter";
+import type { ScaleType } from "../models/WorkoutsData";
 
 interface UsePowerTestDataOptions {
   expandFirstEntry?: boolean;
+  /** Undefined skips range filtering. */
+  scale?: ScaleType;
 }
 
 /**
  * Custom hook for PowerTest data and logic
  */
 export const usePowerTestData = (options: UsePowerTestDataOptions = {}) => {
-  const { expandFirstEntry = false } = options;
-  const testHistory = useExerciseProgressStore((state) => state.testHistory);
+  const { expandFirstEntry = false, scale } = options;
+  const storedHistory = useExerciseProgressStore((state) => state.testHistory);
+  const testHistory =
+    scale && storedHistory
+      ? filterStrengthTestsByRange(storedHistory, scale)
+      : storedHistory;
 
   const anamnesisCompleted = useUserProfileStore(
     (state) => state.anamnesisCompleted,
   );
 
   // Initialize with first entry expanded if on success screen
-  const [expandedEntries, setExpandedEntries] = useState<boolean[]>(() => {
-    const entries =
-      testHistory?.map((_, index) =>
-        index === 0 && expandFirstEntry ? true : false,
-      ) ?? [];
-    return entries;
-  });
-
-  const chartData: PowerTestChartData = useMemo(
-    () => processTestHistory(testHistory),
-    [testHistory],
+  const [expandedEntries, setExpandedEntries] = useState<boolean[]>(
+    () => testHistory?.map((_, index) => index === 0 && expandFirstEntry) ?? [],
   );
 
-  const sortedHistory = useMemo(
-    () => sortTestHistoryByDate(testHistory),
-    [testHistory],
-  );
+  const chartData: PowerTestChartData = processTestHistory(testHistory);
+
+  const sortedHistory = sortTestHistoryByDate(testHistory);
 
   const hasHistory = testHistory && testHistory.length > 0;
   const hasChartData = chartData.dates.length > 0;
 
-  const toggleHistoryEntry = useCallback((index: number) => {
+  const toggleHistoryEntry = (index: number) => {
     setExpandedEntries((prev) => {
       const updated = [...prev];
-      if (typeof updated[index] !== "undefined") {
-        updated[index] = !updated[index];
-      }
+      updated[index] = !updated[index];
       return updated;
     });
-  }, []);
+  };
 
-  const isEntryExpanded = useCallback(
-    (index: number) => expandedEntries[index] ?? false,
-    [expandedEntries],
-  );
+  const isEntryExpanded = (index: number) => expandedEntries[index] ?? false;
 
   return {
     testHistory,

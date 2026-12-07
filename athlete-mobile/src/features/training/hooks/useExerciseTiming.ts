@@ -1,5 +1,5 @@
 import { useTrainingStore } from "@/features/training/trainingStore";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * Owns the exercise-start and pause-start timestamps behind the pause/skill
@@ -8,8 +8,9 @@ import { useCallback, useEffect, useRef } from "react";
  */
 export function useExerciseTiming() {
   const activeTraining = useTrainingStore((state) => state.activeTraining);
-  const exerciseStartTimeRef = useRef<number>(Date.now());
-  const pauseStartRef = useRef<number>(Date.now());
+  const [mountTime] = useState(() => Date.now());
+  const exerciseStartTimeRef = useRef(mountTime);
+  const pauseStartRef = useRef(mountTime);
 
   const markPauseStart = useCallback(() => {
     pauseStartRef.current = Date.now();
@@ -28,15 +29,9 @@ export function useExerciseTiming() {
     [markPauseStart],
   );
 
-  const getPauseElapsed = useCallback(
-    () => Date.now() - pauseStartRef.current,
-    [],
-  );
+  const getPauseElapsed = () => Date.now() - pauseStartRef.current;
 
-  const getExerciseElapsed = useCallback(
-    () => Date.now() - exerciseStartTimeRef.current,
-    [],
-  );
+  const getExerciseElapsed = () => Date.now() - exerciseStartTimeRef.current;
 
   const resetExerciseStart = useCallback(() => {
     exerciseStartTimeRef.current = Date.now();

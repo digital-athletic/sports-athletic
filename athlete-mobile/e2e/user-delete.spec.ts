@@ -13,14 +13,17 @@ test.describe("User Deletion", () => {
   });
 
   test("delete user and return to the login page", async ({ page }) => {
-    await new BasePage(page).navigateToTab("Profile");
-    await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+    const profilePage = new ProfilePage(page);
+    await profilePage.navigateToProfile();
+    await profilePage.openAccount();
 
-    const deleteUserButton = page.getByText("Delete User");
+    const deleteUserButton = page.getByRole("button", {
+      name: "Delete account",
+    });
     await deleteUserButton.scrollIntoViewIfNeeded();
     await deleteUserButton.click();
 
-    await expect(page.getByText("Delete User?")).toBeVisible();
+    await expect(page.getByText("Delete account?")).toBeVisible();
     await page.getByText("YES").first().click();
 
     await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();

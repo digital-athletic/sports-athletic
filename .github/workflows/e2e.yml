@@ -12,40 +12,36 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    container:
+      # Browsers and system deps ship in the image. The tag must match the
+      # pinned @playwright/test version in package.json; bump both together.
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      options: --user 1001
     if: contains(github.event.pull_request.labels.*.name, 'app-mobile-app-athlete')
+    defaults:
+      run:
+        working-directory: athlete-mobile
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
         with:
-          node-version: "24.18.0"
+          package_json_file: athlete-mobile/package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24.22.1"
           cache: "pnpm"
+          cache-dependency-path: athlete-mobile/pnpm-lock.yaml
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Read Playwright version
-        id: playwright
-        run: echo "version=$(pnpm --filter athlete-mobile exec playwright --version)" >> "$GITHUB_OUTPUT"
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-webkit-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - name: Install Playwright browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm --filter athlete-mobile exec playwright install webkit --with-deps
-      - name: Install Playwright system dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm --filter athlete-mobile exec playwright install-deps webkit
       - name: Run E2E tests
-        run: pnpm --filter athlete-mobile test:e2e
+        run: pnpm test:e2e
         env:
           CI: true
           # Serve a production export instead of the Metro dev server
           E2E_STATIC: 1
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report
           # The html reporter writes playwright-report/, traces and screenshots
@@ -57,25 +53,35 @@ jobs:
 
   e2e-trainer-web:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      # Browsers and system deps ship in the image. The tag must match the
+      # pinned @playwright/test version in package.json; bump both together.
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      options: --user 1001
     if: contains(github.event.pull_request.labels.*.name, 'web-trainer-dashboard')
+    defaults:
+      run:
+        working-directory: trainer-web
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
         with:
-          node-version: "24.18.0"
+          package_json_file: trainer-web/package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24.22.1"
           cache: "pnpm"
+          cache-dependency-path: trainer-web/pnpm-lock.yaml
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Install Playwright browsers
-        run: pnpm --filter trainer-web exec playwright install chromium --with-deps
       - name: Run E2E tests
-        run: pnpm --filter trainer-web test:e2e
+        run: pnpm test:e2e
         env:
           CI: true
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-trainer-web
           # The html reporter writes playwright-report/, traces and screenshots

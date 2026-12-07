@@ -6,6 +6,7 @@ import { SeasonPhase } from "@/features/training/models/SeasonPhase";
 import { minutes } from "@/features/training/models/TimeUnits";
 import type { TrainingDayType } from "@/features/training/models/TrainingDay";
 import type { TrainingSectionType } from "@/features/training/models/TrainingSection";
+import { requireLegacyTraining } from "@/features/training/utils/testFixtures";
 import type { SkillTreeType } from "@/schemas/skillTree.schema";
 import type { PlacesData } from "@/store/placesStore";
 import PlanGenerator from "./PlanGenerator";
@@ -48,14 +49,14 @@ describe("PlanGenerator", () => {
       expect(typeof result).toBe("string");
     });
 
-    it("should replace SWR1 with SWR1KG for children", () => {
+    it("keeps the weighted hypertrophy stage 1 for children", () => {
       const result = PlanGenerator.replaceUserSpecificSkill("SWR1", "CHILD");
-      expect(result).toBe("SWR1KG");
+      expect(result).toBe("SWR1");
     });
 
-    it("should replace SWR2 with SWR2KG for children", () => {
+    it("keeps the weighted hypertrophy stage 2 for children", () => {
       const result = PlanGenerator.replaceUserSpecificSkill("SWR2", "CHILD");
-      expect(result).toBe("SWR2KG");
+      expect(result).toBe("SWR2");
     });
 
     it("should not replace SWR1 for adults", () => {
@@ -229,6 +230,68 @@ describe("PlanGenerator", () => {
       expect(focuses[0]).toContain("CARDIO");
     });
 
+    describe("week-wide cardio guarantee", () => {
+      const places: PlacesData = {
+        HOME: { equipment: ["DUMBBELL"] },
+        STUDIO: { equipment: ["BARBELL"] },
+        HALL: { equipment: ["TRACK_20"] },
+        OUTSIDE: { equipment: [] },
+      };
+      const singleDayGroups = (
+        days: [TrainingDayType["place"], number][],
+      ): TrainingDayType[][] =>
+        days.map(([place, duration], index) => [
+          {
+            active: true,
+            weekday: index * 2,
+            duration: minutes(duration),
+            place,
+          },
+        ]);
+      const focusesFor = (days: [TrainingDayType["place"], number][]) =>
+        PlanGenerator.getTrainingDayGroupsFocuses(
+          singleDayGroups(days),
+          WorkoutConstants.AGE_GROUPS.ADULT,
+          places,
+        ).flat();
+
+      it("converts the longest PHASE day to CARDIO when its place has no run equipment", () => {
+        expect(
+          focusesFor([
+            ["STUDIO", 60],
+            ["HALL", 45],
+          ]),
+        ).toEqual(["CARDIO", "PHASE"]);
+      });
+
+      it("converts the longest PHASE day to COMBINED when it lasts 45 minutes with run equipment", () => {
+        expect(
+          focusesFor([
+            ["STUDIO", 40],
+            ["HALL", 60],
+          ]),
+        ).toEqual(["PHASE", "COMBINED"]);
+      });
+
+      it("converts a day shorter than 45 minutes with run equipment to CARDIO", () => {
+        expect(
+          focusesFor([
+            ["STUDIO", 30],
+            ["HALL", 40],
+          ]),
+        ).toEqual(["PHASE", "CARDIO"]);
+      });
+
+      it("passes over a home day without run equipment", () => {
+        expect(
+          focusesFor([
+            ["HOME", 90],
+            ["STUDIO", 45],
+          ]),
+        ).toEqual(["PHASE", "CARDIO"]);
+      });
+    });
+
     it("should return PHASE for single-day adult training group", () => {
       const trainingDayGroups: TrainingDayType[][] = [
         [{ active: true, weekday: 3, duration: minutes(60), place: "HOME" }],
@@ -242,6 +305,96 @@ describe("PlanGenerator", () => {
 
       expect(focuses).toHaveLength(1);
       expect(focuses[0]).toEqual(["PHASE"]);
+    });
+  });
+
+  describe("addToSkillTree: goalkeeper exercises", () => {
+    const goalkeeperBranch: SkillTreeType = {
+      "900": {
+        tags: ["REGION_LOWER_BODY", "SIDE_BOTH"],
+        levels: { 1: { exerciseId: "661" } },
+      },
+    };
+    const branchIdsFor = (tree: SkillTreeType) =>
+      Object.keys(
+        PlanGenerator.addToSkillTree(
+          {},
+          tree,
+          [],
+          WorkoutConstants.AGE_GROUPS.ADULT,
+          "MALE",
+          WorkoutConstants.LEVELS.BEGINNER,
+          ["HANDBALL_GOAL"],
+          [],
+          {},
+          loadExercises(),
+          [],
+        ),
+      );
+
+    it("keeps a goalkeeper exercise that carries other tags", () => {
+      expect(branchIdsFor(goalkeeperBranch)).toEqual(["900"]);
+    });
+
+    it("drops a branch whose only tag is the goalkeeper tag", () => {
+      const goalkeeperOnlyBranch: SkillTreeType = {
+        "901": {
+          tags: ["POSITION_GOAL"],
+          levels: { 1: { exerciseId: "661" } },
+        },
+      };
+
+      expect(branchIdsFor(goalkeeperOnlyBranch)).toEqual([]);
+    });
+  });
+
+  describe("addToSkillTree: pain exclusion", () => {
+    const [template] = loadExercises();
+    const exercises = [
+      { ...template, id: "p1", tags: ["REGION_LOWER_BODY"] },
+      { ...template, id: "p2", tags: ["REGION_LOWER_BODY", "BLOCK_KNEE"] },
+    ];
+    const branchIdsFor = (tree: SkillTreeType, pains: string[]) =>
+      Object.keys(
+        PlanGenerator.addToSkillTree(
+          {},
+          tree,
+          [],
+          WorkoutConstants.AGE_GROUPS.ADULT,
+          "MALE",
+          WorkoutConstants.LEVELS.BEGINNER,
+          [],
+          pains,
+          {},
+          exercises,
+          [],
+        ),
+      );
+    const branchUpToBlockedLevel: SkillTreeType = {
+      "950": {
+        tags: ["REGION_LOWER_BODY", "SIDE_BOTH"],
+        levels: { 1: { exerciseId: "p1" }, 2: { exerciseId: "p2" } },
+      },
+    };
+
+    it("drops a branch whose exercise on a higher level is blocked by the pain", () => {
+      expect(branchIdsFor(branchUpToBlockedLevel, ["KNEE"])).toEqual([]);
+    });
+
+    it("drops a branch whose branch tags block the pain region", () => {
+      const tree: SkillTreeType = {
+        "951": {
+          tags: ["REGION_LOWER_BODY", "SIDE_BOTH", "BLOCK_KNEE"],
+          levels: { 1: { exerciseId: "p1" } },
+        },
+      };
+      expect(branchIdsFor(tree, ["KNEE"])).toEqual([]);
+    });
+
+    it("keeps a branch whose blocked region differs from the pain", () => {
+      expect(branchIdsFor(branchUpToBlockedLevel, ["SHOULDER"])).toEqual([
+        "950",
+      ]);
     });
   });
 
@@ -290,6 +443,62 @@ describe("PlanGenerator", () => {
       expect(focuses[1]).toBe("PHASE");
     });
 
+    describe("rule order without a studio day", () => {
+      const places: PlacesData = {
+        HOME: { equipment: ["DUMBBELL"] },
+        STUDIO: { equipment: ["BARBELL"] },
+        HALL: { equipment: ["TRACK_20"] },
+        OUTSIDE: { equipment: [] },
+      };
+
+      it("puts PHASE on the longer day before checking the place", () => {
+        const focuses = PlanGenerator.getFocusForTrainingDayGroup(
+          [
+            { active: true, weekday: 1, duration: minutes(45), place: "HOME" },
+            { active: true, weekday: 2, duration: minutes(90), place: "HALL" },
+          ],
+          WorkoutConstants.AGE_GROUPS.ADULT,
+          places,
+        );
+        expect(focuses).toEqual(["STABILITY", "PHASE"]);
+      });
+
+      it("puts PHASE on the non-home day when both days are equally long", () => {
+        const focuses = PlanGenerator.getFocusForTrainingDayGroup(
+          [
+            { active: true, weekday: 1, duration: minutes(60), place: "HOME" },
+            {
+              active: true,
+              weekday: 2,
+              duration: minutes(60),
+              place: "OUTSIDE",
+            },
+          ],
+          WorkoutConstants.AGE_GROUPS.ADULT,
+          places,
+        );
+        expect(focuses).toEqual(["STABILITY", "PHASE"]);
+      });
+    });
+
+    it("assigns 3 days studio first, then non-home, then home, also without run equipment", () => {
+      const focuses = PlanGenerator.getFocusForTrainingDayGroup(
+        [
+          { active: true, weekday: 1, duration: minutes(60), place: "STUDIO" },
+          { active: true, weekday: 2, duration: minutes(60), place: "HALL" },
+          { active: true, weekday: 3, duration: minutes(60), place: "HOME" },
+        ],
+        WorkoutConstants.AGE_GROUPS.ADULT,
+        {
+          HOME: { equipment: [] },
+          STUDIO: { equipment: ["BARBELL"] },
+          HALL: { equipment: [] },
+          OUTSIDE: { equipment: [] },
+        },
+      );
+      expect(focuses).toEqual(["PHASE", "CARDIO", "STABILITY"]);
+    });
+
     it("should return PHASE for all days in child age group regardless of places", () => {
       const groupTrainingDays: TrainingDayType[] = [
         { active: true, weekday: 1, duration: minutes(60), place: "STUDIO" },
@@ -324,10 +533,8 @@ describe("PlanGenerator", () => {
       const result = PlanGenerator.getWeightedSections(
         seasonPhase,
         WorkoutConstants.AGE_GROUPS.ADULT,
-        "MIDFIELDER",
         WorkoutConstants.LEVELS.ADVANCED,
         true,
-        false,
       );
 
       expect(result).toHaveLength(3);
@@ -358,9 +565,7 @@ describe("PlanGenerator", () => {
       const result = PlanGenerator.getWeightedSections(
         seasonPhase,
         WorkoutConstants.AGE_GROUPS.CHILD,
-        "FORWARD",
         WorkoutConstants.LEVELS.BEGINNER,
-        false,
         false,
       );
 
@@ -379,35 +584,6 @@ describe("PlanGenerator", () => {
         type: "SWR1",
         numOfWeeks: 2,
         cardioType: "CARDIO_1_SHORT",
-      });
-    });
-
-    it("should return sections without SA for keepers", () => {
-      const seasonPhase: SeasonPhaseType = {
-        type: SeasonPhase.PAUSE,
-        numOfWeeks: 4,
-        endDate: "2025-02-01",
-      };
-
-      const result = PlanGenerator.getWeightedSections(
-        seasonPhase,
-        WorkoutConstants.AGE_GROUPS.ADULT,
-        "GOALKEEPER",
-        WorkoutConstants.LEVELS.PROFESSIONAL,
-        true,
-        true,
-      );
-
-      expect(result).toHaveLength(2);
-      expect(result[0]).toMatchObject({
-        type: "SWR1",
-        numOfWeeks: 2,
-        cardioType: "CARDIO_4",
-      });
-      expect(result[1]).toMatchObject({
-        type: "SWR2",
-        numOfWeeks: 2,
-        cardioType: "CARDIO_4",
       });
     });
   });
@@ -712,6 +888,37 @@ describe("PlanGenerator", () => {
       expect(typeof result).toBe("number");
       expect(result).toBeGreaterThan(0);
     });
+
+    it.each([
+      "PREVKNEE",
+      "PREVSHOULDER",
+      "PREVWRIST",
+      "PREVANKLE",
+      "PREVSPINE",
+    ])("allows 15 minutes for the prevention skill %s", (skill) => {
+      expect(
+        PlanGenerator.getMaxTimeForSkillAndLevel(
+          skill,
+          WorkoutConstants.LEVELS.ADVANCED,
+        ),
+      ).toBe(15);
+    });
+
+    it.each([
+      "CARDIO_1_SHORT",
+      "CARDIO_1_LAKTAT",
+      "CARDIO_2",
+      "CARDIO_3",
+      "CARDIO_4",
+      "CARDIO_5",
+    ])("caps the cardio skill %s at 45 / 60 / 60 minutes", (skill) => {
+      const { BEGINNER, ADVANCED, PROFESSIONAL } = WorkoutConstants.LEVELS;
+      expect(
+        [BEGINNER, ADVANCED, PROFESSIONAL].map((level) =>
+          PlanGenerator.getMaxTimeForSkillAndLevel(skill, level),
+        ),
+      ).toEqual([45, 60, 60]);
+    });
   });
 
   /**
@@ -731,16 +938,35 @@ describe("PlanGenerator", () => {
       const result = PlanGenerator.initializeTrainingPlan(
         seasonPhase,
         WorkoutConstants.AGE_GROUPS.ADULT,
-        "MIDFIELDER",
         WorkoutConstants.LEVELS.ADVANCED,
         true,
         startDate,
-        false,
       );
 
       // The start field should be in YYYY-MM-DD format, NOT full ISO datetime
       expect(result.start).toBe("2025-01-06");
     });
+
+    it.each([4, 8, 12])(
+      "turns max strength into hypertrophy stage 2 for a child in a %i week competition phase",
+      (numOfWeeks) => {
+        const result = PlanGenerator.initializeTrainingPlan(
+          {
+            type: SeasonPhase.COMPETITION,
+            numOfWeeks,
+            endDate: "2025-06-06",
+          },
+          WorkoutConstants.AGE_GROUPS.CHILD,
+          WorkoutConstants.LEVELS.ADVANCED,
+          true,
+          new Date(2025, 0, 6),
+        );
+        const types = result.sections.map((section) => section.type);
+
+        expect(types).not.toContain("MAX");
+        expect(types).not.toContain("MAX_KRAFT");
+      },
+    );
 
     it("should create plan with correct start date and sections for competition adult", () => {
       const seasonPhase: SeasonPhaseType = {
@@ -753,11 +979,9 @@ describe("PlanGenerator", () => {
       const result = PlanGenerator.initializeTrainingPlan(
         seasonPhase,
         WorkoutConstants.AGE_GROUPS.ADULT,
-        "MIDFIELDER",
         WorkoutConstants.LEVELS.ADVANCED,
         true,
         startDate,
-        false,
       );
 
       expect(result.start).toBe("2025-01-06");
@@ -790,11 +1014,9 @@ describe("PlanGenerator", () => {
       const result = PlanGenerator.initializeTrainingPlan(
         seasonPhase,
         WorkoutConstants.AGE_GROUPS.CHILD,
-        "FORWARD",
         WorkoutConstants.LEVELS.BEGINNER,
         false,
         startDate,
-        false,
       );
 
       expect(result.start).toBe("2025-02-03");
@@ -814,31 +1036,6 @@ describe("PlanGenerator", () => {
         numOfWeeks: 2,
         start: "2025-03-03",
       });
-    });
-
-    it("should create plan without SA sections for keepers", () => {
-      const seasonPhase: SeasonPhaseType = {
-        type: SeasonPhase.COMPETITION,
-        numOfWeeks: 10,
-        endDate: "2025-05-19",
-      };
-      const startDate = new Date(2025, 2, 10); // Monday, Mar 10, 2025
-
-      const result = PlanGenerator.initializeTrainingPlan(
-        seasonPhase,
-        WorkoutConstants.AGE_GROUPS.ADULT,
-        "GOALKEEPER",
-        WorkoutConstants.LEVELS.ADVANCED,
-        true,
-        startDate,
-        true,
-      );
-
-      expect(result.start).toBe("2025-03-10");
-      expect(result.sections).toHaveLength(3);
-      const sectionTypes = result.sections.map((s) => s.type);
-      expect(sectionTypes).not.toContain("SA");
-      expect(sectionTypes).toEqual(["SWR2", "MAX", "SK"]);
     });
   });
 
@@ -1175,6 +1372,69 @@ describe("PlanGenerator", () => {
       expect(result.sections.length).toBeGreaterThan(0);
     });
 
+    describe("generatePlan: playing position", () => {
+      const generateFor = (
+        position: string[] | undefined,
+        birthday = "1990-01-01",
+      ) =>
+        PlanGenerator.generatePlan(
+          {
+            userId: "test-position",
+            personalData: { gender: "MALE", birthday },
+            workoutData: {
+              tags: {
+                LEVEL: [WorkoutConstants.LEVELS.ADVANCED],
+                ...(position ? { POSITION: position } : {}),
+              },
+              seasonPhase: {
+                type: SeasonPhase.COMPETITION,
+                numOfWeeks: 14,
+                endDate: "2025-04-14",
+              },
+            },
+          },
+          [],
+          {},
+          {},
+          [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
+            active: weekday === 1 || weekday === 3,
+            weekday,
+            duration: minutes(60),
+            place: "HOME",
+          })),
+          { HOME: { equipment: ["WEIGHTS", "MAT"] } } as PlacesData,
+          new Date(2025, 0, 6),
+        );
+      const typesFor = (position: string[] | undefined, birthday?: string) => {
+        const { sections } = generateFor(position, birthday);
+        return {
+          sectionTypes: sections.map((section) => section.type),
+          cardioTypes: sections.map((section) => section.cardioType),
+        };
+      };
+
+      it.each(["GOAL", "GOALKEEPER", "FIELD", "BACKCOURT", "REFEREE"])(
+        "gives position %s power endurance and lactate intervals",
+        (position) => {
+          const { sectionTypes, cardioTypes } = typesFor([position]);
+          expect(sectionTypes).toContain("SA");
+          expect(cardioTypes).toContain("CARDIO_1_LAKTAT");
+        },
+      );
+
+      it("gives a goalkeeper and a field player the same sections", () => {
+        expect(typesFor(["GOAL"])).toEqual(typesFor(["FIELD"]));
+      });
+
+      it("gives a goalkeeper child and a field player child the same sections", () => {
+        const childBirthday = "2020-01-01";
+
+        expect(typesFor(["GOAL"], childBirthday)).toEqual(
+          typesFor(["FIELD"], childBirthday),
+        );
+      });
+    });
+
     it("should handle child users with adjusted level", () => {
       const user = {
         userId: "test-child-1",
@@ -1369,8 +1629,22 @@ describe("PlanGenerator", () => {
         ).toContain("MAX");
       });
 
-      it("plans an athlete without a birthday as a child without max strength", () => {
-        expect(sectionTypes(generateProfessionalPlan())).not.toContain("MAX");
+      it("plans an athlete without a birthday as an adult and keeps the professional max strength sections", () => {
+        expect(sectionTypes(generateProfessionalPlan())).toContain("MAX");
+      });
+
+      it("stores the equipment of each training day's place", () => {
+        const plan = generateProfessionalPlan({
+          gender: "MALE",
+          birthday: "1990-01-01",
+        });
+        const equipment = plan.sections.flatMap((section) =>
+          section.trainings.map((training) => training.equipment),
+        );
+
+        expect(equipment).toEqual(
+          equipment.map(() => ["BARBELL", "DUMBBELL", "BENCH", "MAT"]),
+        );
       });
 
       it("plans an athlete with a child birthday as a child without max strength", () => {
@@ -1406,7 +1680,7 @@ describe("PlanGenerator", () => {
         "PREVKG",
         "SA",
         "SAKG",
-        "SASPEZIAL",
+        "SAS",
         "SK",
         "SKKG",
         "SWR1",
@@ -1599,7 +1873,7 @@ describe("PlanGenerator", () => {
         {},
       );
 
-      const training = result.trainings[0];
+      const training = requireLegacyTraining(result.trainings[0]);
       expect(training).toMatchObject({
         weekday: 0,
         focus: expect.stringMatching(/^(PHASE|CARDIO|STABILITY|COMBINED)$/),
@@ -1615,7 +1889,7 @@ describe("PlanGenerator", () => {
   /**
    * Selects appropriate training section templates based on season phase, age group, and level.
    * Handles plans longer than 20 weeks by repeating sections, and adjusts MAX to SWR2 for
-   * beginners or users without weights. For keepers, converts SA sections to SK.
+   * beginners or users without weights.
    */
   describe("getSectionsBySeasonPhaseAgeGroupLevelNumOfWeeks", () => {
     it("should return correct sections for competition adult advanced 8 weeks", () => {
@@ -1626,7 +1900,6 @@ describe("PlanGenerator", () => {
           WorkoutConstants.LEVELS.ADVANCED,
           8,
           true,
-          false,
         );
 
       expect(result).toHaveLength(3);
@@ -1657,7 +1930,6 @@ describe("PlanGenerator", () => {
           WorkoutConstants.LEVELS.BEGINNER,
           6,
           true,
-          false,
         );
 
       expect(result).toHaveLength(2);
@@ -1683,7 +1955,6 @@ describe("PlanGenerator", () => {
           WorkoutConstants.LEVELS.PROFESSIONAL,
           12,
           false, // no weights - should convert MAX to SWR2
-          false,
         );
 
       expect(result).toHaveLength(4);

@@ -1,11 +1,12 @@
-import {
-  act,
-  fireEvent,
-  render,
-  renderAsync,
-  waitFor,
-} from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { generateTeamWorkoutInput } from "@test/factories/teamWorkoutInput";
+import { Linking } from "react-native";
 import { Alert } from "@/common/Alert";
+import type { Template } from "@/schemas/aiwl.schema";
+import {
+  listWorkoutsForTeam,
+  useCustomWorkoutsStore,
+} from "@/store/customWorkoutsStore";
 import JoinTeamScreen from "./JoinTeamScreen";
 
 const mockGetUserTeams = jest.fn();
@@ -18,8 +19,9 @@ jest.mock("@/services/TeamService", () => ({
 }));
 
 const mockBack = jest.fn();
+const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: mockBack }),
+  useRouter: () => ({ back: mockBack, push: mockPush }),
   Stack: {
     Screen: ({ options }: { options: { title: string } }) => null,
   },
@@ -42,8 +44,10 @@ jest.mock("@/theme/Box", () => ({
   Box: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-jest.mock("@/theme/ScrollBox", () => ({
-  ScrollBox: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+jest.mock("@/common/ColumnScrollBox", () => ({
+  ColumnScrollBox: ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  ),
 }));
 
 jest.mock("@/theme/Text", () => ({
@@ -74,7 +78,7 @@ jest.mock("@/theme/Button", () => ({
 
 jest.mock("@/theme/theme", () => ({
   useTheme: () => ({
-    colors: { lightGrey2: "#f5f5f5", darkGrey3: "#333333" },
+    colors: { surfaceContainerHigh: "#f5f5f5", onSurface: "#333333" },
     spacing: {},
   }),
 }));
@@ -108,7 +112,7 @@ describe("JoinTeamScreen: getUserTeams on mount", () => {
     // Never resolves during this test, keeps loading state
     mockGetUserTeams.mockReturnValue(new Promise(() => {}));
 
-    const { getByTestId } = render(<JoinTeamScreen />);
+    const { getByTestId } = await render(<JoinTeamScreen />);
 
     expect(getByTestId("teams-loading-indicator")).toBeTruthy();
   });
@@ -116,7 +120,7 @@ describe("JoinTeamScreen: getUserTeams on mount", () => {
   it("shows noTeams key when getUserTeams returns empty array", async () => {
     mockGetUserTeams.mockResolvedValue([]);
 
-    const { findByText } = await renderAsync(<JoinTeamScreen />);
+    const { findByText } = await render(<JoinTeamScreen />);
 
     expect(await findByText("more.joinTeam.noTeams")).toBeTruthy();
   });
@@ -127,7 +131,7 @@ describe("JoinTeamScreen: getUserTeams on mount", () => {
       makeTeam({ id: "team-2", name: "Team Beta", ownerId: "user-123" }),
     ]);
 
-    const { findByText } = await renderAsync(<JoinTeamScreen />);
+    const { findByText } = await render(<JoinTeamScreen />);
 
     expect(await findByText("Team Alpha")).toBeTruthy();
     expect(await findByText("Team Beta")).toBeTruthy();
@@ -138,7 +142,7 @@ describe("JoinTeamScreen: getUserTeams on mount", () => {
       makeTeam({ id: "team-1", ownerId: "other-user" }),
     ]);
 
-    const { findByText } = await renderAsync(<JoinTeamScreen />);
+    const { findByText } = await render(<JoinTeamScreen />);
 
     expect(await findByText("more.joinTeam.leave")).toBeTruthy();
   });
@@ -148,7 +152,7 @@ describe("JoinTeamScreen: getUserTeams on mount", () => {
       makeTeam({ id: "team-1", ownerId: "user-123" }),
     ]);
 
-    const { queryByText, findByText } = await renderAsync(<JoinTeamScreen />);
+    const { queryByText, findByText } = await render(<JoinTeamScreen />);
 
     await findByText(makeTeam({ ownerId: "user-123" }).name);
 
@@ -162,10 +166,10 @@ describe("JoinTeamScreen: Leave flow", () => {
       makeTeam({ id: "team-1", ownerId: "other-user" }),
     ]);
 
-    const { findByText } = await renderAsync(<JoinTeamScreen />);
+    const { findByText } = await render(<JoinTeamScreen />);
     const leaveButton = await findByText("more.joinTeam.leave");
 
-    fireEvent.press(leaveButton);
+    await fireEvent.press(leaveButton);
 
     expect(Alert.alert).toHaveBeenCalled();
   });
@@ -176,10 +180,10 @@ describe("JoinTeamScreen: Leave flow", () => {
     ]);
     mockLeaveTeam.mockResolvedValue(undefined);
 
-    const { findByText } = await renderAsync(<JoinTeamScreen />);
+    const { findByText } = await render(<JoinTeamScreen />);
     const leaveButton = await findByText("more.joinTeam.leave");
 
-    fireEvent.press(leaveButton);
+    await fireEvent.press(leaveButton);
 
     const alertCall = (Alert.alert as jest.Mock).mock.calls[0];
     const buttons: { onPress?: () => void }[] = alertCall[2];
@@ -192,16 +196,26 @@ describe("JoinTeamScreen: Leave flow", () => {
     expect(mockLeaveTeam).toHaveBeenCalledWith("team-1");
   });
 
-  it("removes team from list after successful leave", async () => {
+  it("removes team and its workouts after successful leave", async () => {
     mockGetUserTeams.mockResolvedValue([
       makeTeam({ id: "team-1", name: "Team Alpha", ownerId: "other-user" }),
+      makeTeam({ id: "team-2", name: "Team Beta", ownerId: "user-123" }),
     ]);
+    const store = useCustomWorkoutsStore.getState();
+    const template: Template = {
+      aiwl: 1,
+      id: "A",
+      name: { en: "A" },
+      blocks: [],
+    };
+    store.replaceTeamWorkouts("team-1", [generateTeamWorkoutInput(template)]);
+    store.replaceTeamWorkouts("team-2", [generateTeamWorkoutInput(template)]);
     mockLeaveTeam.mockResolvedValue(undefined);
 
-    const { findByText, queryByText } = await renderAsync(<JoinTeamScreen />);
+    const { findByText, queryByText } = await render(<JoinTeamScreen />);
     const leaveButton = await findByText("more.joinTeam.leave");
 
-    fireEvent.press(leaveButton);
+    await fireEvent.press(leaveButton);
 
     const alertCall = (Alert.alert as jest.Mock).mock.calls[0];
     const buttons: { onPress?: () => void }[] = alertCall[2];
@@ -214,6 +228,9 @@ describe("JoinTeamScreen: Leave flow", () => {
     await waitFor(() => {
       expect(queryByText("Team Alpha")).toBeNull();
     });
+    const { workoutsById } = useCustomWorkoutsStore.getState();
+    expect(listWorkoutsForTeam(workoutsById, "team-1")).toHaveLength(0);
+    expect(listWorkoutsForTeam(workoutsById, "team-2")).toHaveLength(1);
   });
 
   it("shows leave error key when leaveTeam throws", async () => {
@@ -222,10 +239,10 @@ describe("JoinTeamScreen: Leave flow", () => {
     ]);
     mockLeaveTeam.mockRejectedValue(new Error("more.joinTeam.errorLeave"));
 
-    const { findByText } = await renderAsync(<JoinTeamScreen />);
+    const { findByText } = await render(<JoinTeamScreen />);
     const leaveButton = await findByText("more.joinTeam.leave");
 
-    fireEvent.press(leaveButton);
+    await fireEvent.press(leaveButton);
 
     const alertCall = (Alert.alert as jest.Mock).mock.calls[0];
     const buttons: { onPress?: () => void }[] = alertCall[2];
@@ -245,10 +262,10 @@ describe("JoinTeamScreen: Leave flow", () => {
     // Never resolves, keeps in-flight state
     mockLeaveTeam.mockReturnValue(new Promise(() => {}));
 
-    const { findByText } = await renderAsync(<JoinTeamScreen />);
+    const { findByText } = await render(<JoinTeamScreen />);
     const leaveButton = await findByText("more.joinTeam.leave");
 
-    fireEvent.press(leaveButton);
+    await fireEvent.press(leaveButton);
 
     const alertCall = (Alert.alert as jest.Mock).mock.calls[0];
     const buttons: { onPress?: () => void }[] = alertCall[2];
@@ -259,45 +276,37 @@ describe("JoinTeamScreen: Leave flow", () => {
     });
 
     await waitFor(() => {
-      expect(
-        leaveButton.parent?.parent?.props.accessibilityState?.disabled,
-      ).toBe(true);
+      expect(leaveButton.parent?.props.accessibilityState?.disabled).toBe(true);
     });
   });
 });
 
 describe("JoinTeamScreen: Join form input validation", () => {
   it("submit button is disabled when code is empty", async () => {
-    const { findByText } = await renderAsync(<JoinTeamScreen />);
+    const { findByText } = await render(<JoinTeamScreen />);
 
     const submitButton = await findByText("more.joinTeam.submit");
-    expect(
-      submitButton.parent?.parent?.props.accessibilityState?.disabled,
-    ).toBe(true);
+    expect(submitButton.parent?.props.accessibilityState?.disabled).toBe(true);
   });
 
   it("submit button is disabled when code has 5 characters", async () => {
-    const { getByTestId, findByText } = await renderAsync(<JoinTeamScreen />);
+    const { getByTestId, findByText } = await render(<JoinTeamScreen />);
 
     const input = getByTestId("invite-code-input");
-    fireEvent.changeText(input, "ABCDE");
+    await fireEvent.changeText(input, "ABCDE");
 
     const submitButton = await findByText("more.joinTeam.submit");
-    expect(
-      submitButton.parent?.parent?.props.accessibilityState?.disabled,
-    ).toBe(true);
+    expect(submitButton.parent?.props.accessibilityState?.disabled).toBe(true);
   });
 
   it("submit button is enabled when code has exactly 6 characters", async () => {
-    const { getByTestId, findByText } = await renderAsync(<JoinTeamScreen />);
+    const { getByTestId, findByText } = await render(<JoinTeamScreen />);
 
     const input = getByTestId("invite-code-input");
-    fireEvent.changeText(input, "ABCDEF");
+    await fireEvent.changeText(input, "ABCDEF");
 
     const submitButton = await findByText("more.joinTeam.submit");
-    expect(
-      submitButton.parent?.parent?.props.accessibilityState?.disabled,
-    ).toBe(false);
+    expect(submitButton.parent?.props.accessibilityState?.disabled).toBe(false);
   });
 });
 
@@ -309,12 +318,12 @@ describe("JoinTeamScreen: Join form submission", () => {
     });
     mockGetUserTeams.mockResolvedValue([]);
 
-    const { getByTestId, findByText } = await renderAsync(<JoinTeamScreen />);
+    const { getByTestId, findByText } = await render(<JoinTeamScreen />);
 
-    fireEvent.changeText(getByTestId("invite-code-input"), "abcdef");
+    await fireEvent.changeText(getByTestId("invite-code-input"), "abcdef");
 
     await act(async () => {
-      fireEvent.press(await findByText("more.joinTeam.submit"));
+      await fireEvent.press(await findByText("more.joinTeam.submit"));
     });
 
     expect(mockAcceptInvitation).toHaveBeenCalledWith("ABCDEF");
@@ -326,12 +335,12 @@ describe("JoinTeamScreen: Join form submission", () => {
       teamName: "Champions",
     });
 
-    const { getByTestId, findByText } = await renderAsync(<JoinTeamScreen />);
+    const { getByTestId, findByText } = await render(<JoinTeamScreen />);
 
-    fireEvent.changeText(getByTestId("invite-code-input"), "abc123");
+    await fireEvent.changeText(getByTestId("invite-code-input"), "abc123");
 
     await act(async () => {
-      fireEvent.press(await findByText("more.joinTeam.submit"));
+      await fireEvent.press(await findByText("more.joinTeam.submit"));
     });
 
     expect(
@@ -346,12 +355,12 @@ describe("JoinTeamScreen: Join form submission", () => {
     });
     mockGetUserTeams.mockResolvedValue([]);
 
-    const { getByTestId, findByText } = await renderAsync(<JoinTeamScreen />);
+    const { getByTestId, findByText } = await render(<JoinTeamScreen />);
 
-    fireEvent.changeText(getByTestId("invite-code-input"), "abc123");
+    await fireEvent.changeText(getByTestId("invite-code-input"), "abc123");
 
     await act(async () => {
-      fireEvent.press(await findByText("more.joinTeam.submit"));
+      await fireEvent.press(await findByText("more.joinTeam.submit"));
     });
 
     expect(await findByText("Champions")).toBeTruthy();
@@ -363,13 +372,13 @@ describe("JoinTeamScreen: Join form submission", () => {
       teamName: "Champions",
     });
 
-    const { getByTestId, findByText } = await renderAsync(<JoinTeamScreen />);
+    const { getByTestId, findByText } = await render(<JoinTeamScreen />);
     const input = getByTestId("invite-code-input");
 
-    fireEvent.changeText(input, "abc123");
+    await fireEvent.changeText(input, "abc123");
 
     await act(async () => {
-      fireEvent.press(await findByText("more.joinTeam.submit"));
+      await fireEvent.press(await findByText("more.joinTeam.submit"));
     });
 
     await waitFor(() => {
@@ -382,12 +391,12 @@ describe("JoinTeamScreen: Join form submission", () => {
       new Error("more.joinTeam.errorInvalidCode"),
     );
 
-    const { getByTestId, findByText } = await renderAsync(<JoinTeamScreen />);
+    const { getByTestId, findByText } = await render(<JoinTeamScreen />);
 
-    fireEvent.changeText(getByTestId("invite-code-input"), "bad123");
+    await fireEvent.changeText(getByTestId("invite-code-input"), "bad123");
 
     await act(async () => {
-      fireEvent.press(await findByText("more.joinTeam.submit"));
+      await fireEvent.press(await findByText("more.joinTeam.submit"));
     });
 
     expect(await findByText("more.joinTeam.errorInvalidCode")).toBeTruthy();
@@ -398,12 +407,12 @@ describe("JoinTeamScreen: Join form submission", () => {
       new Error("more.joinTeam.errorGeneric"),
     );
 
-    const { getByTestId, findByText } = await renderAsync(<JoinTeamScreen />);
+    const { getByTestId, findByText } = await render(<JoinTeamScreen />);
 
-    fireEvent.changeText(getByTestId("invite-code-input"), "gen123");
+    await fireEvent.changeText(getByTestId("invite-code-input"), "gen123");
 
     await act(async () => {
-      fireEvent.press(await findByText("more.joinTeam.submit"));
+      await fireEvent.press(await findByText("more.joinTeam.submit"));
     });
 
     expect(await findByText("more.joinTeam.errorGeneric")).toBeTruthy();
@@ -413,20 +422,88 @@ describe("JoinTeamScreen: Join form submission", () => {
     // Never resolves, keeps loading state
     mockAcceptInvitation.mockReturnValue(new Promise(() => {}));
 
-    const { getByTestId, findByText } = await renderAsync(<JoinTeamScreen />);
+    const { getByTestId, findByText } = await render(<JoinTeamScreen />);
 
-    fireEvent.changeText(getByTestId("invite-code-input"), "ABCDEF");
+    await fireEvent.changeText(getByTestId("invite-code-input"), "ABCDEF");
 
     const submitButton = await findByText("more.joinTeam.submit");
 
-    await act(async () => {
-      fireEvent.press(submitButton);
-    });
+    // fireEvent resolves with the press handler's promise, which never settles here.
+    void fireEvent.press(submitButton);
 
     await waitFor(() => {
-      expect(
-        submitButton.parent?.parent?.props.accessibilityState?.disabled,
-      ).toBe(true);
+      expect(submitButton.parent?.props.accessibilityState?.disabled).toBe(
+        true,
+      );
     });
+  });
+});
+
+describe("JoinTeamScreen: opening the team info page", () => {
+  it("opens the info page when the athlete taps a team row", async () => {
+    mockGetUserTeams.mockResolvedValue([makeTeam({ id: "team-1" })]);
+
+    const { findByTestId } = await render(<JoinTeamScreen />);
+    fireEvent.press(await findByTestId("team-row-team-1"));
+
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/team/[teamId]",
+      params: { teamId: "team-1" },
+    });
+  });
+
+  it("opens the info page for a team the athlete owns", async () => {
+    mockGetUserTeams.mockResolvedValue([
+      makeTeam({ id: "team-2", ownerId: "user-123" }),
+    ]);
+
+    const { findByTestId } = await render(<JoinTeamScreen />);
+    fireEvent.press(await findByTestId("team-row-team-2"));
+
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/team/[teamId]",
+      params: { teamId: "team-2" },
+    });
+  });
+
+  it("labels the team row as a button with the team name", async () => {
+    mockGetUserTeams.mockResolvedValue([makeTeam({ id: "team-1" })]);
+
+    const { findByRole } = await render(<JoinTeamScreen />);
+
+    expect(await findByRole("button", { name: "Team Alpha" })).toBeTruthy();
+  });
+
+  it("leaves the team without opening the info page", async () => {
+    mockGetUserTeams.mockResolvedValue([makeTeam({ id: "team-1" })]);
+
+    const { findByText } = await render(<JoinTeamScreen />);
+    fireEvent.press(await findByText("more.joinTeam.leave"));
+
+    expect(Alert.alert).toHaveBeenCalled();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+});
+
+describe("JoinTeamScreen: trainer access link", () => {
+  afterEach(() => {
+    delete process.env.EXPO_PUBLIC_LINK_TRAINER_AREA;
+  });
+
+  it("opens the trainer area in the browser", async () => {
+    process.env.EXPO_PUBLIC_LINK_TRAINER_AREA = "https://example.com/teams";
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+
+    const { findByText } = await render(<JoinTeamScreen />);
+    await fireEvent.press(await findByText("more.joinTeam.trainerAccess"));
+
+    expect(openURL).toHaveBeenCalledWith("https://example.com/teams");
+  });
+
+  it("hides the trainer access button when the variable is unset", async () => {
+    const { findByText, queryByText } = await render(<JoinTeamScreen />);
+    await findByText("more.joinTeam.noTeams");
+
+    expect(queryByText("more.joinTeam.trainerAccess")).toBeNull();
   });
 });

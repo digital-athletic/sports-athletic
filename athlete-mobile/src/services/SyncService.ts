@@ -21,7 +21,7 @@ function isActivityOnlyMode(): boolean {
   return featureFlags.serverSyncActivityOnlyEnabled;
 }
 
-let isProcessing = false;
+let runningQueue: Promise<void> | null = null;
 
 export function getBackoffDelay(attemptCount: number): number {
   const baseDelay = 1000;
@@ -29,32 +29,42 @@ export function getBackoffDelay(attemptCount: number): number {
 }
 
 export async function processQueue(): Promise<void> {
-  if (isProcessing) {
+  if (runningQueue) {
     return;
   }
 
-  const auth = useAuthStore.getState().auth;
-  if (!auth) {
+  const startUserId = useAuthStore.getState().auth?.userId;
+  if (!startUserId) {
     return;
   }
 
-  isProcessing = true;
-
+  const run = runQueue(startUserId);
+  runningQueue = run;
   try {
-    const store = useSyncQueueStore.getState();
-    const attemptedIds = new Set<string>();
-    let nextItem = store.getNextPending();
-
-    while (nextItem) {
-      if (attemptedIds.has(nextItem.id)) {
-        break;
-      }
-      attemptedIds.add(nextItem.id);
-      await processSingleItem(nextItem, auth.userId);
-      nextItem = useSyncQueueStore.getState().getNextPending();
-    }
+    await run;
   } finally {
-    isProcessing = false;
+    // After a user switch a newer run may own the flag; leave it set
+    if (runningQueue === run) {
+      runningQueue = null;
+    }
+  }
+}
+
+async function runQueue(userId: string): Promise<void> {
+  const attemptedIds = new Set<string>();
+
+  // Stop when the user changed; items upload only under their owner
+  while (useAuthStore.getState().auth?.userId === userId) {
+    const store = useSyncQueueStore.getState();
+    const item = store.getNextPending(userId);
+    if (!item || attemptedIds.has(item.id)) {
+      break;
+    }
+    attemptedIds.add(item.id);
+    if (item.ownerUserId === null) {
+      store.claimItem(item.id, userId);
+    }
+    await processSingleItem(item, userId);
   }
 }
 
@@ -121,6 +131,8 @@ export async function syncCompletedWorkout(
     moved_weight: activityOnly ? null : (payload.movedWeight ?? null),
     exercises: activityOnly ? null : payload.exercises,
     user_skills: payload.userSkills ?? null,
+    // Usage metric, so kept in activity-only mode
+    view_mode: payload.viewMode ?? null,
   };
 
   const { error } = await supabase
@@ -135,6 +147,7 @@ export async function syncCompletedWorkout(
     workoutId: payload.id,
     duration: payload.duration,
     exerciseCount: payload.exerciseCount,
+    viewMode: payload.viewMode,
   });
 }
 
@@ -146,6 +159,7 @@ export async function syncExerciseData(
     user_id: userId,
     exercise_id: payload.exerciseId,
     workout_id: payload.workoutId ?? "legacy",
+    position: payload.position ?? 0,
     repetition: payload.repetition ?? null,
     weight: payload.weight ?? null,
     duration: payload.duration ?? null,
@@ -161,11 +175,12 @@ export async function syncExerciseData(
     feedback_streak_counter: payload.feedback?.streakCounter ?? null,
     max_f_level_adjustment: payload.maxFLevelAdjustment ?? null,
     max_f_repetitions: payload.maxFRepetitions ?? null,
+    too_hard_count: payload.tooHardCount ?? null,
   };
 
   const { error } = await supabase
     .from("user_exercises")
-    .upsert(row, { onConflict: "user_id,exercise_id,workout_id" });
+    .upsert(row, { onConflict: "user_id,workout_id,exercise_id,position" });
 
   if (error) {
     throw new Error(`Failed to sync exercise data: ${error.message}`);
@@ -210,5 +225,5 @@ export async function syncStrengthTest(
 }
 
 export function resetProcessingFlag(): void {
-  isProcessing = false;
+  runningQueue = null;
 }

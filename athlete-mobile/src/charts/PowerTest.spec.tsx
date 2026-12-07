@@ -1,5 +1,8 @@
-import { render } from "@/utils/testUtils";
+import { fireEvent, render } from "@/utils/testUtils";
 import { PowerTest } from "./PowerTest";
+
+// The chart box measures 400 points, as on a phone of 448 points.
+const LAYOUT_EVENT = { nativeEvent: { layout: { width: 400 } } };
 
 // Default mock chart data
 const mockChartData = {
@@ -39,8 +42,13 @@ describe("PowerTest LineChart", () => {
   });
 
   describe("data transformation", () => {
-    it("passes primary data series with inline labels", () => {
-      render(<PowerTest />);
+    it("passes primary data series with inline labels", async () => {
+      const { getByTestId } = await render(<PowerTest />);
+      await fireEvent(
+        getByTestId("power-test-line-chart"),
+        "layout",
+        LAYOUT_EVENT,
+      );
 
       const data = capturedProps?.data as {
         value: number;
@@ -64,22 +72,38 @@ describe("PowerTest LineChart", () => {
       });
     });
 
-    it("does not pass xAxisLabelTexts prop (labels are inline)", () => {
-      render(<PowerTest />);
+    it("does not pass xAxisLabelTexts prop (labels are inline)", async () => {
+      const { getByTestId } = await render(<PowerTest />);
+      await fireEvent(
+        getByTestId("power-test-line-chart"),
+        "layout",
+        LAYOUT_EVENT,
+      );
 
+      expect(capturedProps).not.toBeNull();
       expect(capturedProps?.xAxisLabelTexts).toBeUndefined();
     });
 
-    it("passes secondary series without labels", () => {
-      render(<PowerTest />);
+    it("passes secondary series without labels", async () => {
+      const { getByTestId } = await render(<PowerTest />);
+      await fireEvent(
+        getByTestId("power-test-line-chart"),
+        "layout",
+        LAYOUT_EVENT,
+      );
 
       const data2 = capturedProps?.data2 as { value: number }[];
       expect(data2[1]).toEqual({ value: 70 });
       expect(data2[1]).not.toHaveProperty("label");
     });
 
-    it("passes all five data series with correct colors", () => {
-      render(<PowerTest />);
+    it("passes all five data series with correct colors", async () => {
+      const { getByTestId } = await render(<PowerTest />);
+      await fireEvent(
+        getByTestId("power-test-line-chart"),
+        "layout",
+        LAYOUT_EVENT,
+      );
 
       expect({
         color: capturedProps?.color,
@@ -98,8 +122,13 @@ describe("PowerTest LineChart", () => {
   });
 
   describe("chart configuration", () => {
-    it("passes correct Y-axis configuration", () => {
-      render(<PowerTest />);
+    it("passes correct Y-axis configuration", async () => {
+      const { getByTestId } = await render(<PowerTest />);
+      await fireEvent(
+        getByTestId("power-test-line-chart"),
+        "layout",
+        LAYOUT_EVENT,
+      );
 
       expect({
         maxValue: capturedProps?.maxValue,
@@ -110,8 +139,13 @@ describe("PowerTest LineChart", () => {
       });
     });
 
-    it("hides all data points to match design", () => {
-      render(<PowerTest />);
+    it("hides all data points to match design", async () => {
+      const { getByTestId } = await render(<PowerTest />);
+      await fireEvent(
+        getByTestId("power-test-line-chart"),
+        "layout",
+        LAYOUT_EVENT,
+      );
 
       expect({
         hideDataPoints: capturedProps?.hideDataPoints,
@@ -128,15 +162,39 @@ describe("PowerTest LineChart", () => {
       });
     });
 
-    it("disables vertical grid lines", () => {
-      render(<PowerTest />);
+    it("disables vertical grid lines", async () => {
+      const { getByTestId } = await render(<PowerTest />);
+      await fireEvent(
+        getByTestId("power-test-line-chart"),
+        "layout",
+        LAYOUT_EVENT,
+      );
 
       expect(capturedProps?.showVerticalLines).toBe(false);
     });
   });
 
+  describe("width", () => {
+    it("sizes the chart from its box, leaving room for padding and y axis labels", async () => {
+      const { getByTestId } = await render(<PowerTest />);
+      await fireEvent(
+        getByTestId("power-test-line-chart"),
+        "layout",
+        LAYOUT_EVENT,
+      );
+
+      expect(capturedProps?.width).toBe(348);
+    });
+
+    it("renders no chart before its box is measured", async () => {
+      await render(<PowerTest />);
+
+      expect(capturedProps).toBeNull();
+    });
+  });
+
   describe("empty data handling", () => {
-    it("returns null when chart data is empty", () => {
+    it("returns null when chart data is empty", async () => {
       mockUsePowerTestData.mockReturnValue({
         chartData: {
           dates: [],
@@ -149,12 +207,12 @@ describe("PowerTest LineChart", () => {
         hasChartData: false,
       });
 
-      const { queryByTestId } = render(<PowerTest />);
+      const { queryByTestId } = await render(<PowerTest />);
 
       expect(queryByTestId("power-test-line-chart")).toBeNull();
     });
 
-    it("does not render chart component when data is empty", () => {
+    it("does not render chart component when data is empty", async () => {
       mockUsePowerTestData.mockReturnValue({
         chartData: {
           dates: [],
@@ -167,7 +225,7 @@ describe("PowerTest LineChart", () => {
         hasChartData: false,
       });
 
-      render(<PowerTest />);
+      await render(<PowerTest />);
 
       expect(capturedProps).toBeNull();
     });

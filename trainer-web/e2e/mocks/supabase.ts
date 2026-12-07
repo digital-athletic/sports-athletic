@@ -24,7 +24,7 @@ export const MOCK_USER = {
 export type MockMember = {
   user_id: string;
   display_name?: string | null;
-  role?: "owner" | "member";
+  role?: "owner" | "member" | "co_owner";
   joined_at?: string;
 };
 
@@ -42,10 +42,21 @@ export type MockTeam = {
   id: string;
   name: string;
   description?: string | null;
+  guidance?: string | null;
+  weekly_training_days?: number | null;
   member_count?: number;
   owner_id?: string;
   invite_code?: string;
   members?: MockMember[];
+};
+
+/** A row of team_workouts; `template` is the AIWL JSON the builder saved. */
+export type MockTeamWorkout = {
+  id: string;
+  team_id: string;
+  template: Record<string, unknown>;
+  /** Defaults to "published", like a row saved before drafts existed. */
+  status?: "draft" | "published";
 };
 
 /** Makes an RPC fail; the string is the ErrorCode the app maps back. */
@@ -59,6 +70,8 @@ export type MockOptions = {
   teams?: MockTeam[];
   /** Completed workouts per athlete user id. */
   workouts?: Record<string, MockWorkout[]>;
+  /** Saved workout templates of the teams. */
+  teamWorkouts?: MockTeamWorkout[];
   /** Keyed by RPC function name, e.g. `create_team`. */
   rpc?: Record<string, MockRpcError>;
 };
@@ -111,6 +124,7 @@ export async function mockSupabase(page: Page, options: MockOptions = {}) {
   const user = options.user ?? MOCK_USER;
   const teams = options.teams ?? [];
   const workouts = options.workouts ?? {};
+  const teamWorkouts = options.teamWorkouts ?? [];
   const rpcOverrides = options.rpc ?? {};
   const trainerGrantedAt = options.trainerGrantedAt ?? null;
   const adminGrantedAt = options.adminGrantedAt ?? null;
@@ -132,6 +146,8 @@ export async function mockSupabase(page: Page, options: MockOptions = {}) {
     id: team.id,
     name: team.name,
     description: team.description ?? null,
+    guidance: team.guidance ?? null,
+    weekly_training_days: team.weekly_training_days ?? null,
     owner_id: ownerOf(team),
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -173,7 +189,16 @@ export async function mockSupabase(page: Page, options: MockOptions = {}) {
   await page.route("**/rest/v1/team_members**", (route) => {
     const teamId = equalsFilter(route.request().url(), "team_id");
     if (teamId === null) {
-      return route.fulfill(json(teams.map((team) => ({ team_id: team.id }))));
+      return route.fulfill(
+        json(
+          teams.map((team) => ({
+            team_id: team.id,
+            role:
+              membersOf(team).find((member) => member.user_id === user.id)
+                ?.role ?? "member",
+          })),
+        ),
+      );
     }
     const team = teams.find((candidate) => candidate.id === teamId);
     if (!team) return route.fulfill(json([]));
@@ -252,6 +277,22 @@ export async function mockSupabase(page: Page, options: MockOptions = {}) {
     );
   });
 
+  await page.route("**/rest/v1/team_workouts**", (route) => {
+    const teamId = equalsFilter(route.request().url(), "team_id");
+    return route.fulfill(
+      json(
+        teamWorkouts
+          .filter((workout) => teamId === null || workout.team_id === teamId)
+          .map((workout) => ({
+            ...workout,
+            status: workout.status ?? "published",
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          })),
+      ),
+    );
+  });
+
   await page.route("**/rest/v1/rpc/**", (route) => {
     const name = new URL(route.request().url()).pathname.split("/").pop() ?? "";
     const override = rpcOverrides[name];
@@ -299,6 +340,70 @@ export async function mockSupabase(page: Page, options: MockOptions = {}) {
           joined_at: new Date().toISOString(),
         }),
       );
+    }
+
+    // Echoes what the backend would store: trimmed, blank guidance as null.
+    if (name === "update_team_guidance") {
+      const guidance =
+        typeof body.p_guidance === "string" ? body.p_guidance.trim() : "";
+      return route.fulfill(
+        json({
+          team_id: body.p_team_id,
+          guidance: guidance === "" ? null : guidance,
+          weekly_training_days: body.p_weekly_training_days ?? null,
+        }),
+      );
+    }
+
+    // Answers with the row the request describes, the way the database does:
+    // a new workout gets an id and is a draft, the template carries the row
+    // id, and a changed workout retains the status of its fixture row.
+    if (name === "save_team_workout") {
+      const id: string =
+        body.p_workout_id ?? "44444444-4444-4444-8444-444444444444";
+      const stored = teamWorkouts.find((workout) => workout.id === id);
+      const now = new Date().toISOString();
+      return route.fulfill(
+        json({
+          id,
+          team_id: body.p_team_id,
+          template: { ...body.p_template, id },
+          status:
+            body.p_workout_id === null
+              ? "draft"
+              : (stored?.status ?? "published"),
+          created_at: now,
+          updated_at: now,
+        }),
+      );
+    }
+
+    // Answers with the fixture row of the workout and the requested status.
+    // Like the database, finds the workout only within the requested team.
+    if (name === "set_team_workout_status") {
+      const stored = teamWorkouts.find(
+        (workout) =>
+          workout.id === body.p_workout_id &&
+          workout.team_id === body.p_team_id,
+      );
+      if (!stored) {
+        return route.fulfill(
+          json(postgrestError("TEAM_WORKOUT_NOT_FOUND"), 400),
+        );
+      }
+      const now = new Date().toISOString();
+      return route.fulfill(
+        json({
+          ...stored,
+          status: body.p_status,
+          created_at: now,
+          updated_at: now,
+        }),
+      );
+    }
+
+    if (name === "delete_team_workout") {
+      return route.fulfill({ status: 204, body: "" });
     }
 
     return route.fulfill(json({ success: true }));

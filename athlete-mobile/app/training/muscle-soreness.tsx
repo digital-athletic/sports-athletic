@@ -1,8 +1,8 @@
 import { MuscleSorenessSelector } from "@/bodyParts/MuscleSorenessSelector";
 import { MuscleType } from "@/bodyParts/types";
 import { BackHeader } from "@/common/BackHeader";
+import { HeadlineScreen } from "@/common/HeadlineScreen";
 import { Loading } from "@/common/Loading";
-import { SharedConstants } from "@/constants/sharedConstants";
 import { PlaceSelection } from "@/features/equipment/PlaceSelection";
 import {
   checksSoreness,
@@ -10,22 +10,35 @@ import {
   useTrainingGeneration,
 } from "@/features/training/hooks/useTrainingGeneration";
 import { type TrainingType } from "@/features/training/models/Training";
+import {
+  dropExpiredMarks,
+  updateSorenessMarks,
+} from "@/features/training/utils/sorenessMarks";
+import { useFocusedHardwareBackHandler } from "@/hooks/useFocusedHardwareBackHandler";
+import { useCustomWorkoutsStore } from "@/store/customWorkoutsStore";
 import { usePlacesStore } from "@/store/placesStore";
 import { useUserWorkoutStore } from "@/store/userWorkoutStore";
-import { Box } from "@/theme/Box";
-import { Button } from "@/theme/Button";
-import { ScrollBox } from "@/theme/ScrollBox";
-import { Text } from "@/theme/Text";
+import { Card } from "@/theme/Card";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { BackHandler } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type ScreenState = "SORENESS" | "PLACE";
 
 const screenStateFor = (type: TrainingType): ScreenState =>
   checksSoreness(type) ? "SORENESS" : "PLACE";
+
+const titleKeyFor = (screenState: ScreenState) =>
+  screenState === "SORENESS"
+    ? "training.muscleSoreness.title"
+    : "training.muscleSoreness.placeAndEquipment";
+
+const dropStoredExpiredMarks = () => {
+  const { temporalData, setTemporalData } = useUserWorkoutStore.getState();
+  if (temporalData) {
+    setTemporalData(dropExpiredMarks(temporalData, Date.now()));
+  }
+};
 
 /**
  * Muscle Soreness Screen
@@ -41,10 +54,14 @@ export default function MuscleSorenessScreen() {
   const router = useRouter();
 
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
 
-  const [loading, setLoading] = useState(true);
   const screenState = screenStateFor(params.type);
+
+  // A store update during render breaks React's render rules, so expired
+  // marks are dropped once after the first render.
+  useEffect(() => {
+    dropStoredExpiredMarks();
+  }, []);
 
   const { places } = usePlacesStore();
   const { temporalData, setTemporalData } = useUserWorkoutStore();
@@ -52,111 +69,69 @@ export default function MuscleSorenessScreen() {
     temporalData?.map<MuscleType>((data) => data.tag as MuscleType) ?? [];
 
   const { generating, generateTraining } = useTrainingGeneration(params);
+  // Generation reads imported templates, so it waits until their store has hydrated.
+  const customWorkoutsHydrated = useCustomWorkoutsStore(
+    (state) => state._hasHydrated,
+  );
 
   const handleBack = useCallback(() => {
     router.back();
     return true;
   }, [router]);
 
-  useEffect(() => {
-    const handler = BackHandler.addEventListener(
-      "hardwareBackPress",
-      handleBack,
-    );
-    return () => handler.remove();
-  }, [handleBack]);
-
-  useEffect(() => {
-    if (temporalData) {
-      setTemporalData(
-        temporalData.filter(
-          (data) => new Date(data.expiration).valueOf() > Date.now(),
-        ),
-      );
-    }
-    setLoading(false);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  useFocusedHardwareBackHandler(handleBack);
 
   const setMuscles = (tags: string[]) => {
-    // save updated muscle soreness to temporal data
-    const temporalData = tags.map((tag) => ({
-      tag,
-      date: new Date(Date.now()).toISOString(),
-      expiration: new Date(
-        Date.now() + SharedConstants.TIME_IN_MS.DAY,
-      ).toISOString(),
-    }));
-
-    setTemporalData(temporalData);
+    setTemporalData(updateSorenessMarks(temporalData ?? [], tags, Date.now()));
   };
 
-  let title =
-    screenState === "SORENESS"
-      ? t("training.muscleSoreness.title")
-      : t("training.muscleSoreness.placeAndEquipment");
+  const title = t(titleKeyFor(screenState));
+  const isLoading = generating || !customWorkoutsHydrated;
+
+  if (isLoading) {
+    return (
+      <>
+        <Stack.Screen
+          options={{
+            title,
+            headerLeft: () => <BackHeader onBack={handleBack} />,
+          }}
+        />
+        <Loading show text={t("training.muscleSoreness.loading")} />
+      </>
+    );
+  }
+
+  if (screenState === "PLACE") {
+    return (
+      <HeadlineScreen
+        title={title}
+        eyebrow={t("training.muscleSoreness.placeAndEquipment")}
+        heading={t("training.muscleSoreness.placeHeading")}
+        description={t("training.muscleSoreness.placeDescription")}
+        onBack={handleBack}
+      >
+        <Card variant="outlined" overflow="hidden">
+          <PlaceSelection selectPlace={generateTraining} places={places} />
+        </Card>
+      </HeadlineScreen>
+    );
+  }
 
   return (
-    <>
-      {/* The silhouette regions get too small to tap in landscape. */}
-      <Stack.Screen
-        options={{
-          title,
-          headerLeft: () => <BackHeader onBack={handleBack} />,
-          orientation: screenState === "SORENESS" ? "portrait" : "default",
-        }}
-      />
-      <Box
-        flex={1}
-        justifyContent="center"
-        alignItems="stretch"
-        paddingHorizontal="m"
-        paddingVertical="s"
-        style={{ paddingBottom: insets.bottom }}
-      >
-        {/* needs to be here so the selector isn't rendered at start while temp data is managed */}
-        {loading || generating ? (
-          <Loading show text={t("training.muscleSoreness.loading")} />
-        ) : (
-          <>
-            <Box flex={1} justifyContent="center" alignItems="stretch">
-              {screenState === "SORENESS" ? (
-                <Box flex={1}>
-                  {params.type === "PLAN" ? (
-                    <Text variant="title">
-                      {t("training.muscleSoreness.title")}
-                    </Text>
-                  ) : null}
-                  <MuscleSorenessSelector
-                    tags={muscleTags}
-                    onChange={setMuscles}
-                  />
-                </Box>
-              ) : (
-                <ScrollBox
-                  contentContainerStyle={{
-                    flexGrow: 1,
-                    justifyContent: "center",
-                  }}
-                >
-                  <PlaceSelection
-                    selectPlace={generateTraining}
-                    places={places}
-                  />
-                </ScrollBox>
-              )}
-            </Box>
-            {screenState === "SORENESS" ? (
-              <Button onPress={() => generateTraining("STUDIO")}>
-                {t("training.muscleSoreness.continue")}
-              </Button>
-            ) : (
-              <Box />
-            )}
-          </>
-        )}
-      </Box>
-    </>
+    <HeadlineScreen
+      title={title}
+      eyebrow={t("training.muscleSoreness.eyebrow")}
+      heading={t("training.muscleSoreness.heading")}
+      fullWidth
+      description={t("training.muscleSoreness.description")}
+      onBack={handleBack}
+      action={{
+        label: t("training.muscleSoreness.continue"),
+        onPress: () => generateTraining("STUDIO"),
+      }}
+    >
+      <MuscleSorenessSelector tags={muscleTags} onChange={setMuscles} />
+    </HeadlineScreen>
   );
 }

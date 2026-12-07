@@ -6,6 +6,7 @@ type TrainingDay = "Mo" | "Tu" | "We" | "Th" | "Fr" | "Sa" | "Su";
 export interface AnamnesisParams {
   name?: string;
   gender?: "Male" | "Female";
+  birthday?: string;
   heightCm?: number;
   weightKg?: number;
   position?:
@@ -37,19 +38,29 @@ export class AnamnesisPage extends BasePage {
   }
 
   private get painsHeading() {
-    return this.page.getByRole("heading", { name: "Pains" });
+    return this.page
+      .getByRole("heading", { name: "Pains", exact: true })
+      .first();
   }
 
   private get seasonPhaseHeading() {
-    return this.page.getByRole("heading", { name: "Season Phase" });
+    return this.page
+      .getByRole("heading", { name: "Season phase", exact: true })
+      .first();
   }
 
   private get trainingDaysHeading() {
-    return this.page.getByRole("heading", { name: "Training Days" });
+    return this.page.getByRole("heading", {
+      name: "On what days do you want to workout?",
+    });
   }
 
   private get nameInput() {
     return this.page.getByPlaceholder(/enter your name/i);
+  }
+
+  private get birthdayInput() {
+    return this.page.getByLabel("Date of birth");
   }
 
   private get heightInput() {
@@ -60,12 +71,8 @@ export class AnamnesisPage extends BasePage {
     return this.page.getByPlaceholder("75", { exact: true });
   }
 
-  private get chooseButton() {
-    return this.page.getByText("Choose").first();
-  }
-
-  private get okButton() {
-    return this.page.getByText("OK").last();
+  private choice(name: string) {
+    return this.page.getByRole("radio", { name, exact: true });
   }
 
   async selectSport(sportName: string) {
@@ -92,8 +99,11 @@ export class AnamnesisPage extends BasePage {
     }
 
     if (params.gender) {
-      await this.page.getByText(params.gender).first().click();
-      await this.okButton.click();
+      await this.choice(params.gender).click();
+    }
+
+    if (params.birthday) {
+      await this.birthdayInput.fill(params.birthday);
     }
 
     await this.goOnButton.click();
@@ -117,9 +127,7 @@ export class AnamnesisPage extends BasePage {
     await expect(this.positionFitnessHeading).toBeVisible();
 
     if (params.position) {
-      await this.chooseButton.click();
-      await this.page.getByText(params.position).click();
-      await this.okButton.click();
+      await this.choice(params.position).click();
     }
 
     await this.goOnButton.click();
@@ -134,14 +142,7 @@ export class AnamnesisPage extends BasePage {
     phase: "Preparation" | "Competitive" | "Transition",
   ) {
     await expect(this.seasonPhaseHeading).toBeVisible();
-    await this.chooseButton.click();
-    await this.page.getByText(phase).click();
-    await this.okButton.click();
-
-    // Note: The @react-native-community/datetimepicker doesn't render on web,
-    // so the end date is auto-calculated by the app (12 weeks from now).
-    // We verify the stored date is valid in the test assertions.
-
+    await this.choice(phase).click();
     await this.goOnButton.click();
   }
 
@@ -153,6 +154,15 @@ export class AnamnesisPage extends BasePage {
     }
 
     await this.goOnButton.click();
+  }
+
+  /** Keeps the season phase, end date and training days the app fills in. */
+  async acceptSuggestedPlanValues() {
+    await expect(this.seasonPhaseHeading).toBeVisible();
+    await this.goOnButton.click();
+    await expect(this.trainingDaysHeading).toBeVisible();
+    await this.goOnButton.click();
+    await this.expectGeneratingTrainingPlan();
   }
 
   private async expectGeneratingTrainingPlan() {

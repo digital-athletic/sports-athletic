@@ -1,16 +1,15 @@
+import { Alert } from "@/common/Alert";
+import { KeyboardDismissArea } from "@/common/KeyboardDismissArea";
 import { LoginScreen } from "@/features/onboarding/LoginScreen";
 import { RegistrationScreen } from "@/features/onboarding/RegisterScreen";
 import { Box } from "@/theme/Box";
 import { featureFlags } from "@/config/featureFlags";
+import { SUPPORT_EMAIL } from "@/constants/AppConstants";
+import { supportMessage } from "@/utils/supportMessage";
 import { useRouter } from "expo-router";
 import { useReducer } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Alert,
-  Keyboard,
-  Platform,
-  TouchableWithoutFeedback,
-} from "react-native";
+import { Keyboard } from "react-native";
 import {
   requestLoginOtp,
   requestRegistrationOtp,
@@ -207,7 +206,11 @@ export default function OnboardingScreen() {
       const code = getErrorCode(error);
       // Silently proceed for email-already-in-use to prevent user enumeration
       if (code !== "auth/email-already-in-use") {
-        let message = t("onboarding.errorUnknownMsgRetry");
+        let message = supportMessage(
+          t,
+          "onboarding.errorUnknownMsgRetry",
+          SUPPORT_EMAIL,
+        );
         let fields: ErrorField[] = [];
 
         if (code === "auth/invalid-email") {
@@ -278,33 +281,16 @@ export default function OnboardingScreen() {
     );
   };
 
-  if (Platform.OS === "web") {
-    return (
-      <Box
-        flex={1}
-        justifyContent="space-between"
-        alignItems="stretch"
-        backgroundColor="white"
-      >
-        {renderContent()}
-      </Box>
-    );
-  }
-
   return (
-    <TouchableWithoutFeedback
-      onPress={() => {
-        Keyboard.dismiss();
-      }}
-    >
+    <KeyboardDismissArea>
       <Box
         flex={1}
         justifyContent="space-between"
         alignItems="stretch"
-        backgroundColor="white"
+        backgroundColor="surface"
       >
         {renderContent()}
       </Box>
-    </TouchableWithoutFeedback>
+    </KeyboardDismissArea>
   );
 }

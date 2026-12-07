@@ -1,3 +1,4 @@
+import { ColumnScrollBox } from "@/common/ColumnScrollBox";
 import { SwitchInputField } from "@/form/SwitchInputField";
 import { AsyncStorageService } from "@/services/AsyncStorageService";
 import { PushNotificationService } from "@/services/PushNotificationService";
@@ -8,7 +9,7 @@ import { Button } from "@/theme/Button";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
 import { Stack, useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -52,26 +53,23 @@ export default function NotificationsScreen() {
     loadNotificationSettings();
   }, [userId, asyncStorageService, pushNotificationService]);
 
-  const handleToggleNotifications = useCallback(
-    async (newValue: boolean) => {
-      if (!userId) return;
+  const handleToggleNotifications = async (newValue: boolean) => {
+    if (!userId) return;
 
-      setNotificationsAllowedApp(newValue);
+    setNotificationsAllowedApp(newValue);
 
-      await asyncStorageService.setAllowNotifications(newValue, userId);
+    await asyncStorageService.setAllowNotifications(newValue, userId);
 
-      if (newValue && trainingPlan) {
-        pushNotificationService.createWorkoutRemindersFromTrainingPlan(
-          trainingPlan,
-        );
-      } else {
-        pushNotificationService.cancelAllWorkoutReminderNotifications();
-      }
-    },
-    [userId, trainingPlan, asyncStorageService, pushNotificationService],
-  );
+    if (newValue && trainingPlan) {
+      pushNotificationService.createWorkoutRemindersFromTrainingPlan(
+        trainingPlan,
+      );
+    } else {
+      pushNotificationService.cancelAllWorkoutReminderNotifications();
+    }
+  };
 
-  const handleOpenSettings = useCallback(async () => {
+  const handleOpenSettings = async () => {
     if (!userId) return;
 
     pushNotificationService.openSystemNotificationSettings();
@@ -85,13 +83,7 @@ export default function NotificationsScreen() {
     }
 
     router.back();
-  }, [
-    userId,
-    trainingPlan,
-    router,
-    asyncStorageService,
-    pushNotificationService,
-  ]);
+  };
 
   return (
     <>
@@ -100,49 +92,54 @@ export default function NotificationsScreen() {
           title: t("more.notifications.settings"),
         }}
       />
-      <Box flex={1}>
+      <ColumnScrollBox
+        flex={1}
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{ flexGrow: 1 }}
+      >
         {notificationsAllowedOS ? (
           <Box flex={1} paddingHorizontal="l">
             <Box
               flexDirection="row"
               justifyContent="space-between"
               alignItems="center"
-              height={56}
+              minHeight={56}
             >
-              <Text variant="sectionTitle" color="darkGrey3">
+              <Text variant="sectionTitle" color="onSurface">
                 {t("more.notifications.settingsTitle")}
               </Text>
               <SwitchInputField
                 value={notificationsAllowedApp}
                 descriptionText=""
+                accessibilityLabel={t("more.notifications.settingsTitle")}
                 onChange={handleToggleNotifications}
                 size="small"
-                color={colors.settingsSwitchGreen}
-                thumbColor={colors.white}
+                color={colors.success}
+                thumbColor={colors.onSuccess}
               />
             </Box>
-            <Text variant="body" color="darkGrey3">
+            <Text variant="body" color="onSurface">
               {t("more.notifications.settingsText")}
             </Text>
           </Box>
         ) : (
           <Box flex={1} paddingHorizontal="l">
-            <Box height={56} justifyContent="center">
-              <Text variant="sectionTitle" color="darkGrey3">
+            <Box minHeight={56} justifyContent="center">
+              <Text variant="sectionTitle" color="onSurface">
                 {t("more.notifications.systemSettingsTitle")}
               </Text>
             </Box>
-            <Text variant="body" color="darkGrey3" marginBottom="l">
+            <Text variant="body" color="onSurface" marginBottom="l">
               {t("more.notifications.systemSettingsText")}
             </Text>
             <Button variant="primary" onPress={handleOpenSettings}>
-              <Text variant="button" color="white">
+              <Text variant="button" color="onPrimary">
                 {t("more.notifications.systemSettingsButtonText")}
               </Text>
             </Button>
           </Box>
         )}
-      </Box>
+      </ColumnScrollBox>
     </>
   );
 }

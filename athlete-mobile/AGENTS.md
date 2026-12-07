@@ -6,10 +6,10 @@ This file provides guidance to AI Agents for building high-quality React Native 
 - Be concise: no filler, no preamble, no restating the question. Answer completely in as few words as possible.
 
 ## Project Context
-- `react` version 19.1.0
-- `react-native` version 0.81.5
-- `expo` version 54.0.23
-- `typescript` version 5.9.2 for type safety
+- `react` version 19.3.0
+- `react-native` version 0.88.0
+- `expo` version 58.0.14
+- `typescript` version 6.0.3 for type safety
 - Follow React and React Native's official style guide and best practices
 
 ## Development Standards
@@ -80,10 +80,13 @@ This file provides guidance to AI Agents for building high-quality React Native 
 - Ensure accessibility features are included in testing specs
 - Use a colon as separator in `describe` names (e.g. `"MyScreen: feature under test"`), never an em dash
 - Never use dashes (em dash or hyphen as separator) in test names or any raw text; dashes are only allowed in markdown list items
+- Readability and simplicity come first in tests. Call the code under test and build its input inside the test body, so a reader sees which real function runs. Do not hide those calls in mocks or helper functions
+- Name test data helpers explicitly (`generateCatalogExercise`, not `ref`) and give each one a comment with a small data example
 
 ## File & Directory Rules
 - Route files and navigation layouts belong in the `app/` directory (Expo Router file-based routing).
 - Domain logic belongs in `src/`: feature modules in `src/features/`, Zustand stores in `src/store/`, API clients in `src/services/`.
+- No test files in `app/`. Expo Router bundles every `.ts`/`.tsx` file under `app/` as a route, so a spec there ships in the app and breaks the Metro bundle with `Unable to resolve module console`. A test of a route file lives next to its feature in `src/` and imports the route by relative path (e.g. `src/features/home/HomeScreen.spec.tsx` imports `../../../app/(tabs)/(home)/index`). ESLint rejects `*.spec.*`, `*.test.*` and `__tests__/` under `app/`, and Jest does not search `app/` for tests.
 
 ## App Store Review User
 

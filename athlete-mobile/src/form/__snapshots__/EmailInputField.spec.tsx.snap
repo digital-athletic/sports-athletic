@@ -1,17 +1,10 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`<EmailInputField /> renders correctly 1`] = `
 <View
   style={
     [
-      {
-        "alignItems": "center",
-        "backgroundColor": "#E8E8E8",
-        "borderRadius": 8,
-        "borderWidth": 0,
-        "flexDirection": "row",
-        "height": 56,
-      },
+      {},
     ]
   }
 >
@@ -20,51 +13,151 @@ exports[`<EmailInputField /> renders correctly 1`] = `
       [
         {
           "alignItems": "center",
-          "backgroundColor": "#FAFAFA",
-          "borderBottomLeftRadius": 8,
-          "borderBottomWidth": 0,
-          "borderLeftWidth": 0,
-          "borderTopLeftRadius": 8,
-          "borderTopWidth": 0,
+          "backgroundColor": "#FFF",
+          "borderColor": "#AAAAAA",
+          "borderRadius": 16,
+          "borderWidth": 1.5,
+          "flexDirection": "row",
           "height": 56,
-          "justifyContent": "center",
-          "width": 56,
+          "paddingLeft": 15,
         },
       ]
     }
   >
-    <Ionicons
-      accessibilityLabel="email-icon"
-      color="#AAAAAA"
-      name="mail"
-      size={24}
+    <View
+      accessibilityElementsHidden={true}
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+      testID="decorative-icon"
+    >
+      <RNSVGSvgView
+        align="xMidYMid"
+        bbHeight={22}
+        bbWidth={22}
+        color="#555555"
+        fill="none"
+        focusable={false}
+        height={22}
+        meetOrSlice={0}
+        minX={0}
+        minY={0}
+        stroke="#555555"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        style={
+          [
+            {
+              "backgroundColor": "transparent",
+              "borderWidth": 0,
+            },
+            {
+              "flex": 0,
+              "height": 22,
+              "width": 22,
+            },
+          ]
+        }
+        vbHeight={24}
+        vbWidth={24}
+        width={22}
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <RNSVGGroup
+          fill={null}
+          propList={
+            [
+              "fill",
+              "stroke",
+              "strokeWidth",
+              "strokeLinecap",
+              "strokeLinejoin",
+            ]
+          }
+          stroke={
+            {
+              "payload": 4283782485,
+              "type": 0,
+            }
+          }
+          strokeLinecap={1}
+          strokeLinejoin={1}
+          strokeWidth={2}
+        >
+          <RNSVGPath
+            d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10"
+            fill={null}
+            propList={
+              [
+                "fill",
+                "stroke",
+                "strokeWidth",
+                "strokeLinecap",
+                "strokeLinejoin",
+              ]
+            }
+            stroke={
+              {
+                "payload": 4283782485,
+                "type": 0,
+              }
+            }
+            strokeLinecap={1}
+            strokeLinejoin={1}
+            strokeWidth={2}
+          />
+          <RNSVGPath
+            d="M3 7l9 6l9 -6"
+            fill={null}
+            propList={
+              [
+                "fill",
+                "stroke",
+                "strokeWidth",
+                "strokeLinecap",
+                "strokeLinejoin",
+              ]
+            }
+            stroke={
+              {
+                "payload": 4283782485,
+                "type": 0,
+              }
+            }
+            strokeLinecap={1}
+            strokeLinejoin={1}
+            strokeWidth={2}
+          />
+        </RNSVGGroup>
+      </RNSVGSvgView>
+    </View>
+    <TextInput
+      autoCapitalize="none"
+      autoComplete="email"
+      inputMode="email"
+      keyboardType="email-address"
+      onChangeText={[MockFunction]}
+      placeholder="E-Mail"
+      placeholderTextColor="#555555"
+      style={
+        [
+          {
+            "flex": 1,
+            "fontFamily": "System",
+            "fontSize": 16,
+            "letterSpacing": 0,
+          },
+          {
+            "color": "#333333",
+            "paddingHorizontal": 15,
+          },
+          {
+            "height": 56,
+          },
+        ]
+      }
+      value=""
     />
   </View>
-  <TextInput
-    autoCapitalize="none"
-    autoComplete="email"
-    inputMode="email"
-    keyboardType="email-address"
-    onChangeText={[MockFunction]}
-    placeholder="E-Mail"
-    style={
-      [
-        {
-          "flex": 1,
-          "fontFamily": "System",
-          "fontSize": 16,
-          "letterSpacing": 0,
-        },
-        {
-          "color": "#333333",
-          "paddingHorizontal": 15,
-        },
-        {
-          "height": 56,
-        },
-      ]
-    }
-    value=""
-  />
 </View>
 `;

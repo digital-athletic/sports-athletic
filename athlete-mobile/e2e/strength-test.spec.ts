@@ -9,7 +9,9 @@ import { BasePage } from "./pages";
  * Completes the strength test workout by skipping warm-ups and entering reps.
  */
 async function completeStrengthTestWorkout(page: Page, reps: number) {
-  const skipButton = page.locator('[aria-label="play-forward"]').first();
+  const skipButton = page
+    .getByRole("button", { name: "Skip exercise" })
+    .first();
   const repsInput = page.locator("input").first();
   const saveButton = page.locator("button", { hasText: /save|speichern/i });
   const resultsPage = page.getByText("Training Evaluation");
@@ -76,7 +78,7 @@ test.describe("Strength Test: workout and results", () => {
     // Verify results page
     await expect(page.getByText("Training evaluation")).toBeVisible();
     await expect(
-      page.getByText("Your Test Results", { exact: true }),
+      page.getByText("Your test results", { exact: true }),
     ).toBeVisible();
 
     // Verify exercise tabs are shown
@@ -102,10 +104,5 @@ test.describe("Strength Test: workout and results", () => {
     ).toBeVisible();
     // Shoulder press: 25kg × 1.333 = 33.33 → 33.5 kg
     await expect(page.getByText("33.5 kg")).toBeVisible();
-
-    await page.screenshot({
-      path: "playwright/screenshots/strength-test-results.png",
-      fullPage: true,
-    });
   });
 });

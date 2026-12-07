@@ -4,7 +4,17 @@ import {
   type ExerciseTotalsType,
 } from "@/features/training/models/ExerciseTotals";
 import { MaxValuesType } from "@/features/training/models/MaxValues";
+import type {
+  ExerciseDataMapType,
+  ExerciseProgressBySkillType,
+  ExerciseProgressRecordType,
+} from "@/features/training/models/ExerciseProgress";
 import { UserExerciseDataType } from "@/features/training/models/UserExerciseData";
+import {
+  readOwnExerciseProgress,
+  toUpdatedAt,
+} from "@/features/training/utils/exerciseProgressLookup";
+import type { SkillCode } from "@/schemas/generator.schema";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
@@ -17,6 +27,10 @@ import { STORE_VERSIONS } from "./storeVersions";
 export interface UserExerciseBranchDataType {
   branchId: string;
   level: number;
+  /** Exercise at `level` when it was stored; reconciliation reads it after content updates. */
+  exerciseId?: string;
+  /** Decay steps already applied for the pause after the session at `since`. */
+  decay?: { since: number; steps: number };
 }
 
 export type BranchDataMapType = Record<
@@ -25,8 +39,11 @@ export type BranchDataMapType = Record<
 >;
 
 export type State = {
-  // Exercise-level data
-  exerciseData: Record<string, UserExerciseDataType | undefined>;
+  // Exercise-level data, one record per skill
+  exerciseProgress: ExerciseProgressBySkillType;
+  // One record per exercise, named after the skill that wrote it last; only the
+  // legacy generator reads it
+  exerciseData: ExerciseDataMapType;
   branchData: BranchDataMapType;
 
   // Exercise totals (cumulative values)
@@ -38,13 +55,94 @@ export type State = {
   testHistory: MaxValuesType[];
 };
 
+const NUMBER_KEYS = [
+  "duration",
+  "height",
+  "nextWeightPercentage",
+  "repetition",
+  "weight",
+  "tooHardCount",
+] as const;
+
 const createInitialState = (): State => ({
+  exerciseProgress: {},
   exerciseData: {},
   branchData: {},
   exerciseTotals: {},
   xp: 0,
   level: 1,
   testHistory: [],
+});
+
+/** Writes the set fields of `data` into `target`; a repeated difficulty extends the streak. */
+const mergeExerciseData = (
+  target: UserExerciseDataType,
+  data: UserExerciseDataType,
+): void => {
+  if (data.feedback) {
+    target.feedback = mergeFeedback(target.feedback, data.feedback);
+  }
+  copyNumbers(target, data);
+  copyOthers(target, data);
+};
+
+const mergeFeedback = (
+  prev: UserExerciseDataType["feedback"],
+  next: NonNullable<UserExerciseDataType["feedback"]>,
+): NonNullable<UserExerciseDataType["feedback"]> => {
+  const repeated = prev?.difficulty && prev.difficulty === next.difficulty;
+  return {
+    difficulty: next.difficulty,
+    streakCounter: repeated ? (prev.streakCounter ?? 0) + 1 : 1,
+  };
+};
+
+const copyNumbers = (
+  target: UserExerciseDataType,
+  data: UserExerciseDataType,
+): void => {
+  for (const key of NUMBER_KEYS) {
+    const value = data[key];
+    if (typeof value === "number") target[key] = value;
+  }
+};
+
+const copyOthers = (
+  target: UserExerciseDataType,
+  data: UserExerciseDataType,
+): void => {
+  if (typeof data.branchId === "string") target.branchId = data.branchId;
+  if (typeof data.skipped === "boolean") target.skipped = data.skipped;
+  if (typeof data.weightType === "string") target.weightType = data.weightType;
+  if (data.maxFLevelAdjustment) {
+    target.maxFLevelAdjustment = data.maxFLevelAdjustment;
+  }
+  if (data.maxFRepetitions) target.maxFRepetitions = data.maxFRepetitions;
+  if (data.set) target.set = data.set;
+};
+
+/** Merges `data` into the record of the exercise and stamps the writer and the time. */
+const writeRecord = (
+  records: ExerciseDataMapType,
+  exerciseId: string,
+  data: UserExerciseDataType,
+  updatedAt: number,
+): void => {
+  const record = (records[exerciseId] ??= { exerciseId, skill: data.skill });
+  mergeExerciseData(record, data);
+  record.skill = data.skill;
+  record.updatedAt = updatedAt;
+};
+
+// The sync queue stores the record as the server knows it, without the local updatedAt.
+const toSyncPayload = (
+  { updatedAt: _updatedAt, ...record }: ExerciseProgressRecordType,
+  workoutId?: string,
+  position?: number,
+): UserExerciseDataType => ({
+  ...record,
+  ...(workoutId ? { workoutId } : {}),
+  ...(position === undefined ? {} : { position }),
 });
 
 type Actions = {
@@ -54,13 +152,16 @@ type Actions = {
     exerciseId: string,
     data: UserExerciseDataType,
     workoutId?: string,
+    position?: number,
   ) => void;
   resetExercise: (
     exerciseId: string,
     data: Pick<UserExerciseDataType, "skill" | "branchId">,
     workoutId?: string,
+    position?: number,
   ) => void;
-  setBranchLevel: (branchId: string, level: number) => void;
+  setBranchLevel: (branchId: string, level: number, exerciseId: string) => void;
+  setBranchData: (branchData: BranchDataMapType) => void;
 
   // Exercise Totals
   updateUserExerciseTotals: (
@@ -80,6 +181,10 @@ type Actions = {
 
 type Selectors = {
   getExerciseData: (exerciseId: string) => UserExerciseDataType | undefined;
+  getExerciseProgress: (
+    skill: SkillCode,
+    exerciseId: string,
+  ) => ExerciseProgressRecordType | undefined;
   getBranchLevel: (branchId: string) => number;
   getLatestTestResult: () => MaxValuesType | undefined;
   getExerciseTotals: (exerciseId: string) => ExerciseTotalsType | undefined;
@@ -120,144 +225,55 @@ export const useExerciseProgressStore = create<ExerciseProgressState>()(
           state.exerciseData = data;
         }),
 
-      updateExercise: (exerciseId, data, workoutId) => {
+      updateExercise: (exerciseId, data, workoutId, position) => {
         set((state) => {
-          const existing = state.exerciseData[exerciseId];
-
-          if (!existing) {
-            // When creating new exercise, data must include required fields
-            const update: UserExerciseDataType = {
-              exerciseId,
-              skill: data.skill,
-            };
-
-            if (data.feedback) {
-              update.feedback = {
-                difficulty: data.feedback.difficulty || null,
-                streakCounter: 1,
-              };
-            }
-            if (typeof data.duration === "number") {
-              update.duration = data.duration;
-            }
-            if (typeof data.height === "number") {
-              update.height = data.height;
-            }
-            if (typeof data.branchId === "string") {
-              update.branchId = data.branchId;
-            }
-            if (data.maxFLevelAdjustment) {
-              update.maxFLevelAdjustment = data.maxFLevelAdjustment;
-            }
-            if (data.maxFRepetitions) {
-              update.maxFRepetitions = data.maxFRepetitions;
-            }
-            if (typeof data.nextWeightPercentage === "number") {
-              update.nextWeightPercentage = data.nextWeightPercentage;
-            }
-            if (typeof data.repetition === "number") {
-              update.repetition = data.repetition;
-            }
-            if (data.set) {
-              update.set = data.set;
-            }
-            if (typeof data.skipped === "boolean") {
-              update.skipped = data.skipped;
-            }
-            if (typeof data.weight === "number") {
-              update.weight = data.weight;
-            }
-            if (typeof data.weightType === "string") {
-              update.weightType = data.weightType;
-            }
-
-            state.exerciseData[exerciseId] = update;
-            return;
-          }
-
-          if (data.feedback) {
-            const prevDifficulty = existing.feedback?.difficulty;
-
-            // Handle streak counter
-            if (prevDifficulty && prevDifficulty === data.feedback.difficulty) {
-              existing.feedback = {
-                difficulty: data.feedback.difficulty,
-                streakCounter: (existing.feedback?.streakCounter ?? 0) + 1,
-              };
-            } else {
-              existing.feedback = {
-                difficulty: data.feedback.difficulty,
-                streakCounter: 1,
-              };
-            }
-          }
-          if (typeof data.duration === "number") {
-            existing.duration = data.duration;
-          }
-          if (typeof data.height === "number") {
-            existing.height = data.height;
-          }
-          if (typeof data.branchId === "string") {
-            existing.branchId = data.branchId;
-          }
-          if (data.maxFLevelAdjustment) {
-            existing.maxFLevelAdjustment = data.maxFLevelAdjustment;
-          }
-          if (data.maxFRepetitions) {
-            existing.maxFRepetitions = data.maxFRepetitions;
-          }
-          if (typeof data.nextWeightPercentage === "number") {
-            existing.nextWeightPercentage = data.nextWeightPercentage;
-          }
-          if (typeof data.repetition === "number") {
-            existing.repetition = data.repetition;
-          }
-          if (data.set) {
-            existing.set = data.set;
-          }
-          if (typeof data.skipped === "boolean") {
-            existing.skipped = data.skipped;
-          }
-          if (typeof data.weight === "number") {
-            existing.weight = data.weight;
-          }
-          if (typeof data.weightType === "string") {
-            existing.weightType = data.weightType;
-          }
+          const updatedAt = toUpdatedAt(Date.now());
+          const bySkill = (state.exerciseProgress[data.skill] ??= {});
+          writeRecord(bySkill, exerciseId, data, updatedAt);
+          writeRecord(state.exerciseData, exerciseId, data, updatedAt);
         });
-        const updatedData = get().exerciseData[exerciseId];
-        if (updatedData) {
-          const payload = workoutId
-            ? { ...updatedData, workoutId }
-            : updatedData;
-          syncManager.notifyExerciseUpdated(exerciseId, payload);
+        const record = get().exerciseProgress[data.skill]?.[exerciseId];
+        if (record) {
+          syncManager.notifyExerciseUpdated(
+            exerciseId,
+            toSyncPayload(record, workoutId, position),
+          );
         }
       },
 
       // updateExercise merges and cannot drop fields; the completed workouts
       // keep the history, so the record may start over.
-      resetExercise: (exerciseId, { skill, branchId }, workoutId) => {
+      resetExercise: (exerciseId, { skill, branchId }, workoutId, position) => {
         const record: UserExerciseDataType = { exerciseId, skill };
         if (typeof branchId === "string") {
           record.branchId = branchId;
         }
         set((state) => {
-          state.exerciseData[exerciseId] = record;
+          const updatedAt = toUpdatedAt(Date.now());
+          const bySkill = (state.exerciseProgress[skill] ??= {});
+          bySkill[exerciseId] = { ...record, updatedAt };
+          state.exerciseData[exerciseId] = { ...record, updatedAt };
         });
         syncManager.notifyExerciseUpdated(
           exerciseId,
-          workoutId ? { ...record, workoutId } : record,
+          toSyncPayload(record, workoutId, position),
         );
       },
 
-      setBranchLevel: (branchId, level) =>
+      setBranchLevel: (branchId, level, exerciseId) =>
         set((state) => {
           const branch = state.branchData[branchId];
           if (branch) {
             branch.level = level;
+            branch.exerciseId = exerciseId;
           } else {
-            state.branchData[branchId] = { branchId, level };
+            state.branchData[branchId] = { branchId, level, exerciseId };
           }
+        }),
+
+      setBranchData: (branchData) =>
+        set((state) => {
+          state.branchData = branchData;
         }),
 
       updateUserExerciseTotals: (
@@ -304,6 +320,7 @@ export const useExerciseProgressStore = create<ExerciseProgressState>()(
       resetProgress: () =>
         set((state) => {
           const initialState = createInitialState();
+          state.exerciseProgress = initialState.exerciseProgress;
           state.exerciseData = initialState.exerciseData;
           state.branchData = initialState.branchData;
           state.exerciseTotals = initialState.exerciseTotals;
@@ -316,6 +333,9 @@ export const useExerciseProgressStore = create<ExerciseProgressState>()(
         const { exerciseData } = get();
         return exerciseData[exerciseId];
       },
+
+      getExerciseProgress: (skill, exerciseId) =>
+        readOwnExerciseProgress(get(), skill, exerciseId) ?? undefined,
 
       getBranchLevel: (branchId) => {
         const { branchData } = get();

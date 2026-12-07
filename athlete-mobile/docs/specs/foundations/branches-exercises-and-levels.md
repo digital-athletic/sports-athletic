@@ -74,10 +74,10 @@ The owning progression specification decides whether a level change is earned. T
 **Standard Exercise Progression** owns the progression outcome for hypertrophy, explosive power, power endurance, stability, and prevention:
 
 - `LEVEL_UP` is emitted only after the applicable final upper boundary has been prescribed, performed, and positively evaluated according to that specification.
-- `LEVEL_DOWN` is emitted only after the applicable final lower boundary has been prescribed, performed, and evaluated as `too hard` according to that specification.
+- `LEVEL_DOWN` is emitted only after the applicable final lower boundary has been prescribed, performed, and evaluated as `too hard` according to that specification. For exercises with fixed-kilogram weights, that specification emits `LEVEL_DOWN` on the second consecutive `too hard` instead.
 - Otherwise the result is `NO_CHANGE`, while any repetition/duration or weight progression remains owned by Standard Exercise Progression.
 - For hypertrophy, the global repetition/duration boundaries from Standard Exercise Progression override exercise-specific authored repetition/duration values.
-- Warm-up, special warm-up, cool-down, mobility, foam roller, and strength-test exercises do not use this standard progression and do not earn branch-level changes through it.
+- Warm-up, special warm-up, speed warm-up, cool-down, mobility, foam roller, and strength-test exercises do not use this standard progression and do not earn branch-level changes through it.
 
 **Max strength** receives its level-change trigger from [Max Strength Training](../progression/max-strength-progression.md).
 
@@ -102,23 +102,52 @@ flowchart TD
 ```
 
 1. **Within the branch**: the search walks outward from the current level in the earned direction and takes the first level that exists and holds a different exercise, passing over skipped numbers and repeated exercises alike. Every real difficulty step in a branch is used before the branch counts as exhausted. Only the athlete's progress changes; the plan is untouched.
-2. **On exhaustion**: plan workouts substitute, all other workout types leave everything unchanged. The candidate pool is the same skill tree (weighted and bodyweight variant when weights are available), scored against the old branch, and the plan's training day is rewritten to the winner.
+2. **On exhaustion**: plan workouts substitute, all other workout types leave everything unchanged. The candidate pool is the same skill tree (weighted and bodyweight variant when weights are available), scored against the old branch, and the plan's training day is rewritten to the winner. Each candidate branch has its own **target level**, defined in [Target level for branch substitution](#target-level-for-branch-substitution).
    - Hard exclusions: the old branch, branches already used in the session, mismatched equipment, age, gender, or prevention region, and a switch from a both-sided to a one-sided movement.
-   - Score penalties: no exercise at the target level (falling back at most two levels), different body region, switch from one-sided to both-sided, different movement direction. A different body region is the heaviest single penalty, factor 0.5 against 0.8 per soft mismatch, so the technically closest branch wins.
+   - Score penalties: no exercise at the candidate's target level (falling back at most two levels), different body region, switch from one-sided to both-sided, different movement direction. A different body region is the heaviest single penalty, factor 0.5 against 0.8 per soft mismatch, so the technically closest branch wins.
    - The factors 0.5 and 0.8 are the accepted starting point. They change only if a sports-science review of real substitution rankings (top 3 substitutes for representative branches, with scores and reasons) shows repeated systematic misranking; individual disagreements do not move them.
    - **Validation procedure:** before changing the scoring factors, review approximately 10–15 representative branches using the existing content data. For each case, provide the relevant branch levels and tags plus the algorithm's top three substitute branches with scores and reasons. Use existing data, tests, debug output, or a simple CSV/Excel/Markdown export where possible; no new app interface is required. The sports-science owner reviews the rankings. Factors are adjusted only when repeated systematic misranking is identified.
    - Ties break by uniform random pick. A one-sided to both-sided switch adds a second substitute branch to replace the lost per-side volume.
-   - A level down from level 1 runs the same search with target level 1, giving a different movement at entry difficulty.
-   - The replaced branch keeps its progress, so the swap can be undone at the athlete's old level. The substitute enters through normal resolution; the old level does not transfer.
+   - A level down from level 1 runs the same search, giving a different movement at the replacement branch's target level.
+   - The replaced branch keeps its progress, so the swap can be undone at the athlete's old level. The substitute starts at its target level; the old level does not transfer.
 
-### Manual exercise swapping (deferred)
+### Target level for branch substitution
 
-Athletes cannot swap exercises manually, and building this is currently not planned. The agreed design, should it be built later:
+When an exhausted branch is replaced by another branch, the target level of the replacement branch is determined by the athlete's fitness level:
 
-- The athlete may pick any eligible exercise from the respective skill tree; there is no restriction to levels near the current one.
-- Guidance comes from labels instead: each exercise is labeled relative to the athlete's current level in its branch, for example "easier", "appropriate", "more challenging", "significantly more challenging". Exercises near the current level are listed first, but proximity is never a selection requirement.
-- A manual swap changes neither the stored branch progress nor the athlete's fitness level. Automatic level progression stays exclusive to the progression logic above.
-- The hard exclusions keep applying: unavailable equipment, exercises unsuitable for the athlete's age or gender, and every other mandatory filter.
+- Beginner: Level 1
+- Advanced: Level 2
+- Professional: Level 3
+
+If the athlete has previously trained the selected replacement branch and already reached a higher level through training progression, that previously achieved and stored level is used instead.
+
+The current level of the exhausted branch is not automatically transferred to the replacement branch. The target level is always the higher of the athlete's fitness-level entry level and the previously achieved level in the selected replacement branch.
+
+This rule applies to both level-up and level-down substitutions.
+
+**Example: Target Level for Branch Substitution**
+
+An athlete with the fitness level "Advanced" has a default entry level of 2.
+
+| **Original Branch** | **Replacement Branch Progress** | **New Level** |
+| --- | --- | --- |
+| Level 4 | Never trained before       | Level 2 |
+| Level 4 | Previously reached Level 3 | Level 3 |
+| Level 4 | Previously reached Level 4 | Level 4 |
+| Level 5 | Previously reached Level 4 | Level 4 |
+
+**General rule:** When substituting a branch, the target level is the higher of the athlete's fitness-level entry level and the previously stored progression level of the replacement branch. The level of the original branch is not automatically transferred.
+
+### Manual exercise swap
+
+The training overview of a plan or short workout shows a swap button next to each exercise. The button stays disabled for an exercise without an alternative. The overview shows no swap button until it has listed the alternatives. Each tap replaces the exercise with the next alternative. After the last alternative, the next tap brings back the original.
+
+- **One workout only**: the swap changes the current workout and nothing else. The training plan or template still references the original branch, so the next workout on that weekday or from that template shows the original exercise again.
+- **Alternatives**: up to three branches from the same skill tree, or from the block's own pool for a picks block. They pass the same filters as workout generation (muscle soreness, equipment, fitness level, age, gender, pain), have the same side setting as the original (one-sided or both-sided), and are not already in the workout. Branches from the same body region come first, then branches with the same movement direction.
+- **Level**: the alternative gets the level workout generation would give it: the stored level for that branch, or the entry level when none is stored.
+- **Values**: repetitions, duration and weight are calculated for the alternative. A one-sided exercise swaps both sides together.
+- **One block per skill**: a skill with two blocks in one workout offers no swap, because the workout cannot tell which block drew an exercise.
+- **Scope**: plan and short workouts on the AIWL workout generator, including imported templates, with picks, branches and cardio duration blocks. A cardio duration alternative keeps the block's minutes. Out of scope: the strength test, picking from a list, swapping during a running training, and syncing the swap to the backend.
 
 ### Example: bodyweight squat lane
 
@@ -132,7 +161,7 @@ Explosive power (Schnellkraft, code SK) has the trees SK and SKKG; training at h
 
 - **Entry**: a beginner resolves level 1, an advanced athlete level 2, a professional maps to the missing level 3 and falls back to level 2.
 - **Level up**: once the target has been prescribed and performed and Standard Exercise Progression emits `LEVEL_UP` after the qualifying feedback, the beginner moves to level 2, the calf raise variant, with fresh resolved start values. From level 2 the search passes the missing level 3 and lands on level 4, the jump squat. The plan keeps referencing branch 253 throughout.
-- **Exhaustion**: from level 4 nothing higher is authored, so a plan workout scores the remaining SKKG branches (knee direction and lower body preferred, both-sided required, level 4 or at most two levels lower) and a winner such as a lunge lane takes over that training day. Branch 253 keeps its level 4 record. When Standard Exercise Progression emits `LEVEL_DOWN` at the lower boundary while the athlete is already at level 1, the same substitution search runs at level 1 instead of deriving an additional value reduction in this specification.
+- **Exhaustion**: from level 4 nothing higher is authored, so a plan workout scores the remaining SKKG branches (knee direction and lower body preferred, both-sided required, each candidate at its target level or at most two levels lower) and a winner such as a lunge lane takes over that training day. An advanced athlete who never trained the lunge lane starts there at level 2; a stored lunge lane level of 3 or higher is used instead. Branch 253 keeps its level 4 record. When Standard Exercise Progression emits `LEVEL_DOWN` at the lower boundary while the athlete is already at level 1, the same substitution search runs with the same target level rule instead of deriving an additional value reduction in this specification.
 
 ## Structure
 

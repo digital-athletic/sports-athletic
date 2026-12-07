@@ -7,11 +7,19 @@ export class ProfilePage extends BasePage {
   }
 
   private get seasonPhaseHeading() {
-    return this.page.getByRole("heading", { name: "Season Phase" });
+    return this.page
+      .getByRole("heading", { name: "Season phase", exact: true })
+      .first();
   }
 
   private get trainingDaysHeading() {
-    return this.page.getByRole("heading", { name: "Training Days" });
+    return this.page.getByRole("heading", {
+      name: "On what days do you want to workout?",
+    });
+  }
+
+  private get accountHeading() {
+    return this.page.getByRole("heading", { name: "Account" });
   }
 
   private get myTrainingDataButton() {
@@ -20,7 +28,7 @@ export class ProfilePage extends BasePage {
 
   private get deleteUserButton() {
     // Use first() to handle cases where screens are stacked (a known bug)
-    return this.page.getByText("Delete User").first();
+    return this.page.getByRole("button", { name: "Delete account" }).first();
   }
 
   async navigateToProfile() {
@@ -34,10 +42,14 @@ export class ProfilePage extends BasePage {
     await expect(this.seasonPhaseHeading).toBeVisible({ timeout: 10000 });
   }
 
+  private phaseCard(name: string) {
+    return this.page.getByRole("radio", { name, exact: true });
+  }
+
   async changeSeasonPhase(from: string, to: string) {
-    await this.page.getByText(from).click();
-    await this.page.getByText(to).click();
-    await this.page.getByText("OK").last().click();
+    await expect(this.phaseCard(from)).toBeChecked();
+    await this.phaseCard(to).click();
+    await expect(this.phaseCard(to)).toBeChecked();
   }
 
   async proceedToTrainingDays() {
@@ -79,47 +91,23 @@ export class ProfilePage extends BasePage {
     await expect(this.profileHeading).toBeVisible({ timeout: 10000 });
   }
 
+  async openAccount() {
+    const accountItem = this.page.getByText("Account", { exact: true });
+    await accountItem.scrollIntoViewIfNeeded();
+    await accountItem.click();
+    await expect(this.accountHeading).toBeVisible({ timeout: 10000 });
+  }
+
   async deleteAccount() {
-    // Ensure we're on the Profile tab by clicking it
-    const profileTab = this.page.getByRole("tab", { name: /Profile/i });
-    await profileTab.click();
-    await expect(this.profileHeading).toBeVisible({ timeout: 5000 });
+    await this.navigateToProfile();
+    await this.openAccount();
+    await this.deleteUserButton.click();
 
-    // Find the Delete User button by its icon (more specific selector)
-    // and click it directly using evaluate to bypass visibility issues from stacked screens
-    const clicked = await this.page.evaluate(() => {
-      // Find all elements containing "Delete User" text
-      const elements = Array.from(document.querySelectorAll("*")).filter(
-        (el) =>
-          el.textContent?.trim() === "Delete User" && el.children.length === 0,
-      );
-
-      for (const el of elements) {
-        // Find the clickable parent (usually the row container)
-        let clickable =
-          el.closest('[cursor="pointer"]') || el.parentElement?.parentElement;
-        if (clickable) {
-          // Scroll element into view
-          clickable.scrollIntoView({ behavior: "instant", block: "center" });
-          // Click it
-          (clickable as HTMLElement).click();
-          return true;
-        }
-      }
-      return false;
-    });
-
-    if (!clicked) {
-      // Fallback: try the standard approach with force click
-      const deleteButton = this.page.getByText("Delete User").first();
-      await deleteButton.click({ force: true });
-    }
-
-    await expect(this.page.getByText("Delete User?")).toBeVisible({
+    await expect(this.page.getByText("Delete account?")).toBeVisible({
       timeout: 10000,
     });
     await this.page.getByText("YES").first().click();
-    await expect(this.page.getByText("Delete User?")).not.toBeVisible();
+    await expect(this.page.getByText("Delete account?")).not.toBeVisible();
   }
 
   async expectLoginPage() {

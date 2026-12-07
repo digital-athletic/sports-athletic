@@ -8,6 +8,11 @@ import { SeasonPhaseType } from "@/features/training/models/SeasonPhase";
 import { TemporalDataType } from "@/features/training/models/TemporalData";
 import { TrainingPlanType } from "@/features/training/models/TrainingPlan";
 import {
+  isLegacyTraining,
+  readCopiedBranches,
+  replaceBranchIdInWorkout,
+} from "@/features/training/models/UserTraining";
+import {
   Sport,
   UserWorkoutDataType,
 } from "@/features/training/models/UserWorkoutData";
@@ -29,12 +34,14 @@ export type State = {
   workoutData: UserWorkoutDataType;
   trainingPlan: TrainingPlanType | null;
   temporalData?: TemporalDataType[];
+  // Set by a store migration: check the stored plan once at app start
+  planCheckPending?: boolean;
 };
 
 const createInitialWorkoutData = (): UserWorkoutDataType => ({
   // NOTE: height and weight have been moved to userProfileStore.personalData
   // Use getUserHeight/getUserWeight from userDataUtils.ts for access with fallback
-  sport: "OTHER_SPORT",
+  sport: "SPORT_OTHER",
   tags: {
     POSITION: ["FIELD"],
     LEVEL: ["BEGINNER"],
@@ -59,6 +66,7 @@ type Actions = {
   setTags: (tags: TagsByGroup) => void;
   setTrainingPlan: (plan: TrainingPlanType | null) => void;
   setTemporalData: (data: TemporalDataType[]) => void;
+  setPlanCheckPending: (pending: boolean) => void;
   resetUserWorkoutData: () => void;
   replaceBranchInTrainingPlan: (
     sectionIndex: number,
@@ -134,12 +142,18 @@ export const useUserWorkoutStore = create<UserWorkoutState>()(
           state.temporalData = data;
         }),
 
+      setPlanCheckPending: (pending) =>
+        set((state) => {
+          state.planCheckPending = pending;
+        }),
+
       resetUserWorkoutData: () =>
         set((state) => {
           const initialState = createInitialState();
           state.workoutData = initialState.workoutData;
           state.trainingPlan = initialState.trainingPlan;
           state.temporalData = initialState.temporalData;
+          state.planCheckPending = false;
         }),
 
       /**
@@ -169,9 +183,23 @@ export const useUserWorkoutStore = create<UserWorkoutState>()(
 
           const training = trainings.find((t) => t.weekday === weekday);
 
+          // An AIWL training replaces the branch ID in its workout.
+          if (training && !isLegacyTraining(training)) {
+            const workout = replaceBranchIdInWorkout(
+              training.workout,
+              skillId,
+              branchIdToReplace,
+              branchesToFillIn.map(({ branchId }) => branchId),
+            );
+            if (workout) training.workout = workout;
+            return;
+          }
+
           if (isSkillTypes(skillId)) {
             // Find the branch to replace
-            const skillBranches = training?.skills[skillId];
+            const skillBranches = training
+              ? readCopiedBranches(training)?.[skillId]
+              : undefined;
             const branchIndex = skillBranches?.findIndex(
               (branch) => branch.branchId === branchIdToReplace,
             );

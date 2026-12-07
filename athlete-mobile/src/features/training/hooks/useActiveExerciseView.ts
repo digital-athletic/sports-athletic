@@ -1,19 +1,27 @@
-import { isSkillTypes } from "@/constants/workoutConstants";
 import { getExerciseById } from "@/data/exerciseRegistry";
+import { lookupTemplateName } from "@/features/customWorkouts/lookupTemplate";
 import { useTrainingStore } from "@/features/training/trainingStore";
 import {
   deriveActiveExerciseIndex,
+  isEnduranceSkill,
   isFeedbackEligibleSkill,
 } from "@/features/training/utils/exerciseDataUtils";
-import { isPreventionSkill } from "@/features/training/utils/skillTreeUtils";
 import { isPauseExercise as checkIsPauseExercise } from "@/features/training/models/IdTypes";
 import { type ActiveTrainingType } from "@/features/training/models/ActiveTraining";
 import { type UserExerciseDataType } from "@/features/training/models/UserExerciseData";
+import {
+  type CustomWorkoutsState,
+  useCustomWorkoutsStore,
+} from "@/store/customWorkoutsStore";
 import { type TFunction } from "i18next";
-import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
-function deriveHeaderTitle(type: string | undefined, t: TFunction): string {
+function deriveHeaderTitle(
+  type: string | undefined,
+  t: TFunction,
+  language: string | undefined,
+  workoutsById: CustomWorkoutsState["workoutsById"],
+): string {
   if (!type) {
     return t("training.active.title.plan");
   }
@@ -23,16 +31,10 @@ function deriveHeaderTitle(type: string | undefined, t: TFunction): string {
     return t("training.active.title.strengthTest");
   }
 
-  // Focus or Prevention training
-  if (isSkillTypes(type)) {
-    return t(`training.skill.${type}`, {
-      defaultValue: isPreventionSkill(type)
-        ? t("training.active.title.prevention")
-        : t("training.active.title.focus"),
-    });
-  }
-
-  return t("training.active.title.plan");
+  return (
+    lookupTemplateName(type, language, workoutsById) ??
+    t("training.active.title.plan")
+  );
 }
 
 /**
@@ -72,10 +74,8 @@ function deriveNextExercise(
 function buildActiveExerciseView(
   exerciseList: UserExerciseDataType[] | null,
   activeTraining: ActiveTrainingType | null,
-  t: TFunction,
+  headerTitle: string,
 ) {
-  const headerTitle = deriveHeaderTitle(activeTraining?.type, t);
-
   // Derived from each entry's `completed` mark rather than a stored pointer,
   // so it's always in bounds and always reflects the latest completion state.
   const safeExerciseIndex = deriveActiveExerciseIndex(exerciseList);
@@ -94,11 +94,7 @@ function buildActiveExerciseView(
   const progress = safeExerciseIndex / (exerciseList?.length ?? 1);
   const isTestExercise = currentExercise?.repetition === -1;
   const isCardioExercise = currentExercise?.skill?.includes("CARDIO") ?? false;
-  // Endurance exercises show a checkmark instead of a countdown timer. This app focuses on
-  // strength training, so we defer detailed endurance tracking to dedicated apps.
-  const isEnduranceExercise =
-    currentExercise?.skill === "CARDIO_4" ||
-    currentExercise?.skill === "CARDIO_5";
+  const isEnduranceExercise = isEnduranceSkill(currentExercise?.skill);
   const isLastInSet = currentExercise?.set?.[0] === currentExercise?.set?.[1];
 
   // During a pause exercise the screen displays the upcoming exercise instead.
@@ -148,11 +144,16 @@ function buildActiveExerciseView(
  * title and progress.
  */
 export function useActiveExerciseView() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { exerciseList, activeTraining } = useTrainingStore();
-
-  return useMemo(
-    () => buildActiveExerciseView(exerciseList, activeTraining, t),
-    [exerciseList, activeTraining, t],
+  // Subscribed so the imported title appears once the store finishes hydrating.
+  const workoutsById = useCustomWorkoutsStore((state) => state.workoutsById);
+  const headerTitle = deriveHeaderTitle(
+    activeTraining?.type,
+    t,
+    i18n.resolvedLanguage,
+    workoutsById,
   );
+
+  return buildActiveExerciseView(exerciseList, activeTraining, headerTitle);
 }

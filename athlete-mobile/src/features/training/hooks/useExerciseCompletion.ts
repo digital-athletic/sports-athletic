@@ -2,7 +2,8 @@ import { TagGroups } from "@/constants/tagGroups";
 import { isLevelTag, WorkoutConstants } from "@/constants/workoutConstants";
 import { getExerciseById } from "@/data/exerciseRegistry";
 import { getAllSkillTrees } from "@/data/skillTreeRegistry";
-import { getIntensityBySkill } from "@/features/training/generators/TrainingGenerator";
+import { lookupTemplate } from "@/features/customWorkouts/lookupTemplate";
+import { getIntensityBySkill } from "@/features/training/utils/intensityBySkill";
 import { isPauseExercise as checkIsPauseExercise } from "@/features/training/models/IdTypes";
 import { MaxValuesType } from "@/features/training/models/MaxValues";
 import type { SkillCode } from "@/schemas/generator.schema";
@@ -29,12 +30,16 @@ import {
   getTargetWeight,
   getWeightType,
 } from "@/features/training/utils/weightAdjustmentUtils";
-import { getSkillTree } from "@/features/training/utils/skillTreeUtils";
+import {
+  getSkillBranchesForProgress,
+  resolveBranchLevel,
+} from "@/features/training/utils/skillTreeUtils";
 import {
   applyMaxValueToDirections,
   calculateAdjustedMaxValues,
   getMaxValueForExercise,
   maxWeightByEpley,
+  withValuesMode,
 } from "@/features/training/utils/workoutUtils";
 import { isTrainingLevel } from "@/schemas/common.schema";
 import { Logger } from "@/services/Logger";
@@ -60,7 +65,7 @@ export function useExerciseCompletion() {
     equipment,
     tempMaxValues,
     setTempMaxValues,
-    setExerciseSkipped,
+    markExerciseSkipped,
     setExerciseFeedback,
   } = useTrainingStore();
   const skillTrees = getAllSkillTrees();
@@ -74,6 +79,10 @@ export function useExerciseCompletion() {
   const { personalData } = useUserProfileStore();
   const { workoutData, replaceBranchInTrainingPlan } = useUserWorkoutStore();
 
+  const getFitnessLevel = (): string =>
+    (workoutData && getUserTagValue(workoutData.tags, TagGroups.LEVEL)) ??
+    WorkoutConstants.LEVELS.ADVANCED;
+
   const saveBranchData = (
     skill: SkillCode,
     branchId: string,
@@ -82,29 +91,17 @@ export function useExerciseCompletion() {
     const userExerciseBranch = branchData[branchId];
     if (branchId !== "-1" && !userExerciseBranch) {
       // first time an exercise of this branch was completed => save level
-      const newSkillTree = Object.assign(
-        getSkillTree(skillTrees, skill, [], true),
-        getSkillTree(skillTrees, skill, [], false),
-      );
+      const newSkillTree = getSkillBranchesForProgress(skillTrees, skill);
       const newBranch = newSkillTree[branchId];
       if (newBranch) {
         const levels = newBranch.levels;
-
-        let userLevelString: string = WorkoutConstants.LEVELS.ADVANCED;
-        if (workoutData) {
-          userLevelString =
-            getUserTagValue(workoutData.tags, TagGroups.LEVEL) ??
-            WorkoutConstants.LEVELS.ADVANCED;
-        }
-        const userLevel =
-          userLevelString === WorkoutConstants.LEVELS.BEGINNER
-            ? 1
-            : userLevelString === WorkoutConstants.LEVELS.ADVANCED
-              ? 2
-              : 3;
+        const entryLevel = resolveBranchLevel(newBranch, getFitnessLevel());
         let newLevel = -1;
-        if (levels[userLevel] && levels[userLevel].exerciseId === exerciseId) {
-          newLevel = userLevel;
+        if (
+          entryLevel !== null &&
+          levels[entryLevel].exerciseId === exerciseId
+        ) {
+          newLevel = entryLevel;
         } else {
           const match = Object.entries(levels).find(
             ([_, v]) => v.exerciseId === exerciseId,
@@ -114,7 +111,7 @@ export function useExerciseCompletion() {
           }
         }
         if (newLevel > 0) {
-          setBranchLevel(branchId, newLevel);
+          setBranchLevel(branchId, newLevel, exerciseId);
           Logger.logEvent("save_initial_branch_data", {
             skill: skill,
             branchId: branchId,
@@ -160,7 +157,14 @@ export function useExerciseCompletion() {
     };
 
     const result = calculateBranchLevelUpdate(
-      { levelUp, branchId, exerciseId, skill, ageGroup },
+      {
+        levelUp,
+        branchId,
+        exerciseId,
+        skill,
+        ageGroup,
+        userLevel: getFitnessLevel(),
+      },
       context,
       planContext,
     );
@@ -275,7 +279,7 @@ export function useExerciseCompletion() {
 
           // get adjustment of exercise
           const exercise = latestExerciseList?.findLast(
-            (item) => item.exerciseId === exerciseId,
+            (item) => item.exerciseId === exerciseId && item.skill === skill,
           );
           let adjustment = null;
           if (exercise?.feedback) {
@@ -294,6 +298,7 @@ export function useExerciseCompletion() {
               maxFRepetitions: getWorkingSetMaxFReps(
                 latestExerciseList ?? [],
                 exerciseId,
+                skill,
               ),
             },
             ageGroup,
@@ -307,22 +312,8 @@ export function useExerciseCompletion() {
 
           if (leftExercise) {
             // A later return to this exercise starts from its start values.
-            resetExercise(id, { skill, branchId }, activeTraining?.id);
-          } else if (feedbackOverride) {
-            // The level change found no other exercise: keep the sets, but
-            // the feedback must not move them a step.
-            updateExercise(
-              id,
-              {
-                exerciseId: id,
-                skill,
-                feedback: feedbackOverride,
-              },
-              activeTraining?.id,
-            );
-          }
-
-          if (!leftExercise) {
+            resetExercise(id, { skill, branchId }, activeTraining?.id, index);
+          } else {
             let newWeight = weight;
             let newDuration = duration ? duration : undefined;
             let newRepetition = reps ? reps : undefined;
@@ -341,8 +332,11 @@ export function useExerciseCompletion() {
                 weightType: currentExercise.weightType,
                 branchId,
                 set: currentExercise.set,
+                // The override keeps the feedback from moving the sets a step.
+                feedback: feedbackOverride ?? { difficulty: adjustment },
               },
               activeTraining?.id,
+              index,
             );
           }
         }
@@ -359,7 +353,16 @@ export function useExerciseCompletion() {
         // do not increase values for pause/support exercises/others
         if (typeof branchId === "string" && skill) {
           // from data/generator/TestIntensity
-          let intensity = getIntensityBySkill(skill, currentExerciseData);
+          // A template block can take repetitions and durations from the exercise.
+          const blockValues = type
+            ? lookupTemplate(type)?.blocks.find(
+                (block) => block.skill === skill,
+              )?.values
+            : undefined;
+          const intensity = withValuesMode(
+            getIntensityBySkill(skill, currentExerciseData),
+            blockValues,
+          );
 
           // go on if exercise data found
           if (currentExerciseData && userLevel) {
@@ -385,6 +388,16 @@ export function useExerciseCompletion() {
             };
 
             const feedback = currentExercise?.feedback?.difficulty ?? null;
+            const previousTooHardCount =
+              useExerciseProgressStore.getState().getExerciseProgress(skill, id)
+                ?.tooHardCount ?? 0;
+            // A session without a rating keeps the count.
+            const tooHardCount =
+              feedback === "TOO_HARD"
+                ? previousTooHardCount + 1
+                : feedback
+                  ? 0
+                  : previousTooHardCount;
             const adjustmentResult = calculateStandardExerciseAdjustment(
               weight,
               duration,
@@ -393,6 +406,7 @@ export function useExerciseCompletion() {
               adjustmentContext,
               intensity,
               feedback,
+              { tooHardCount },
             );
 
             const levelUp = adjustmentResult.type === "LEVEL_UP";
@@ -400,7 +414,7 @@ export function useExerciseCompletion() {
             const increaseWeight = adjustmentResult.type === "INCREASE_WEIGHT";
             const decreaseWeight = adjustmentResult.type === "DECREASE_WEIGHT";
             // Weight changes at a performed boundary clear the feedback, so
-            // TrainingGenerator does not apply it a second time. Only a weight
+            // the workout generator does not apply it a second time. Only a weight
             // increase resets reps/duration to the start value.
             if (increaseWeight || decreaseWeight) {
               const weightType = getWeightType(currentExerciseData, intensity);
@@ -453,6 +467,7 @@ export function useExerciseCompletion() {
                   exerciseId: id,
                   skill,
                   weight: newWeight,
+                  tooHardCount,
                   nextWeightPercentage,
                   maxFRepetitions,
                   duration: newDuration,
@@ -461,19 +476,11 @@ export function useExerciseCompletion() {
                   weightType: currentExercise?.weightType,
                   branchId,
                   set: currentExercise?.set,
-                },
-                activeTraining?.id,
-              );
-
-              // set user exercise difficulty to null, so its not adjusted in next training
-              updateExercise(
-                id,
-                {
-                  exerciseId: id,
-                  skill,
+                  // The null rating keeps the next training from adjusting again.
                   feedback: { difficulty: null },
                 },
                 activeTraining?.id,
+                index,
               );
               Logger.logEvent(
                 "exercise_weight_" +
@@ -482,42 +489,38 @@ export function useExerciseCompletion() {
                   exerciseId: id,
                 },
               );
+            } else if (
+              (levelUp || levelDown) &&
+              updateBranchLevel(levelUp, branchId, id, skill, ageGroup)
+            ) {
+              // A later return to this exercise starts from its start values.
+              resetExercise(id, { skill, branchId }, activeTraining?.id, index);
             } else if (levelUp || levelDown) {
-              if (updateBranchLevel(levelUp, branchId, id, skill, ageGroup)) {
-                // A later return to this exercise starts from its start values.
-                resetExercise(id, { skill, branchId }, activeTraining?.id);
-              } else {
-                // No other exercise found: keep the values, but the feedback
-                // must not trigger a second level change.
-                updateExercise(
-                  id,
-                  {
-                    exerciseId: id,
-                    skill,
-                    weight,
-                    maxFRepetitions,
-                    duration,
-                    repetition: reps,
-                    height,
-                    weightType: currentExercise?.weightType,
-                    branchId,
-                    set: currentExercise?.set,
-                    feedback: { difficulty: null },
-                  },
-                  activeTraining?.id,
-                );
-              }
+              // No other exercise found: keep the values, but the feedback
+              // must not trigger a second level change.
+              updateExercise(
+                id,
+                {
+                  exerciseId: id,
+                  skill,
+                  weight,
+                  tooHardCount,
+                  maxFRepetitions,
+                  duration,
+                  repetition: reps,
+                  height,
+                  weightType: currentExercise?.weightType,
+                  branchId,
+                  set: currentExercise?.set,
+                  feedback: { difficulty: null },
+                },
+                activeTraining?.id,
+                index,
+              );
             } else {
-              // No boundary change: feedback is preserved so TrainingGenerator
+              // No boundary change: feedback is preserved so the workout generator
               // applies the ladder step or the weight step on the next generation.
-              // Without feedback the stored one from an earlier session is dropped.
-              if (feedback === null) {
-                updateExercise(
-                  id,
-                  { exerciseId: id, skill, feedback: { difficulty: null } },
-                  activeTraining?.id,
-                );
-              }
+              // A session without a rating stores null and drops the old one.
               let weightPercentage =
                 typeof maxValue === "number"
                   ? (weight / maxValue) * 100
@@ -529,6 +532,7 @@ export function useExerciseCompletion() {
                   exerciseId: id,
                   skill,
                   weight,
+                  tooHardCount,
                   nextWeightPercentage: weightPercentage,
                   maxFRepetitions,
                   duration,
@@ -537,8 +541,10 @@ export function useExerciseCompletion() {
                   weightType: currentExercise?.weightType,
                   branchId,
                   set: currentExercise?.set,
+                  feedback: { difficulty: feedback },
                 },
                 activeTraining?.id,
+                index,
               );
             }
           }
@@ -617,18 +623,9 @@ export function useExerciseCompletion() {
   const handleFeedback = (index: number, category: FeedbackCategory) => {
     const currentExercise = exerciseList?.[index];
     const exerciseId = currentExercise?.exerciseId ?? "-1";
-    if (!currentExercise) return;
+    if (!currentExercise?.skill) return;
 
-    updateExercise(
-      exerciseId,
-      {
-        exerciseId,
-        skill: currentExercise.skill,
-        feedback: { difficulty: category },
-      },
-      activeTraining?.id,
-    );
-    setExerciseFeedback(exerciseId, category);
+    setExerciseFeedback(exerciseId, currentExercise.skill, category);
 
     if (category === "SUCCEEDED")
       Logger.logEvent("exercise_completed_success", {
@@ -647,21 +644,10 @@ export function useExerciseCompletion() {
   const handleExerciseSkipped = (index: number) => {
     const currentExercise = exerciseList?.[index];
     const exerciseId = currentExercise?.exerciseId ?? "-1";
+    if (!currentExercise?.skill) return;
 
-    setExerciseSkipped(exerciseId);
-    if (currentExercise?.skill) {
-      updateExercise(
-        exerciseId,
-        {
-          exerciseId,
-          skill: currentExercise.skill,
-          skipped: true,
-          branchId: currentExercise.branchId,
-          set: currentExercise.set,
-        },
-        activeTraining?.id,
-      );
-    }
+    // Sets share exerciseId and skill, so only the index marks the skipped set.
+    markExerciseSkipped(index);
     Logger.logEvent("exercise_skipped", {
       exerciseId,
     });

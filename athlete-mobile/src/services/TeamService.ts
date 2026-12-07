@@ -7,6 +7,14 @@ export interface UserTeam {
   ownerId: string;
 }
 
+export interface TeamInfo {
+  id: string;
+  name: string;
+  guidance: string | null;
+  /** Expected training days per week, 1 to 7. Independent of the training plan. */
+  weeklyTrainingDays: number | null;
+}
+
 export interface JoinTeamResult {
   teamId: string;
   teamName: string;
@@ -25,6 +33,13 @@ interface TeamRow {
   id: string;
   name: string;
   owner_id: string;
+}
+
+interface TeamInfoRow {
+  id: string;
+  name: string;
+  guidance: string | null;
+  weekly_training_days: number | null;
 }
 
 const RPC_ERROR_MAP: Record<string, I18nKey> = {
@@ -47,6 +62,7 @@ function mapRpcError(error: { message?: string } | null): I18nKey {
   );
 }
 
+/** Rejects when a read fails, so callers never mistake a failure for no teams. */
 export async function getUserTeams(): Promise<UserTeam[]> {
   const {
     data: { session },
@@ -61,7 +77,9 @@ export async function getUserTeams(): Promise<UserTeam[]> {
     error: unknown;
   };
 
-  if (membershipsError || !memberships || memberships.length === 0) return [];
+  if (membershipsError || !memberships)
+    throw new Error("team_members read failed");
+  if (memberships.length === 0) return [];
 
   const teamIds = memberships.map((m) => m.team_id);
 
@@ -74,9 +92,36 @@ export async function getUserTeams(): Promise<UserTeam[]> {
     error: unknown;
   };
 
-  if (teamsError || !teams) return [];
+  if (teamsError || !teams) throw new Error("teams read failed");
 
   return teams.map((t) => ({ id: t.id, name: t.name, ownerId: t.owner_id }));
+}
+
+/**
+ * Returns null when the athlete can no longer see the team, which RLS reports
+ * as a missing row. Read failures throw, so they never look like a missing team.
+ */
+export async function getTeamInfo(teamId: string): Promise<TeamInfo | null> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) throw new Error("more.teamInfo.loadError");
+
+  const { data, error } = (await supabase
+    .from("teams")
+    .select("id, name, guidance, weekly_training_days")
+    .eq("id", teamId)
+    .maybeSingle()) as { data: TeamInfoRow | null; error: unknown };
+
+  if (error) throw new Error("more.teamInfo.loadError");
+  if (!data) return null;
+
+  return {
+    id: data.id,
+    name: data.name,
+    guidance: data.guidance,
+    weeklyTrainingDays: data.weekly_training_days,
+  };
 }
 
 export async function acceptInvitation(code: string): Promise<JoinTeamResult> {
@@ -109,4 +154,37 @@ export async function leaveTeam(teamId: string): Promise<void> {
   if (error) {
     throw new Error(mapRpcError(error));
   }
+}
+
+/** `updatedAt` is the ISO time of the last change, e.g. "2026-11-01T08:00:00.123456+00:00". */
+export type TeamWorkoutRow = {
+  template: unknown;
+  isDraft: boolean;
+  updatedAt: string;
+};
+
+/**
+ * The team's workouts with their raw templates, oldest first; rejects when the
+ * query fails. RLS returns drafts to the owner and co-owners only.
+ */
+export async function fetchTeamWorkouts(
+  teamId: string,
+): Promise<TeamWorkoutRow[]> {
+  const { data, error } = (await supabase
+    .from("team_workouts")
+    .select("template, status, updated_at")
+    .eq("team_id", teamId)
+    .order("created_at", { ascending: true })
+    // Offline, the default retries wait 1s, 2s and 4s before the list falls back to the last sync.
+    .retry(false)) as {
+    data: { template: unknown; status: string; updated_at: string }[] | null;
+    error: { message: string } | null;
+  };
+
+  if (!data) throw new Error(error?.message);
+  return data.map((row) => ({
+    template: row.template,
+    isDraft: row.status === "draft",
+    updatedAt: row.updated_at,
+  }));
 }

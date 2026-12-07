@@ -8,6 +8,7 @@ import type {
   GenderTag,
   IntensityData,
 } from "@/features/training/models/Intensity";
+import { loadSkillCatalogEntry } from "@/data/loadSkillCatalog";
 import type { SkillCode } from "@/schemas/generator.schema";
 import { isPauseExercise } from "@/features/training/models/IdTypes";
 import type { UserExerciseDataType } from "@/features/training/models/UserExerciseData";
@@ -18,6 +19,9 @@ import {
   getLowestPermittedWeight,
   getTargetWeight,
   getWeightType,
+  isLowestLoadReached,
+  isTargetLoadReached,
+  type WeightStepOptions,
 } from "./weightAdjustmentUtils";
 import { getExerciseStartValue, getExerciseTargetValue } from "./workoutUtils";
 
@@ -57,6 +61,14 @@ export function shouldSkipExerciseSave(
   return { skip: false };
 }
 
+const progressesValues = (type: string): boolean =>
+  type !== "TEST_WORKOUT" && loadSkillCatalogEntry(type)?.progression !== false;
+
+/** Exercises of these skills keep their values and ask for no feedback. */
+export const isNoIncreaseSkill = (skill: SkillCode): boolean =>
+  WorkoutConstants.NO_INCREASE_SKILL_TYPE.includes(skill) ||
+  loadSkillCatalogEntry(skill)?.progression === false;
+
 /**
  * Determines if exercise values should be increased based on workout type and skill.
  * Cardio has no feedback progression yet, so nothing is stored for it.
@@ -67,15 +79,15 @@ export function shouldProcessExerciseValues(
 ): boolean {
   if (!type || !skill) return false;
   if (skill.includes("CARDIO")) return false;
-  if (WorkoutConstants.NO_INCREASE_WORKOUT_PLAN_TYPE.indexOf(type) !== -1)
-    return false;
-  if (
-    WorkoutConstants.NO_INCREASE_SKILL_TYPE.indexOf(
-      skill as (typeof WorkoutConstants.NO_INCREASE_SKILL_TYPE)[number],
-    ) !== -1
-  )
-    return false;
-  return true;
+  return progressesValues(type) && !isNoIncreaseSkill(skill);
+}
+
+/**
+ * Endurance exercises show a checkmark instead of a countdown timer. The app
+ * defers detailed endurance tracking to dedicated apps.
+ */
+export function isEnduranceSkill(skill: string | undefined): boolean {
+  return skill === "CARDIO_4" || skill === "CARDIO_5";
 }
 
 /**
@@ -87,15 +99,13 @@ export function isFeedbackEligibleSkill(
   activeTraining: ActiveTrainingType | null,
   skill: SkillCode,
 ): boolean {
+  // cardio shows only the checkmark
+  if (skill.includes("CARDIO")) return false;
   if (activeTraining?.type === "PLAN") {
-    return WorkoutConstants.NO_INCREASE_SKILL_TYPE.indexOf(skill) === -1;
+    return !isNoIncreaseSkill(skill);
   }
   if (activeTraining?.type) {
-    return (
-      WorkoutConstants.NO_INCREASE_WORKOUT_PLAN_TYPE.indexOf(
-        activeTraining.type,
-      ) === -1
-    );
+    return progressesValues(activeTraining.type) && !isNoIncreaseSkill(skill);
   }
   return false;
 }
@@ -153,16 +163,18 @@ export function calculateStandardExerciseAdjustment(
   context: ExerciseAdjustmentContext,
   intensity: IntensityData,
   feedback: ExerciseDifficultyType,
+  progress: StoredProgress = {},
 ): ExerciseAdjustmentResult {
   if (feedback === null)
     return { type: "NO_CHANGE", reason: "in_between_zone" };
   const hasWeights =
     getTagValues(exerciseData.tags, TagGroups.EQ_TYPE).indexOf("WEIGHTS") !==
     -1;
+  const config: ExerciseConfig = { exerciseData, context, intensity };
   if (
     hasWeights &&
     feedback === "TOO_HARD" &&
-    isAtLowestLoad(weight, exerciseData, context, intensity)
+    isTooHardExit(weight, config, progress.tooHardCount)
   ) {
     return { type: "LEVEL_DOWN" };
   }
@@ -172,7 +184,7 @@ export function calculateStandardExerciseAdjustment(
   const performed: PerformedSet = {
     hasWeights,
     weight,
-    targetWeight: getTargetWeight(intensity, exerciseData, context),
+    config,
     feedback,
   };
 
@@ -200,27 +212,63 @@ interface Bounds {
   target: number | undefined;
 }
 
+/** Progress stored per exercise before this session. */
+export interface StoredProgress {
+  /** Consecutive too hard ratings including the current one. */
+  tooHardCount?: number;
+}
+
+interface ExerciseConfig {
+  exerciseData: ExerciseType;
+  context: ExerciseAdjustmentContext;
+  intensity: IntensityData;
+}
+
 interface PerformedSet {
   hasWeights: boolean;
   weight: number;
-  targetWeight: number | undefined;
+  config: ExerciseConfig;
   feedback: ExerciseDifficultyType;
 }
 
-// TOO_HARD at the lowest permitted load leads to an easier exercise.
-const isAtLowestLoad = (
+const FIXED_KILOGRAM_TOO_HARD_EXIT = 2;
+const LOADED_JUMP_TOO_HARD_EXIT = 3;
+
+// TOO_HARD levels down when no lower load exists. Above the lowest load, the
+// second TOO_HARD in a row levels down for fixed kilograms, the third for loaded jumps.
+const isTooHardExit = (
   weight: number,
-  exerciseData: ExerciseType,
-  context: ExerciseAdjustmentContext,
-  intensity: IntensityData,
+  config: ExerciseConfig,
+  tooHardCount = 0,
 ): boolean => {
-  const lowestWeight = getLowestPermittedWeight(
-    intensity,
-    getWeightType(exerciseData, intensity),
-    exerciseData,
-    context,
+  const { exerciseData, intensity } = config;
+  if (isLowestLoadReached(weight, exerciseData, getWeightOptions(config))) {
+    return true;
+  }
+  if (exerciseData.isJump) return tooHardCount >= LOADED_JUMP_TOO_HARD_EXIT;
+  return (
+    getWeightType(exerciseData, intensity) === "weightAbsolute" &&
+    tooHardCount >= FIXED_KILOGRAM_TOO_HARD_EXIT
   );
-  return typeof lowestWeight === "number" && weight <= lowestWeight;
+};
+
+const getWeightOptions = ({
+  exerciseData,
+  context,
+  intensity,
+}: ExerciseConfig): WeightStepOptions => {
+  const weightType = getWeightType(exerciseData, intensity);
+  return {
+    weightType,
+    targetWeight: getTargetWeight(intensity, exerciseData, context),
+    lowestWeight: getLowestPermittedWeight(
+      intensity,
+      weightType,
+      exerciseData,
+      context,
+    ),
+    maxValue: context.maxValue,
+  };
 };
 
 const getBounds = (
@@ -249,12 +297,16 @@ const getBounds = (
 const checkTarget = (
   value: number,
   target: number | undefined,
-  { hasWeights, weight, targetWeight, feedback }: PerformedSet,
+  { hasWeights, weight, config, feedback }: PerformedSet,
 ): BoundaryChange | null => {
   if (typeof target !== "number" || value < target || feedback === "TOO_HARD")
     return null;
   if (!hasWeights) return "LEVEL_UP";
-  return typeof targetWeight === "number" && weight >= targetWeight
+  return isTargetLoadReached(
+    weight,
+    config.exerciseData,
+    getWeightOptions(config),
+  )
     ? "LEVEL_UP"
     : "INCREASE_WEIGHT";
 };

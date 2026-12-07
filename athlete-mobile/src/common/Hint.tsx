@@ -1,9 +1,12 @@
-import { Ionicon, type IoniconName } from "@/common/Ionicon";
+import { AppIcon, type AppIconSource } from "@/common/AppIcon";
 import { Box } from "@/theme/Box";
 import { Text } from "@/theme/Text";
 import { useTheme, type ThemeColor } from "@/theme/theme";
+import { withOpacity } from "@/theme/withOpacity";
 import { type FC } from "react";
 import { useTranslation } from "react-i18next";
+import IconAlertTriangle from "@tabler/icons-react-native/IconAlertTriangle";
+import IconInfoCircle from "@tabler/icons-react-native/IconInfoCircle";
 
 type HintType = "WARNING" | "HINT";
 
@@ -14,29 +17,42 @@ type HintProps = {
 
 const HINT_STYLES: Record<
   HintType,
-  { icon: IoniconName; iconColor: ThemeColor; background: ThemeColor }
+  {
+    icon: AppIconSource;
+    iconColor: ThemeColor;
+    background: ThemeColor;
+    backgroundOpacity: number;
+    textColor: ThemeColor;
+  }
 > = {
+  // Fixed roles keep the warm tint in both schemes
   WARNING: {
-    icon: "warning-outline",
-    iconColor: "warning",
-    background: "warningTint",
+    icon: IconAlertTriangle,
+    iconColor: "onTertiaryFixedVariant",
+    background: "tertiaryFixed",
+    backgroundOpacity: 1,
+    textColor: "onTertiaryFixed",
   },
+  // No info role is pale in both schemes, so info is laid over the surface like an M3 state layer
   HINT: {
-    icon: "information-circle-outline",
+    icon: IconInfoCircle,
     iconColor: "info",
-    background: "infoTint",
+    background: "info",
+    backgroundOpacity: 0.08,
+    textColor: "onSurfaceVariant",
   },
 };
 
 /**
  * Compact info/warning callout with a small leading icon and message.
- * A tinted background and colored icon communicate the hint type.
+ * The background and icon color communicate the hint type.
  */
 export const Hint: FC<HintProps> = ({ type, message }) => {
   const { colors } = useTheme();
   const { t } = useTranslation();
 
-  const { icon, iconColor, background } = HINT_STYLES[type];
+  const { icon, iconColor, background, backgroundOpacity, textColor } =
+    HINT_STYLES[type];
   const accessibilityLabel =
     type === "WARNING"
       ? t("common.altText.warningIcon")
@@ -47,19 +63,21 @@ export const Hint: FC<HintProps> = ({ type, message }) => {
       flexDirection="row"
       alignItems="center"
       gap="s"
-      backgroundColor={background}
+      style={{
+        backgroundColor: withOpacity(colors[background], backgroundOpacity),
+      }}
       borderRadius="m"
       paddingHorizontal="m"
       paddingVertical="s"
     >
-      <Ionicon
-        name={icon}
+      <AppIcon
+        icon={icon}
         size={22}
         color={colors[iconColor]}
         accessibilityLabel={accessibilityLabel}
       />
       <Box flex={1}>
-        <Text variant="small" color="darkGrey2">
+        <Text variant="small" color={textColor}>
           {message}
         </Text>
       </Box>

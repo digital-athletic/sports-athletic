@@ -1,5 +1,4 @@
 import { WorkoutConstants } from "@/constants/workoutConstants";
-import { TextInputField } from "@/form/TextInputField";
 import { PowerTest } from "@/features/statistics/components/PowerTest";
 import { type MaxValuesType } from "@/schemas/user.schema";
 import {
@@ -7,26 +6,27 @@ import {
   calculateAdjustedMaxValues,
   maxWeightByEpley,
 } from "@/features/training/utils/workoutUtils";
+import { useStoreStrengthTestResult } from "@/features/training/hooks/useStoreStrengthTestResult";
+import { DEFAULT_MAX_VALUES } from "@/features/training/models/MaxValues";
+import {
+  ManualTestExerciseInputs,
+  type ManualTestInput,
+} from "@/features/training/ManualTestExerciseInputs";
 import { Logger } from "@/services/Logger";
-import { useExerciseProgressStore } from "@/store/exerciseProgressStore";
 import { useUserWorkoutStore } from "@/store/userWorkoutStore";
 import { Box } from "@/theme/Box";
 import { Button } from "@/theme/Button";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
 import { BackHeader } from "@/common/BackHeader";
+import { ContentColumn, contentColumnStyle } from "@/common/ContentColumn";
 import { Stack, useRouter } from "expo-router";
-import { type FC, useCallback, useMemo, useState } from "react";
+import { type FC, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "@/common/Alert";
 import { ScrollView } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-interface ExerciseInput {
-  weight: string;
-  reps: string;
-}
 
 interface ExerciseConfig {
   label: string;
@@ -34,10 +34,40 @@ interface ExerciseConfig {
   directions: string[];
 }
 
-const createEmptyInput = (): ExerciseInput => ({
+interface FilledExercise {
+  key: string;
+  weight: number;
+  reps: number;
+  config: ExerciseConfig;
+}
+
+const createEmptyInput = (): ManualTestInput => ({
   weight: "",
   reps: "",
 });
+
+// Module level, so the React Compiler purity check accepts Date.now in the save handler.
+const stampTestTime = (maxValues: MaxValuesType): MaxValuesType => ({
+  ...maxValues,
+  testAt: Date.now(),
+});
+
+/** Applies the 1RM of each filled exercise, estimated by Epley, to its movement directions. */
+const applyFilledExercises = (
+  maxValues: MaxValuesType,
+  filledExercises: FilledExercise[],
+): MaxValuesType =>
+  filledExercises.reduce(
+    (values, exercise) =>
+      applyMaxValueToDirections(
+        values,
+        exercise.config.directions,
+        calculateAdjustedMaxValues(
+          maxWeightByEpley(exercise.weight, exercise.reps),
+        ),
+      ),
+    maxValues,
+  );
 
 const ManualStrengthTestScreen: FC = () => {
   const { t } = useTranslation();
@@ -45,14 +75,13 @@ const ManualStrengthTestScreen: FC = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const { saveMaxValues } = useUserWorkoutStore();
-  const { addTestResult } = useExerciseProgressStore();
+  const storeStrengthTestResult = useStoreStrengthTestResult();
   const workoutMaxValues = useUserWorkoutStore(
     (state) => state.workoutData.maxValues,
   );
 
   const [showSuccess, setShowSuccess] = useState(false);
-  const [inputs, setInputs] = useState<Record<string, ExerciseInput>>({
+  const [inputs, setInputs] = useState<Record<string, ManualTestInput>>({
     squat: createEmptyInput(),
     deadlift: createEmptyInput(),
     benchPress: createEmptyInput(),
@@ -60,61 +89,47 @@ const ManualStrengthTestScreen: FC = () => {
     shoulderPress: createEmptyInput(),
   });
 
-  const exercises: Record<string, ExerciseConfig> = useMemo(
-    () => ({
-      squat: {
-        label: t("training.manualStrengthTest.squat"),
-        color: colors.squad,
-        directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.squad,
-      },
-      deadlift: {
-        label: t("training.manualStrengthTest.deadlift"),
-        color: colors.deadlift,
-        directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.deadlift,
-      },
-      benchPress: {
-        label: t("training.manualStrengthTest.benchPress"),
-        color: colors.benchPress,
-        directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.bench_press,
-      },
-      rowing: {
-        label: t("training.manualStrengthTest.rowing"),
-        color: colors.rowing,
-        directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.rowing,
-      },
-      shoulderPress: {
-        label: t("training.manualStrengthTest.shoulderPress"),
-        color: colors.shoulderPress,
-        directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.shoulder_press,
-      },
-    }),
-    [
-      t,
-      colors.squad,
-      colors.deadlift,
-      colors.benchPress,
-      colors.rowing,
-      colors.shoulderPress,
-    ],
-  );
-
-  const updateInput = useCallback(
-    (exercise: string, field: keyof ExerciseInput, value: string) => {
-      setInputs((prev) => ({
-        ...prev,
-        [exercise]: { ...prev[exercise], [field]: value },
-      }));
+  const exercises: Record<string, ExerciseConfig> = {
+    squat: {
+      label: t("training.manualStrengthTest.squat"),
+      color: colors.squad,
+      directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.squad,
     },
-    [],
-  );
+    deadlift: {
+      label: t("training.manualStrengthTest.deadlift"),
+      color: colors.deadlift,
+      directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.deadlift,
+    },
+    benchPress: {
+      label: t("training.manualStrengthTest.benchPress"),
+      color: colors.benchPress,
+      directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.bench_press,
+    },
+    rowing: {
+      label: t("training.manualStrengthTest.rowing"),
+      color: colors.rowing,
+      directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.rowing,
+    },
+    shoulderPress: {
+      label: t("training.manualStrengthTest.shoulderPress"),
+      color: colors.shoulderPress,
+      directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.shoulder_press,
+    },
+  };
 
-  const handleSave = useCallback(() => {
-    const filledExercises: {
-      key: string;
-      weight: number;
-      reps: number;
-      config: ExerciseConfig;
-    }[] = [];
+  const updateInput = (
+    exercise: string,
+    field: keyof ManualTestInput,
+    value: string,
+  ) => {
+    setInputs((prev) => ({
+      ...prev,
+      [exercise]: { ...prev[exercise], [field]: value },
+    }));
+  };
+
+  const handleSave = () => {
+    const filledExercises: FilledExercise[] = [];
     let hasIncomplete = false;
 
     for (const [key, input] of Object.entries(inputs)) {
@@ -156,76 +171,28 @@ const ManualStrengthTestScreen: FC = () => {
       return;
     }
 
-    let updatedMaxValues: MaxValuesType = {
-      ...workoutMaxValues,
-      testAt: Date.now(),
-    };
-
-    for (const exercise of filledExercises) {
-      const oneRepMax = maxWeightByEpley(exercise.weight, exercise.reps);
-      const result = calculateAdjustedMaxValues(oneRepMax);
-      updatedMaxValues = applyMaxValueToDirections(
-        updatedMaxValues,
-        exercise.config.directions,
-        result,
-      );
-    }
+    const updatedMaxValues = applyFilledExercises(
+      stampTestTime(workoutMaxValues),
+      filledExercises,
+    );
+    // Only the entered exercises, so the performance tests get no value from an older maximum.
+    const enteredMaxValues = applyFilledExercises(
+      stampTestTime(DEFAULT_MAX_VALUES),
+      filledExercises,
+    );
 
     try {
-      saveMaxValues(updatedMaxValues);
-      addTestResult(updatedMaxValues);
+      storeStrengthTestResult(updatedMaxValues, enteredMaxValues);
       setShowSuccess(true);
     } catch (error) {
       Logger.logError(error as Error);
       Alert.alert(t("common.error"));
     }
-  }, [inputs, exercises, workoutMaxValues, saveMaxValues, addTestResult, t]);
-
-  const renderExerciseSection = (exerciseKey: string) => {
-    const config = exercises[exerciseKey];
-    const input = inputs[exerciseKey];
-
-    return (
-      <Box
-        key={exerciseKey}
-        marginBottom="l"
-        testID={`manual-test-${exerciseKey}`}
-      >
-        <Text
-          variant="subtitle"
-          marginBottom="s"
-          style={{ color: config.color }}
-        >
-          {config.label}
-        </Text>
-
-        <Box flexDirection="row" gap="s">
-          <Box flex={1}>
-            <TextInputField
-              value={input.weight}
-              placeholder={t("training.manualStrengthTest.weightPlaceholder")}
-              iconName="scale"
-              onChange={(value) => updateInput(exerciseKey, "weight", value)}
-              keyboardType="numeric"
-            />
-          </Box>
-          <Box flex={1}>
-            <TextInputField
-              value={input.reps}
-              placeholder={t("training.manualStrengthTest.repsPlaceholder")}
-              iconName="keypad"
-              onChange={(value) => updateInput(exerciseKey, "reps", value)}
-              keyboardType="number-pad"
-            />
-          </Box>
-        </Box>
-      </Box>
-    );
   };
 
-  const handleGoOn = useCallback(() => {
+  const handleGoOn = () => {
     router.back();
-  }, [router]);
+  };
 
   if (showSuccess) {
     return (
@@ -238,22 +205,26 @@ const ManualStrengthTestScreen: FC = () => {
             gestureEnabled: false,
           }}
         />
-        <Box flex={1} backgroundColor="white">
-          <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-            <Box flex={1} padding="m">
+        <Box flex={1} backgroundColor="surface">
+          <ScrollView
+            contentContainerStyle={[{ flexGrow: 1 }, contentColumnStyle]}
+          >
+            <Box flex={1} paddingVertical="m">
               <PowerTest isSuccessScreen={true} />
             </Box>
           </ScrollView>
 
           <Box padding="l">
-            <Button
-              variant="primary"
-              onPress={handleGoOn}
-              testID="manual-test-go-on-button"
-              style={{ marginBottom: insets.bottom }}
-            >
-              {t("training.success.goOn")}
-            </Button>
+            <ContentColumn>
+              <Button
+                variant="primary"
+                onPress={handleGoOn}
+                testID="manual-test-go-on-button"
+                style={{ marginBottom: insets.bottom }}
+              >
+                {t("training.success.goOn")}
+              </Button>
+            </ContentColumn>
           </Box>
         </Box>
       </>
@@ -268,11 +239,14 @@ const ManualStrengthTestScreen: FC = () => {
           headerLeft: () => <BackHeader />,
         }}
       />
-      <Box flex={1} backgroundColor="white">
+      <Box flex={1} backgroundColor="surface">
         <KeyboardAwareScrollView
-          contentContainerStyle={{ flexGrow: 1, padding: 16 }}
+          contentContainerStyle={[
+            { flexGrow: 1, padding: 16 },
+            contentColumnStyle,
+          ]}
         >
-          <Text variant="body" color="darkGrey2" marginBottom="s">
+          <Text variant="body" color="onSurfaceVariant" marginBottom="s">
             {t("training.manualStrengthTest.description")}
           </Text>
 
@@ -285,18 +259,29 @@ const ManualStrengthTestScreen: FC = () => {
             {t("training.manualStrengthTest.barbellNote")}
           </Text>
 
-          {Object.keys(exercises).map((key) => renderExerciseSection(key))}
+          {Object.entries(exercises).map(([key, config]) => (
+            <ManualTestExerciseInputs
+              key={key}
+              exerciseKey={key}
+              label={config.label}
+              color={config.color}
+              input={inputs[key]}
+              onChange={(field, value) => updateInput(key, field, value)}
+            />
+          ))}
         </KeyboardAwareScrollView>
 
         <Box padding="l">
-          <Button
-            variant="primary"
-            onPress={handleSave}
-            testID="manual-test-save-button"
-            style={{ marginBottom: insets.bottom }}
-          >
-            {t("training.manualStrengthTest.save")}
-          </Button>
+          <ContentColumn>
+            <Button
+              variant="primary"
+              onPress={handleSave}
+              testID="manual-test-save-button"
+              style={{ marginBottom: insets.bottom }}
+            >
+              {t("training.manualStrengthTest.save")}
+            </Button>
+          </ContentColumn>
         </Box>
       </Box>
     </>

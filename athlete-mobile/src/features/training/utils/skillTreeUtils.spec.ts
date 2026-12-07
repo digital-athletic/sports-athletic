@@ -1,15 +1,33 @@
 import type { ExerciseType } from "@/schemas/exercise.schema";
+import type { SkillCatalogEntry } from "@/schemas/skillCatalog.schema";
 import type { SkillBranchType } from "@/schemas/skillTree.schema";
 import type { UserExerciseBranchDataType } from "@/store/exerciseProgressStore";
 import {
   getBranchIdByNameAndSkill,
   getBranchIdsByNames,
   getNextTypeFiltered,
+  getSkillBranchesForProgress,
   getSkillTree,
   getUserExerciseFromBranch,
-  isPreventionSkill,
+  isPreventionTraining,
   mapSkillCodeToFocusArea,
+  readLiteralSkillTree,
 } from "./skillTreeUtils";
+
+const mockExtraCatalog: Record<string, SkillCatalogEntry> = {};
+
+jest.mock("@/data/loadSkillCatalog", () => {
+  const actual = jest.requireActual<typeof import("@/data/loadSkillCatalog")>(
+    "@/data/loadSkillCatalog",
+  );
+  return {
+    ...actual,
+    loadSkillCatalogEntry: (code: string) =>
+      Object.hasOwn(mockExtraCatalog, code)
+        ? mockExtraCatalog[code]
+        : actual.loadSkillCatalogEntry(code),
+  };
+});
 
 describe("skillTreeUtils", () => {
   const mockExercises = [
@@ -61,6 +79,9 @@ describe("skillTreeUtils", () => {
     PLYO: {
       branch1: createMockSkillBranch(),
     },
+    SAS: {
+      sasBranch: createMockSkillBranch(),
+    },
     WUSPEZIAL: {
       wuBranch: { ...createMockSkillBranch(), tags: ["PAIN_SHOULDER"] },
     },
@@ -104,10 +125,28 @@ describe("skillTreeUtils", () => {
       expect(result).toEqual(mockSkillTrees.GKSKG);
     });
 
+    it("should return the SAS tree for the SAS skill", () => {
+      expect(getSkillTree(mockSkillTrees, "SAS", [], true)).toEqual(
+        mockSkillTrees.SAS,
+      );
+    });
+
     it("should return PLYO skill tree for PLYO skill", () => {
       expect(getSkillTree(mockSkillTrees, "PLYO", [], false)).toEqual(
         mockSkillTrees.PLYO,
       );
+    });
+
+    it("draws the low plyometric branches for a medium plyometric slot", () => {
+      const plyoTrees = {
+        PLYO: {
+          high: { ...createMockSkillBranch(), tags: ["SKILL_PLYO_HIGH"] },
+          low: { ...createMockSkillBranch(), tags: ["SKILL_PLYO_LOW"] },
+        },
+      };
+      expect(
+        Object.keys(getSkillTree(plyoTrees, "PLYO_MEDIUM", [], false)),
+      ).toEqual(["low"]);
     });
 
     it("should return PREV when skill is PREVKNEE and hasWeights is true", () => {
@@ -118,14 +157,6 @@ describe("skillTreeUtils", () => {
     it("should return PREVKG when skill is PREVKNEE and hasWeights is false", () => {
       const result = getSkillTree(mockSkillTrees, "PREVKNEE", [], false);
       expect(result).toEqual(mockSkillTrees.PREVKG);
-    });
-
-    it("should merge PREV and PREVKG when isShortWorkout is true", () => {
-      const result = getSkillTree(mockSkillTrees, "PREVKNEE", [], false, true);
-      expect(result).toEqual({
-        ...mockSkillTrees.PREV,
-        ...mockSkillTrees.PREVKG,
-      });
     });
 
     it("should return SA when skill is SA and hasWeights is true", () => {
@@ -600,7 +631,7 @@ describe("skillTreeUtils", () => {
         ["SK", "SWR"],
         ["SKKG", "SWR"],
         ["MAX", "SWR"],
-        ["MAX_KRAFT", "SWR"],
+        ["MAX_STRENGTH", "SWR"],
         ["main", "SWR"],
         ["PHASE", "SWR"],
         ["TEST", "SWR"],
@@ -629,7 +660,7 @@ describe("skillTreeUtils", () => {
     });
 
     describe("Non-focus skill types", () => {
-      it.each([["SUPPORT"], ["SCHNELLIGKEITSAUSDAUER_SPECIAL"]])(
+      it.each([["SUPPORT"], ["POWER_ENDURANCE_SPECIAL"]])(
         "should return undefined for %s",
         (input) => {
           expect(mapSkillCodeToFocusArea(input)).toBeUndefined();
@@ -647,61 +678,115 @@ describe("skillTreeUtils", () => {
     });
   });
 
-  describe("isPreventionSkill", () => {
-    it("returns true for PREVKNEE", () => {
-      expect(isPreventionSkill("PREVKNEE")).toBeTruthy();
+  describe("isPreventionTraining", () => {
+    it.each([
+      "PREV",
+      "PREVKNEE",
+      "PREVSHOULDER",
+      "PREVANKLE",
+      "PREVSPINE",
+      "PREVWRIST",
+    ])("returns true for the prevention template %s", (type) => {
+      expect(isPreventionTraining(type)).toBe(true);
     });
 
-    it("returns true for PREVSHOULDER", () => {
-      expect(isPreventionSkill("PREVSHOULDER")).toBeTruthy();
+    it.each(["GKS", "MOB", "PLAN"])(
+      "returns false for the training %s",
+      (type) => {
+        expect(isPreventionTraining(type)).toBe(false);
+      },
+    );
+
+    it.each(["PREVKG", "", "UNKNOWN_SKILL", "constructor"])(
+      "returns false for %s without a template",
+      (type) => {
+        expect(isPreventionTraining(type)).toBe(false);
+      },
+    );
+  });
+
+  describe("readLiteralSkillTree", () => {
+    const branch = (exerciseId: string): SkillBranchType => ({
+      tags: [],
+      levels: { 1: { exerciseId } },
+    });
+    const trees = {
+      GKS: { a: branch("1"), noLevels: { tags: [], levels: {} } },
+      GKSKG: { b: branch("2") },
+    };
+
+    it("returns the tree named GKS and not GKSKG for GKS", () => {
+      expect(readLiteralSkillTree(trees, "GKS")).toEqual({ a: branch("1") });
     });
 
-    it("returns true for PREVANKLE", () => {
-      expect(isPreventionSkill("PREVANKLE")).toBeTruthy();
+    it("returns the tree named GKSKG for GKSKG", () => {
+      expect(readLiteralSkillTree(trees, "GKSKG")).toEqual({ b: branch("2") });
     });
 
-    it("returns true for PREVSPINE", () => {
-      expect(isPreventionSkill("PREVSPINE")).toBeTruthy();
+    it("returns an empty tree for a missing name", () => {
+      expect(readLiteralSkillTree(trees, "MISSING")).toEqual({});
     });
 
-    it("should return true for PREVWRIST", () => {
-      expect(isPreventionSkill("PREVWRIST")).toBeTruthy();
+    it("drops branches without levels", () => {
+      expect(Object.keys(readLiteralSkillTree(trees, "GKS"))).toEqual(["a"]);
     });
 
-    it("returns true for PREV (base prevention skill)", () => {
-      expect(isPreventionSkill("PREV")).toBeTruthy();
+    it.each(["constructor", "__proto__"])(
+      "returns an empty tree for the inherited name %s",
+      (name) => {
+        expect(readLiteralSkillTree(trees, name)).toEqual({});
+      },
+    );
+  });
+
+  describe("getSkillBranchesForProgress", () => {
+    afterEach(() => {
+      for (const key of Object.keys(mockExtraCatalog))
+        delete mockExtraCatalog[key];
     });
 
-    it("returns true for PREVKG (prevention with bodyweight)", () => {
-      expect(isPreventionSkill("PREVKG")).toBeTruthy();
+    const branch = (exerciseId: string): SkillBranchType => ({
+      tags: [],
+      levels: { 1: { exerciseId } },
+    });
+    const trees = {
+      BAS: { bas: branch("1") },
+      GKS: { gks: branch("2") },
+      GKSKG: { gkskg: branch("3") },
+      SWR1: { swr1: branch("4") },
+      SWR1KG: { swr1kg: branch("5") },
+      WUSPEZIAL: { wu1: branch("6"), wu2: branch("7") },
+    };
+
+    it.each([
+      ["STABILITY", ["bas", "gks"]],
+      ["GKS", ["gks", "gkskg"]],
+      ["SWR1", ["swr1", "swr1kg"]],
+      ["WUSPEZIAL", ["wu1", "wu2"]],
+    ])("gives the branches of %s", (skill, expected) => {
+      expect(
+        Object.keys(getSkillBranchesForProgress(trees, skill)).sort(),
+      ).toEqual([...expected].sort());
     });
 
-    it("returns false for GKS", () => {
-      expect(isPreventionSkill("GKS")).toBeFalsy();
+    it("keeps GKSKG out of the STABILITY branches", () => {
+      expect(
+        getSkillBranchesForProgress(trees, "STABILITY"),
+      ).not.toHaveProperty("gkskg");
     });
 
-    it("returns false for PLYO", () => {
-      expect(isPreventionSkill("PLYO")).toBeFalsy();
-    });
+    it("reads the skill trees of a skill whose catalog entry names none", () => {
+      mockExtraCatalog.SWR1 = { superset: "muscles" };
 
-    it("returns false for SA", () => {
-      expect(isPreventionSkill("SA")).toBeFalsy();
+      expect(
+        Object.keys(getSkillBranchesForProgress(trees, "SWR1")).sort(),
+      ).toEqual(["swr1", "swr1kg"]);
     });
+  });
 
-    it("returns false for empty string", () => {
-      expect(isPreventionSkill("")).toBeFalsy();
-    });
-
-    it("returns false for random skill name", () => {
-      expect(isPreventionSkill("UNKNOWN_SKILL")).toBeFalsy();
-    });
-
-    it("returns false for skill containing PREV in the middle", () => {
-      expect(isPreventionSkill("SOMEPREVSKILL")).toBeFalsy();
-    });
-
-    it("returns false for skill containing PREV at the end", () => {
-      expect(isPreventionSkill("SKILLPREV")).toBeFalsy();
+  describe("mapSkillCodeToFocusArea: catalog entries", () => {
+    it("returns WARMUP for WUSPEZIAL", () => {
+      expect(mapSkillCodeToFocusArea("WUSPEZIAL")).toBe("WARMUP");
     });
   });
 });

@@ -49,7 +49,7 @@ test.describe("Consent Gate: missing consent at app start", () => {
 
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(
-      page.getByRole("alert").filter({ hasText: /terms and conditions/i }),
+      page.getByRole("alert").filter({ hasText: /agree to the terms/i }),
     ).toBeVisible({ timeout: 3000 });
     await expect(consentTitle).toBeVisible();
 
@@ -65,6 +65,23 @@ test.describe("Consent Gate: missing consent at app start", () => {
     await expect(
       page.getByRole("button", { name: "Send code" }),
     ).not.toBeVisible({ timeout: 3000 });
+  });
+
+  test("opens the terms and the privacy policy in a new tab", async ({
+    page,
+  }) => {
+    await mockSupabaseAuth(page);
+    await mockMissingConsentUserProfile(page);
+    const consentTitle = page.getByText("Data Protection");
+    const basePage = new BasePage(page);
+
+    await page.goto("/");
+    await expect(consentTitle).toBeVisible({ timeout: 5000 });
+
+    await basePage.expectLinkOpensNewTab("terms and conditions", /\/agb$/);
+    await basePage.expectLinkOpensNewTab("privacy policy", /\/privacy$/);
+
+    await expect(consentTitle).toBeVisible();
   });
 });
 
@@ -137,9 +154,11 @@ test.describe("Consent Gate: login", () => {
     });
 
     await acceptAllConsents(page);
-    await expect(page.getByText(/let's get started/i)).toBeVisible({
-      timeout: 5000,
-    });
+    await expect(page.getByRole("button", { name: "Get started" })).toBeVisible(
+      {
+        timeout: 5000,
+      },
+    );
     await expect(page.getByText("Data Protection")).not.toBeVisible({
       timeout: 5000,
     });
@@ -155,9 +174,11 @@ test.describe("Consent Gate: login", () => {
 
     await new BasePage(page).login("test@example.com");
 
-    await expect(page.getByText(/let's get started/i)).toBeVisible({
-      timeout: 5000,
-    });
+    await expect(page.getByRole("button", { name: "Get started" })).toBeVisible(
+      {
+        timeout: 5000,
+      },
+    );
     await expect(page.getByText("Data Protection")).not.toBeVisible({
       timeout: 5000,
     });

@@ -50,7 +50,7 @@ beforeEach(() => {
   mockUpsert.mockResolvedValue({ error: null });
   mockInsert.mockResolvedValue({ error: null });
   resetProcessingFlag();
-  useSyncQueueStore.getState().clearSyncQueue();
+  useSyncQueueStore.setState({ queue: [] });
   useAuthStore.getState().setAuth({
     userId: TEST_USER_ID,
   });
@@ -83,6 +83,7 @@ describe("syncCompletedWorkout", () => {
       movedWeight: 5000.5,
       exerciseCount: 12,
       userSkills: { PUSH: 3, PULL: 2 },
+      viewMode: "LIST",
     };
 
     await syncCompletedWorkout(payload, TEST_USER_ID);
@@ -99,6 +100,7 @@ describe("syncCompletedWorkout", () => {
         moved_weight: 5000.5,
         exercises: [{ exerciseId: "ex-1", skill: "SWR1" }],
         user_skills: { PUSH: 3, PULL: 2 },
+        view_mode: "LIST",
       },
       { onConflict: "user_id,workout_id" },
     );
@@ -120,6 +122,7 @@ describe("syncCompletedWorkout", () => {
         xp_earned: null,
         moved_weight: null,
         user_skills: null,
+        view_mode: null,
       }),
       expect.any(Object),
     );
@@ -190,6 +193,7 @@ describe("syncExerciseData", () => {
     const payload: UserExerciseDataType = {
       exerciseId: "ex-3",
       workoutId: "workout-99",
+      position: 2,
       skill: "SWR1",
       repetition: 10,
       weight: 80,
@@ -201,6 +205,7 @@ describe("syncExerciseData", () => {
       branchId: "branch-1",
       maxFLevelAdjustment: null,
       maxFRepetitions: [{ level: "EASY", repetitions: 5 }],
+      tooHardCount: 1,
     };
 
     await syncExerciseData(payload, TEST_USER_ID);
@@ -211,6 +216,7 @@ describe("syncExerciseData", () => {
         user_id: TEST_USER_ID,
         exercise_id: "ex-3",
         workout_id: "workout-99",
+        position: 2,
         repetition: 10,
         weight: 80,
         duration: 30,
@@ -226,8 +232,40 @@ describe("syncExerciseData", () => {
         feedback_streak_counter: null,
         max_f_level_adjustment: null,
         max_f_repetitions: [{ level: "EASY", repetitions: 5 }],
+        too_hard_count: 1,
       },
-      { onConflict: "user_id,exercise_id,workout_id" },
+      expect.any(Object),
+    );
+  });
+
+  it("upserts on user, workout, exercise and position", async () => {
+    const payload = {
+      exerciseId: "118",
+      skill: "SWR1" as const,
+      workoutId: "w-42",
+      position: 3,
+    };
+
+    await syncExerciseData(payload, TEST_USER_ID);
+
+    expect(mockUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({ workout_id: "w-42", position: 3 }),
+      { onConflict: "user_id,workout_id,exercise_id,position" },
+    );
+  });
+
+  it("defaults position to 0 when the payload has none", async () => {
+    const payload = {
+      exerciseId: "118",
+      skill: "SWR1" as const,
+      workoutId: "w-42",
+    };
+
+    await syncExerciseData(payload, TEST_USER_ID);
+
+    expect(mockUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({ position: 0 }),
+      expect.any(Object),
     );
   });
 
@@ -241,7 +279,7 @@ describe("syncExerciseData", () => {
 
     expect(mockUpsert).toHaveBeenCalledWith(
       expect.objectContaining({ workout_id: "legacy" }),
-      { onConflict: "user_id,exercise_id,workout_id" },
+      expect.any(Object),
     );
   });
 
@@ -249,7 +287,7 @@ describe("syncExerciseData", () => {
     const payload: UserExerciseDataType = {
       exerciseId: "ex-5",
       workoutId: "workout-7",
-      skill: "MAX_KRAFT",
+      skill: "MAX_STRENGTH",
       branchId: "branch-2",
     };
 
@@ -260,6 +298,7 @@ describe("syncExerciseData", () => {
         user_id: TEST_USER_ID,
         exercise_id: "ex-5",
         workout_id: "workout-7",
+        position: 0,
         repetition: null,
         weight: null,
         duration: null,
@@ -269,14 +308,15 @@ describe("syncExerciseData", () => {
         set_active_run: null,
         set_num_of_sets: null,
         skipped: null,
-        skill: "MAX_KRAFT",
+        skill: "MAX_STRENGTH",
         branch_id: "branch-2",
         feedback_difficulty: null,
         feedback_streak_counter: null,
         max_f_level_adjustment: null,
         max_f_repetitions: null,
+        too_hard_count: null,
       },
-      { onConflict: "user_id,exercise_id,workout_id" },
+      expect.any(Object),
     );
   });
 });
@@ -327,6 +367,7 @@ describe("processSingleItem", () => {
         exercises: [],
         duration: 100,
       },
+      ownerUserId: TEST_USER_ID,
       status: "PENDING",
       createdAt: Date.now(),
       attemptCount: 0,
@@ -336,11 +377,54 @@ describe("processSingleItem", () => {
       type: "COMPLETED_WORKOUT",
       referenceId: "w1",
       payload: item.payload,
+      ownerUserId: TEST_USER_ID,
     });
 
     const queueItem = useSyncQueueStore.getState().queue[0];
     await processSingleItem(queueItem, TEST_USER_ID);
 
+    expect(useSyncQueueStore.getState().queue).toHaveLength(0);
+  });
+
+  it("syncs a workout queued before the view was recorded with an empty view", async () => {
+    useSyncQueueStore.getState().enqueue({
+      type: "COMPLETED_WORKOUT",
+      referenceId: "w1",
+      payload: { id: "w1", timestamp: 1000, exercises: [], duration: 100 },
+      ownerUserId: TEST_USER_ID,
+    });
+
+    const queueItem = useSyncQueueStore.getState().queue[0];
+    await processSingleItem(queueItem, TEST_USER_ID);
+
+    expect(mockUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({ workout_id: "w1", view_mode: null }),
+      expect.any(Object),
+    );
+    expect(useSyncQueueStore.getState().queue).toHaveLength(0);
+  });
+
+  it("syncs a workout with an unknown view from a newer app version with an empty view", async () => {
+    useSyncQueueStore.getState().enqueue({
+      type: "COMPLETED_WORKOUT",
+      referenceId: "w1",
+      payload: {
+        id: "w1",
+        timestamp: 1000,
+        exercises: [],
+        duration: 100,
+        viewMode: "GRID",
+      },
+      ownerUserId: TEST_USER_ID,
+    });
+
+    const queueItem = useSyncQueueStore.getState().queue[0];
+    await processSingleItem(queueItem, TEST_USER_ID);
+
+    expect(mockUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({ workout_id: "w1", view_mode: null }),
+      expect.any(Object),
+    );
     expect(useSyncQueueStore.getState().queue).toHaveLength(0);
   });
 
@@ -358,6 +442,7 @@ describe("processSingleItem", () => {
         exercises: [],
         duration: 100,
       },
+      ownerUserId: TEST_USER_ID,
     });
 
     const queueItem = useSyncQueueStore.getState().queue[0];
@@ -374,6 +459,33 @@ describe("processSingleItem", () => {
   });
 });
 
+describe("processSingleItem: exercise position bounds", () => {
+  it("marks an EXERCISE_DATA item failed when the position exceeds the workout size", async () => {
+    useSyncQueueStore.getState().enqueue({
+      type: "EXERCISE_DATA",
+      referenceId: "ex-1",
+      payload: {
+        exerciseId: "ex-1",
+        skill: "SWR1",
+        workoutId: "workout-1",
+        position: 1001,
+      },
+      ownerUserId: TEST_USER_ID,
+    });
+
+    const item = useSyncQueueStore.getState().queue[0];
+    await processSingleItem(item, TEST_USER_ID);
+
+    expect(mockFrom).not.toHaveBeenCalled();
+    expect(useSyncQueueStore.getState().queue[0]).toEqual(
+      expect.objectContaining({
+        status: "FAILED",
+        error: "Invalid payload data",
+      }),
+    );
+  });
+});
+
 describe("activity-only mode", () => {
   beforeEach(() => {
     process.env.EXPO_PUBLIC_SERVER_SYNC_ACTIVITY_ONLY_ENABLED = "true";
@@ -384,6 +496,7 @@ describe("activity-only mode", () => {
       type: "EXERCISE_DATA",
       referenceId: "ex-1",
       payload: { exerciseId: "ex-1", skill: "SWR1" },
+      ownerUserId: TEST_USER_ID,
     });
 
     const item = useSyncQueueStore.getState().queue[0];
@@ -408,6 +521,7 @@ describe("activity-only mode", () => {
         kneeDominant: { barbell: 90 },
         lowerBody: { barbell: 120 },
       },
+      ownerUserId: TEST_USER_ID,
     });
 
     const item = useSyncQueueStore.getState().queue[0];
@@ -454,6 +568,23 @@ describe("activity-only mode", () => {
     );
   });
 
+  it("keeps the view of a COMPLETED_WORKOUT", async () => {
+    const payload: CompleteWorkoutType = {
+      id: "workout-1",
+      timestamp: 1700000000,
+      exercises: [{ exerciseId: "ex-1", skill: "SWR1" }],
+      duration: 1800,
+      viewMode: "SEQUENTIAL",
+    };
+
+    await syncCompletedWorkout(payload, TEST_USER_ID);
+
+    expect(mockUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({ exercises: null, view_mode: "SEQUENTIAL" }),
+      expect.any(Object),
+    );
+  });
+
   it("processes COMPLETED_WORKOUT items normally when activity-only is off", async () => {
     delete process.env.EXPO_PUBLIC_SERVER_SYNC_ACTIVITY_ONLY_ENABLED;
     const payload: CompleteWorkoutType = {
@@ -480,6 +611,7 @@ describe("activity-only mode", () => {
       type: "EXERCISE_DATA",
       referenceId: "ex-1",
       payload: { exerciseId: "ex-1", skill: "SWR1" },
+      ownerUserId: TEST_USER_ID,
     });
 
     await processQueue();
@@ -493,11 +625,13 @@ describe("activity-only mode", () => {
       type: "COMPLETED_WORKOUT",
       referenceId: "w1",
       payload: { id: "w1", timestamp: 1000, exercises: [], duration: 100 },
+      ownerUserId: TEST_USER_ID,
     });
     useSyncQueueStore.getState().enqueue({
       type: "EXERCISE_DATA",
       referenceId: "ex-1",
       payload: { exerciseId: "ex-1", skill: "SWR1" },
+      ownerUserId: TEST_USER_ID,
     });
 
     await processQueue();
@@ -512,16 +646,19 @@ describe("activity-only mode", () => {
       type: "EXERCISE_DATA",
       referenceId: "ex-1",
       payload: { exerciseId: "ex-1", skill: "SWR1" },
+      ownerUserId: TEST_USER_ID,
     });
     useSyncQueueStore.getState().enqueue({
       type: "EXERCISE_DATA",
       referenceId: "ex-2",
       payload: { exerciseId: "ex-2", skill: "SWR1" },
+      ownerUserId: TEST_USER_ID,
     });
     useSyncQueueStore.getState().enqueue({
       type: "COMPLETED_WORKOUT",
       referenceId: "w1",
       payload: { id: "w1", timestamp: 1000, exercises: [], duration: 100 },
+      ownerUserId: TEST_USER_ID,
     });
 
     await processQueue();
@@ -538,6 +675,7 @@ describe("processQueue", () => {
       type: "COMPLETED_WORKOUT",
       referenceId: "w1",
       payload: { id: "w1", timestamp: 1000, exercises: [], duration: 100 },
+      ownerUserId: TEST_USER_ID,
     });
 
     await processQueue();
@@ -551,11 +689,13 @@ describe("processQueue", () => {
       type: "COMPLETED_WORKOUT",
       referenceId: "w1",
       payload: { id: "w1", timestamp: 1000, exercises: [], duration: 100 },
+      ownerUserId: TEST_USER_ID,
     });
     useSyncQueueStore.getState().enqueue({
       type: "COMPLETED_WORKOUT",
       referenceId: "w2",
       payload: { id: "w2", timestamp: 2000, exercises: [], duration: 200 },
+      ownerUserId: TEST_USER_ID,
     });
 
     await processQueue();
@@ -573,11 +713,191 @@ describe("processQueue", () => {
       type: "COMPLETED_WORKOUT",
       referenceId: "w1",
       payload: { id: "w1", timestamp: 1000, exercises: [], duration: 100 },
+      ownerUserId: TEST_USER_ID,
     });
 
     await Promise.all([processQueue(), processQueue()]);
 
     // Both should complete without error; only one processes items
+    expect(useSyncQueueStore.getState().queue).toHaveLength(0);
+  });
+});
+
+describe("processQueue: item owner", () => {
+  const workoutPayload = {
+    id: "w1",
+    timestamp: 1000,
+    exercises: [],
+    duration: 100,
+  };
+
+  it("does not upload an item of A while B is logged in", async () => {
+    useSyncQueueStore.getState().enqueue({
+      type: "COMPLETED_WORKOUT",
+      referenceId: "w1",
+      payload: workoutPayload,
+      ownerUserId: "user-a",
+    });
+
+    useAuthStore.getState().setAuth({ userId: "user-b" });
+    await processQueue();
+
+    expect(mockUpsert).not.toHaveBeenCalled();
+    expect(useSyncQueueStore.getState().queue).toHaveLength(1);
+  });
+
+  it("uploads an item of A after A logs in", async () => {
+    useSyncQueueStore.getState().enqueue({
+      type: "COMPLETED_WORKOUT",
+      referenceId: "w1",
+      payload: workoutPayload,
+      ownerUserId: "user-a",
+    });
+
+    useAuthStore.getState().setAuth({ userId: "user-a" });
+    await processQueue();
+
+    expect(mockUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({ user_id: "user-a" }),
+      expect.any(Object),
+    );
+    expect(useSyncQueueStore.getState().queue).toHaveLength(0);
+  });
+
+  it("claims an unowned item for the first user", async () => {
+    useSyncQueueStore.getState().enqueue({
+      type: "COMPLETED_WORKOUT",
+      referenceId: "w1",
+      payload: workoutPayload,
+      ownerUserId: null,
+    });
+    mockUpsert.mockResolvedValueOnce({ error: { message: "offline" } });
+
+    useAuthStore.getState().setAuth({ userId: "user-a" });
+    await processQueue();
+
+    expect(useSyncQueueStore.getState().queue[0].ownerUserId).toBe("user-a");
+  });
+
+  it("uploads an unowned item under the first user", async () => {
+    useSyncQueueStore.getState().enqueue({
+      type: "COMPLETED_WORKOUT",
+      referenceId: "w1",
+      payload: workoutPayload,
+      ownerUserId: null,
+    });
+
+    useAuthStore.getState().setAuth({ userId: "user-a" });
+    await processQueue();
+
+    expect(mockUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({ user_id: "user-a" }),
+      expect.any(Object),
+    );
+    expect(useSyncQueueStore.getState().queue).toHaveLength(0);
+  });
+
+  it("keeps a claimed item with its first user", async () => {
+    useSyncQueueStore.getState().enqueue({
+      type: "COMPLETED_WORKOUT",
+      referenceId: "w1",
+      payload: workoutPayload,
+      ownerUserId: null,
+    });
+    mockUpsert.mockResolvedValueOnce({ error: { message: "offline" } });
+
+    useAuthStore.getState().setAuth({ userId: "user-a" });
+    await processQueue();
+    useAuthStore.getState().setAuth({ userId: "user-b" });
+    await processQueue();
+
+    expect(useSyncQueueStore.getState().queue[0].ownerUserId).toBe("user-a");
+    expect(mockUpsert).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops the loop when the auth user changes during an upload", async () => {
+    useAuthStore.getState().setAuth({ userId: "user-a" });
+    useSyncQueueStore.getState().enqueue({
+      type: "COMPLETED_WORKOUT",
+      referenceId: "w1",
+      payload: workoutPayload,
+      ownerUserId: "user-a",
+    });
+    useSyncQueueStore.getState().enqueue({
+      type: "COMPLETED_WORKOUT",
+      referenceId: "w2",
+      payload: { ...workoutPayload, id: "w2" },
+      ownerUserId: "user-a",
+    });
+
+    let finishUpload: (value: { error: null }) => void = () => undefined;
+    mockUpsert.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishUpload = resolve;
+      }),
+    );
+
+    const run = processQueue();
+    useAuthStore.getState().setAuth({ userId: "user-b" });
+    finishUpload({ error: null });
+    await run;
+
+    expect(mockUpsert).toHaveBeenCalledTimes(1);
+    expect(useSyncQueueStore.getState().queue).toHaveLength(1);
+    expect(useSyncQueueStore.getState().queue[0].referenceId).toBe("w2");
+  });
+
+  it("keeps the run of the new user exclusive when the run of the old user finishes late", async () => {
+    let finishUploadA: (value: { error: null }) => void = () => undefined;
+    let finishUploadB: (value: { error: null }) => void = () => undefined;
+    mockUpsert
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          finishUploadA = resolve;
+        }),
+      )
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          finishUploadB = resolve;
+        }),
+      );
+
+    useAuthStore.getState().setAuth({ userId: "user-a" });
+    useSyncQueueStore.getState().enqueue({
+      type: "COMPLETED_WORKOUT",
+      referenceId: "wA",
+      payload: { ...workoutPayload, id: "wA" },
+      ownerUserId: "user-a",
+    });
+    const runA = processQueue();
+
+    // A user switch restarts the SyncManager, which resets the flag
+    useAuthStore.getState().setAuth({ userId: "user-b" });
+    resetProcessingFlag();
+    useSyncQueueStore.getState().enqueue({
+      type: "COMPLETED_WORKOUT",
+      referenceId: "wB1",
+      payload: { ...workoutPayload, id: "wB1" },
+      ownerUserId: "user-b",
+    });
+    useSyncQueueStore.getState().enqueue({
+      type: "COMPLETED_WORKOUT",
+      referenceId: "wB2",
+      payload: { ...workoutPayload, id: "wB2" },
+      ownerUserId: "user-b",
+    });
+    const runB = processQueue();
+
+    finishUploadA({ error: null });
+    await runA;
+    await processQueue();
+
+    expect(mockUpsert).toHaveBeenCalledTimes(2);
+
+    finishUploadB({ error: null });
+    await runB;
+
+    expect(mockUpsert).toHaveBeenCalledTimes(3);
     expect(useSyncQueueStore.getState().queue).toHaveLength(0);
   });
 });
@@ -592,6 +912,7 @@ describe("processQueue: retry of failed items", () => {
       type: "COMPLETED_WORKOUT",
       referenceId: "w1",
       payload: { id: "w1", timestamp: 1000, exercises: [], duration: 100 },
+      ownerUserId: TEST_USER_ID,
     });
 
     await processQueue();
@@ -616,11 +937,13 @@ describe("processQueue: retry of failed items", () => {
       type: "COMPLETED_WORKOUT",
       referenceId: "w1",
       payload: { id: "w1", timestamp: 1000, exercises: [], duration: 100 },
+      ownerUserId: TEST_USER_ID,
     });
     useSyncQueueStore.getState().enqueue({
       type: "COMPLETED_WORKOUT",
       referenceId: "w2",
       payload: { id: "w2", timestamp: 2000, exercises: [], duration: 200 },
+      ownerUserId: TEST_USER_ID,
     });
 
     await processQueue();

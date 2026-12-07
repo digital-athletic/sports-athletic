@@ -1,5 +1,4 @@
 import { Alert } from "@/common/Alert";
-import { SharedConstants } from "@/constants/sharedConstants";
 import {
   CardioTypes,
   FocusType,
@@ -8,15 +7,19 @@ import {
 } from "@/constants/workoutConstants";
 import { getAllExercises } from "@/data/exerciseRegistry";
 import { getAllSkillTrees } from "@/data/skillTreeRegistry";
-import { isGeneratorError } from "@/features/training/generators/GeneratorError";
 import { buildGeneratorErrorMessage } from "@/features/training/generators/generatorErrorUtils";
-import TrainingGenerator from "@/features/training/generators/TrainingGenerator";
 import { useTrainingAlerts } from "@/features/training/hooks/useTrainingAlerts";
+import type { ExerciseProgressSourceType } from "@/features/training/models/ExerciseProgress";
+import { isGeneratorError } from "@/features/training/models/GeneratorError";
 import { TrainingType } from "@/features/training/models/Training";
 import { type TrainingDayType } from "@/features/training/models/TrainingDay";
 import { useTrainingStore } from "@/features/training/trainingStore";
-import { shouldShowPainAlert } from "@/features/training/utils/painUtils";
+import { generateTrainingSetList } from "@/features/training/hooks/trainingSetList";
+import { maintainBranchLevels } from "@/features/training/utils/branchMaintenance";
+import { getUserLevel } from "@/features/training/utils/workoutUtils";
+import { daysSinceLastTraining } from "@/features/training/utils/trainingGapUtils";
 import { toUserExerciseDataList } from "@/schemas/generator.schema";
+import { useNavigationLock } from "@/hooks/useNavigationLock";
 import { type UserType, parseUserType } from "@/schemas/user.schema";
 import { Logger } from "@/services/Logger";
 import { useAuthStore } from "@/store/authStore";
@@ -26,7 +29,6 @@ import { usePlacesStore } from "@/store/placesStore";
 import { useTrainingScheduleStore } from "@/store/trainingScheduleStore";
 import { useUserProfileStore } from "@/store/userProfileStore";
 import { useUserWorkoutStore } from "@/store/userWorkoutStore";
-import { formatDateToISO, ISODateToDate } from "@/utils/date";
 import { parseBooleanParam, parseIntParam } from "@/utils/router";
 import { useRouter } from "expo-router";
 import { type TFunction } from "i18next";
@@ -37,7 +39,6 @@ export type TrainingGenerationParams = {
   type: TrainingType;
   weekday?: string;
   sectionIndex?: string;
-  originPath?: string;
   sectionType?: SectionTypes;
   sectionCardioType?: CardioTypes;
   trainingFocus?: FocusType;
@@ -49,7 +50,7 @@ export type TrainingGenerationParams = {
 export const checksSoreness = (type: TrainingType) =>
   type === "PLAN" || type === "TEST_WORKOUT";
 
-type GenerationContext = {
+export type GenerationContext = {
   trainingDays: TrainingDayType[];
   places: ReturnType<typeof usePlacesStore.getState>["places"];
   workoutsList: ReturnType<
@@ -62,12 +63,13 @@ type GenerationContext = {
   trainingPlan: ReturnType<typeof useUserWorkoutStore.getState>["trainingPlan"];
   exercises: ReturnType<typeof getAllExercises>;
   skillTrees: ReturnType<typeof getAllSkillTrees>;
-  exerciseData: ReturnType<
-    typeof useExerciseProgressStore.getState
-  >["exerciseData"];
+  storedProgress: ExerciseProgressSourceType;
   branchData: ReturnType<
     typeof useExerciseProgressStore.getState
   >["branchData"];
+  setBranchData: ReturnType<
+    typeof useExerciseProgressStore.getState
+  >["setBranchData"];
   clearTraining: ReturnType<typeof useTrainingStore.getState>["clearTraining"];
   setExerciseList: ReturnType<
     typeof useTrainingStore.getState
@@ -78,7 +80,7 @@ type GenerationContext = {
   >["setActiveTraining"];
 };
 
-function resolveSelectedPlace(
+export function resolveSelectedPlace(
   trainingType: TrainingType,
   fallbackPlace: PlaceType,
   weekdayNumber: number | undefined,
@@ -113,7 +115,7 @@ function resolveUser(
   return baseUser;
 }
 
-function buildUser(
+export function buildUser(
   params: TrainingGenerationParams,
   ctx: GenerationContext,
 ): UserType {
@@ -128,26 +130,37 @@ function buildUser(
   return resolveUser(baseUser, params.test, params.user);
 }
 
-function calculateDaysSinceLastWorkout(
+export function calculateDaysSinceLastWorkout(
   trainingType: TrainingType,
-  workoutsList: ReturnType<
-    typeof useCompletedWorkoutsStore.getState
-  >["workoutsList"],
+  ctx: GenerationContext,
 ): number {
-  if (trainingType !== "PLAN" || !workoutsList || workoutsList.length === 0) {
+  if (trainingType !== "PLAN" || !ctx.trainingPlan) {
     return 0;
   }
-
-  const lastWorkout = workoutsList[workoutsList.length - 1];
-  const lastDate = ISODateToDate(
-    formatDateToISO(new Date(lastWorkout.timestamp)),
+  return daysSinceLastTraining(
+    ctx.workoutsList.map((workout) => workout.timestamp),
+    ctx.trainingPlan,
+    new Date(),
   );
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+}
 
-  return Math.round(
-    (today.getTime() - lastDate.getTime()) / SharedConstants.TIME_IN_MS.DAY,
-  );
+/** Reconciles and decays the stored branch levels once per generation and persists the result. */
+function maintainStoredBranchLevels(
+  user: UserType,
+  ctx: GenerationContext,
+): GenerationContext["branchData"] {
+  const timestamps = ctx.workoutsList.map((workout) => workout.timestamp);
+  const branchData = maintainBranchLevels({
+    branchData: ctx.branchData,
+    branches: Object.assign({}, ...Object.values(ctx.skillTrees)),
+    fitnessLevel: getUserLevel(user),
+    lastSessionAt: timestamps.length > 0 ? Math.max(...timestamps) : null,
+    now: Date.now(),
+  });
+  if (branchData !== ctx.branchData) {
+    ctx.setBranchData(branchData);
+  }
+  return branchData;
 }
 
 type GeneratedTrainingMeta = {
@@ -163,9 +176,7 @@ function saveGeneratedTraining(
   params: TrainingGenerationParams,
   ctx: GenerationContext,
 ) {
-  // Stale session state from a killed workout must not leak into the new
-  // session. clearTraining preserves `selection`, so the user's training
-  // selection is unaffected.
+  // Stale session state from a killed workout must not leak into the new session.
   ctx.clearTraining();
   const exerciseList = toUserExerciseDataList(generatedList);
   ctx.setExerciseList(exerciseList);
@@ -198,28 +209,26 @@ function generateExerciseList(
   const equipment = ctx.places[selectedPlace]?.equipment ?? [];
   const user = buildUser(params, ctx);
 
-  const daysSinceLastWorkout = calculateDaysSinceLastWorkout(
-    trainingType,
-    ctx.workoutsList,
-  );
+  const daysSinceLastWorkout = calculateDaysSinceLastWorkout(trainingType, ctx);
   const sectionIndex = parseIntParam(params.sectionIndex);
+  const branchData = maintainStoredBranchLevels(user, ctx);
 
-  const tg = new TrainingGenerator();
-  const generatedList = tg.generateTraining(
-    trainingType,
+  const request = {
+    type: trainingType,
     user,
-    selectedPlace,
-    ctx.exercises,
-    ctx.skillTrees,
-    weekdayNumber ?? 0,
+    place: selectedPlace,
+    exercises: ctx.exercises,
+    skillTrees: ctx.skillTrees,
+    weekday: weekdayNumber ?? 0,
     equipment,
-    sectionIndex,
+    givenSection: sectionIndex,
     daysSinceLastWorkout,
-    { exerciseData: ctx.exerciseData, branchData: ctx.branchData },
-  );
+    userExerciseData: { ...ctx.storedProgress, branchData },
+  };
+  const setList = generateTrainingSetList(() => Math.random(), request);
 
   return saveGeneratedTraining(
-    generatedList,
+    setList,
     { trainingType, sectionIndex, weekdayNumber, equipment },
     params,
     ctx,
@@ -241,10 +250,11 @@ function showGenerationError(e: unknown, t: TFunction, onDismiss: () => void) {
   ]);
 }
 
-function useGenerationContext(): GenerationContext {
+export function useGenerationContext(): GenerationContext {
   const skillTrees = getAllSkillTrees();
   const exercises = getAllExercises();
-  const { branchData, exerciseData } = useExerciseProgressStore();
+  const { branchData, exerciseProgress, exerciseData, setBranchData } =
+    useExerciseProgressStore();
   const { trainingDays } = useTrainingScheduleStore();
   const { places } = usePlacesStore();
   const { workoutsList } = useCompletedWorkoutsStore();
@@ -265,8 +275,9 @@ function useGenerationContext(): GenerationContext {
     trainingPlan,
     exercises,
     skillTrees,
-    exerciseData,
+    storedProgress: { exerciseProgress, exerciseData },
     branchData,
+    setBranchData,
     clearTraining,
     setExerciseList,
     setEquipment,
@@ -284,36 +295,35 @@ export function useTrainingGeneration(params: TrainingGenerationParams) {
   const [generating, setGenerating] = useState(false);
   const router = useRouter();
   const { t } = useTranslation();
-  const { showPainAlert } = useTrainingAlerts();
+  const { maybeShowPainAlert } = useTrainingAlerts();
   const context = useGenerationContext();
+  const { runLocked, release } = useNavigationLock();
 
   const generateTraining = (place: PlaceType) => {
-    setGenerating(true);
+    runLocked(() => {
+      setGenerating(true);
 
-    try {
-      const exerciseList = generateExerciseList(place, params, context);
+      try {
+        const exerciseList = generateExerciseList(place, params, context);
 
-      const startTraining = () => {
-        router.navigate({
-          pathname: "/training/training-overview",
-          params: { ...params, place },
+        const startTraining = () => {
+          router.navigate({
+            pathname: "/training/training-overview",
+            params: { ...params, place },
+          });
+          setGenerating(false);
+        };
+
+        const { tags } = context.workoutData;
+        maybeShowPainAlert(params.type, exerciseList, tags, startTraining);
+      } catch (e) {
+        showGenerationError(e, t, () => {
+          setGenerating(false);
+          release();
+          router.replace("/(tabs)/(home)");
         });
-        setGenerating(false);
-      };
-
-      if (
-        shouldShowPainAlert(params.type, exerciseList, context.workoutData.tags)
-      ) {
-        showPainAlert(startTraining);
-      } else {
-        startTraining();
       }
-    } catch (e) {
-      showGenerationError(e, t, () => {
-        setGenerating(false);
-        router.replace("/(tabs)/(home)");
-      });
-    }
+    });
   };
 
   return { generating, generateTraining };

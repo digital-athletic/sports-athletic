@@ -36,8 +36,8 @@ export type Manifest = {
 };
 
 /** One manifest per Zenodo instance, named after its host. */
-export const manifestPath = (assetsDir: string, zenodoHost: string): string =>
-  `${assetsDir}/manifest.${zenodoHost}.json`;
+export const manifestPath = (dir: string, zenodoHost: string): string =>
+  `${dir}/manifest.${zenodoHost}.json`;
 
 export function loadManifest(path: string, zenodoUrl: string): Manifest {
   if (!existsSync(path)) return { zenodoUrl, exercises: {} };

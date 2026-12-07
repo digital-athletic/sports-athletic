@@ -1,16 +1,16 @@
 /**
  * Copies the exercise videos (and their pictures) from the public Supabase
  * buckets to Zenodo, one Zenodo record per exercise, and tracks the Zenodo
- * records in assets/manifest.<zenodo host>.json. A one-time copy: exercises
+ * records in media-library/manifest.<zenodo host>.json. A one-time copy: exercises
  * already published on Zenodo are skipped. Safe to stop and rerun at any time.
  *
- * Usage (in the assets container or package, see assets/README.md):
+ * Usage (in the media-library container or package, see media-library/README.md):
  *   pnpm mirror:supabase-to-zenodo --env .env.sandbox.zenodo.org --dry-run
  *   pnpm mirror:supabase-to-zenodo --env .env.sandbox.zenodo.org --limit 3
  *   pnpm mirror:supabase-to-zenodo --env .env.zenodo.org --yes
  *
  * Options:
- *   --env <path>         Env file to load, relative to assets/ (default .env)
+ *   --env <path>         Env file to load, relative to media-library/ (default .env)
  *   --dry-run            Only print what would happen; no downloads, no Zenodo calls
  *   --limit <n>          Handle at most n exercises that are not published yet
  *   --only <id,id,...>   Handle only these exercise ids
@@ -60,7 +60,7 @@ import {
 } from "./lib/zenodo.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const ASSETS_DIR = join(ROOT, "assets");
+const MEDIA_LIBRARY_DIR = join(ROOT, "media-library");
 const EXERCISES_JSON = join(
   ROOT,
   "athlete-mobile/assets/data/generator/Exercises.json",
@@ -206,11 +206,11 @@ async function dryRun(
 
 async function main(): Promise<void> {
   const cli = parseCli();
-  const envFile = join(ASSETS_DIR, cli.envFile ?? ".env");
+  const envFile = join(MEDIA_LIBRARY_DIR, cli.envFile ?? ".env");
   if (existsSync(envFile)) process.loadEnvFile(envFile);
   else if (cli.envFile) throw new Error(`Env file ${envFile} not found`);
   const config = JSON.parse(
-    readFileSync(join(ASSETS_DIR, "zenodo.config.json"), "utf8"),
+    readFileSync(join(MEDIA_LIBRARY_DIR, "zenodo.config.json"), "utf8"),
   ) as MirrorConfig;
   const supabaseUrl = requireEnv("SUPABASE_URL");
   const instance = parseZenodoUrl(requireEnv("ZENODO_URL"));
@@ -220,7 +220,7 @@ async function main(): Promise<void> {
   console.log(`Supabase: ${supabaseUrl}`);
   console.log(`Zenodo:   ${instance.url}${cli.dryRun ? " (dry run)" : ""}`);
 
-  const path = manifestPath(ASSETS_DIR, instance.host);
+  const path = manifestPath(MEDIA_LIBRARY_DIR, instance.host);
   const manifest = loadManifest(path, instance.url);
   const exercises = parseExercises(
     JSON.parse(readFileSync(EXERCISES_JSON, "utf8")),

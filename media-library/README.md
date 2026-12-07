@@ -1,12 +1,11 @@
-# Open media assets on Zenodo
+# Sports Athletic media library
 
-The exercise videos and pictures of Sports Athletic are published on
-[Zenodo](https://zenodo.org) under CC BY-SA 4.0, one Zenodo record per
-exercise, as a public, citable archive.
+The media library is the collection of exercise videos and pictures of
+Sports Athletic, published as open media assets under CC BY-SA 4.0.
 
-This folder is the `assets` pnpm package (not to be confused
-with the app folder `athlete-mobile/assets/`). It holds the mirror script
-that copies the files to Zenodo and the manifest that tracks them.
+This folder is the `media-library` pnpm package. It contains no app code
+and no code library: it holds the scripts that publish the media files
+and the manifest that tracks where each file is published.
 
 | File                               | Purpose                                                                                                                                                                   |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -18,6 +17,9 @@ that copies the files to Zenodo and the manifest that tracks them.
 | `Dockerfile`                       | Runtime for the script (`node:24.22.1`, like the apps).                                                                                                                   |
 
 ## Where the files live: transition from Supabase to Zenodo
+
+The media files are published on [Zenodo](https://zenodo.org), one Zenodo
+record per exercise, as a public, citable archive.
 
 Today all exercise videos and pictures live in Supabase Storage, and the
 app loads them from there. The move to Zenodo happens in two phases:
@@ -69,24 +71,25 @@ owner or curator of the Zenodo community.
 
 ## Running it
 
-The script runs in the `assets` container (`assets/Dockerfile`), which has
-the same Node version as the apps (`node:24.22.1`). Node type stripping
-runs the TypeScript directly. The service has the `tools` profile, so
-`docker compose up` does not start it:
+The script runs in the `media-library` container
+(`media-library/Dockerfile`), which has the same Node version as the apps
+(`node:24.22.1`). Node type stripping runs the TypeScript directly. The
+service has the `tools` profile, so `docker compose up` does not start it:
 
 ```bash
-docker compose build assets
-docker compose run --rm assets pnpm install --frozen-lockfile  # once
-docker compose run --rm assets pnpm test
-docker compose run --rm assets pnpm type-check
-docker compose run --rm assets pnpm mirror:supabase-to-zenodo --env .env.sandbox.zenodo.org --dry-run
+docker compose build media-library
+docker compose run --rm media-library pnpm install --frozen-lockfile  # once
+docker compose run --rm media-library pnpm test
+docker compose run --rm media-library pnpm type-check
+docker compose run --rm media-library pnpm mirror:supabase-to-zenodo --env .env.sandbox.zenodo.org --dry-run
 ```
 
 The repo is mounted at `/workspace` and the container starts in
-`/workspace/assets`, so the env files and the manifest are read and
+`/workspace/media-library`, so the env files and the manifest are read and
 written in your working copy. The commands below are shown without the
-`docker compose run --rm assets` prefix. A full run takes 2–3 hours; start
-it in `tmux` or `screen`, or simply run it again after an interruption.
+`docker compose run --rm media-library` prefix. A full run takes 2–3
+hours; start it in `tmux` or `screen`, or simply run it again after an
+interruption.
 
 ### Env files
 

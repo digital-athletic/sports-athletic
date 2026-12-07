@@ -7,7 +7,7 @@ RUN corepack enable
 
 # Pre-create the named-volume mount points owned by node
 RUN mkdir -p /workspace/.pnpm-store \
-             /workspace/assets/node_modules && \
+             /workspace/media-library/node_modules && \
     chown -R node:node /workspace
 
 USER node

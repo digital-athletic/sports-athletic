@@ -17,5 +17,5 @@ node_modules/
 *.pem
 
 # Zenodo sandbox mirror state (sandbox data is wiped regularly)
-assets/manifest.sandbox.zenodo.org.json
-assets/*.tmp
+media-library/manifest.sandbox.zenodo.org.json
+media-library/*.tmp

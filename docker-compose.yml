@@ -57,17 +57,17 @@ services:
     stdin_open: true
     tty: true
 
-  # Tooling for the open media assets (Zenodo mirror), see assets/README.md.
-  # Not started by `docker compose up`; use `docker compose run --rm assets …`.
-  assets:
-    build: ./assets
-    working_dir: /workspace/assets
+  # Tooling for the media library (Zenodo mirror), see media-library/README.md.
+  # Not started by `docker compose up`; use `docker compose run --rm media-library …`.
+  media-library:
+    build: ./media-library
+    working_dir: /workspace/media-library
     user: node
     profiles: [tools]
     volumes:
       - ./:/workspace
       - pnpm_store:/workspace/.pnpm-store
-      - assets_node_modules:/workspace/assets/node_modules
+      - media_library_node_modules:/workspace/media-library/node_modules
     stdin_open: true
     tty: true
 
@@ -82,7 +82,7 @@ volumes:
   pnpm_store:
   athlete_mobile_node_modules:
   web_trainer_node_modules:
-  assets_node_modules:
+  media_library_node_modules:
 
 networks:
   default:

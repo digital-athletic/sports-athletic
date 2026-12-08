@@ -64,9 +64,9 @@ the run.
 ### Zenodo community
 
 A Zenodo community is a collection page on Zenodo that groups Zenodo
-records, here `sports-athletic` (in the Zenodo sandbox:
-https://sandbox.zenodo.org/communities/sports-athletic; not yet created on
-zenodo.org). It has nothing to do with the open source community around
+records, here `sports-athletic`: https://zenodo.org/communities/sports-athletic
+(in the Zenodo sandbox:
+https://sandbox.zenodo.org/communities/sports-athletic). It has nothing to do with the open source community around
 this repo.
 
 If the env file sets `ZENODO_COMMUNITY`, publishing gives the Zenodo
@@ -145,6 +145,7 @@ everything.
 
 ```bash
 pnpm mirror:supabase-to-zenodo --env .env.zenodo.org --dry-run
+pnpm mirror:supabase-to-zenodo --env .env.zenodo.org --yes --limit 1
 pnpm mirror:supabase-to-zenodo --env .env.zenodo.org --yes --limit 5
 pnpm mirror:supabase-to-zenodo --env .env.zenodo.org --yes            # the rest, 2–3 hours
 ```

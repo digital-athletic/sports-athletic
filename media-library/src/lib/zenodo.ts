@@ -53,6 +53,10 @@ export type DepositionMetadata = {
 /** A Zenodo community submission request. */
 type CommunityRequest = { id: string; status: string; type?: string };
 
+/** A request that is still open or accepted: not declined, cancelled or expired. */
+const isLive = (request: CommunityRequest): boolean =>
+  !["declined", "cancelled", "expired"].includes(request.status);
+
 export type ZenodoClient = ReturnType<typeof createZenodoClient>;
 
 /** Zenodo reports checksums either as `md5:<hex>` or as plain hex. */
@@ -78,15 +82,21 @@ export function createZenodoClient(http: HttpClient, apiUrl: string) {
   const get = (id: number) => http.json<Deposition>(`${depositions}/${id}`);
 
   /**
-   * The Zenodo draft record's open Zenodo community request, if any.
+   * The Zenodo draft record's live Zenodo community request, if any.
    * Zenodo answers `GET .../draft/review` with 500 once a request exists,
-   * so on a server error the request is looked up in the request search.
+   * so that call is not retried, and on a server error the request is
+   * looked up in the request search. A declined, cancelled or expired
+   * request counts as none, so the caller creates a new one.
    */
   async function findCommunityRequest(
     id: number,
   ): Promise<CommunityRequest | undefined> {
     try {
-      return await http.json<CommunityRequest>(`${records}/${id}/draft/review`);
+      const request = await http.json<CommunityRequest>(
+        `${records}/${id}/draft/review`,
+        { retryServerErrors: false },
+      );
+      return isLive(request) ? request : undefined;
     } catch (error: unknown) {
       if (!(error instanceof HttpError)) throw error;
       if (error.status === 404) return undefined;
@@ -96,9 +106,7 @@ export function createZenodoClient(http: HttpClient, apiUrl: string) {
       `${apiUrl}/requests?q=${encodeURIComponent(`topic.record:${id}`)}`,
     );
     return result.hits.hits.find(
-      (request) =>
-        request.type === "community-submission" &&
-        !["declined", "cancelled", "expired"].includes(request.status),
+      (request) => request.type === "community-submission" && isLive(request),
     );
   }
 
@@ -118,6 +126,8 @@ export function createZenodoClient(http: HttpClient, apiUrl: string) {
         method: "PUT",
         headers: { "Content-Type": "application/octet-stream" },
         body: await openAsBlob(path),
+        // Safe to send twice: the upload replaces a file of the same name.
+        retryServerErrors: true,
       });
     },
 

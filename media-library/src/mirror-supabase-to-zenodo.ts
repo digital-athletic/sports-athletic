@@ -130,9 +130,16 @@ async function mirrorExercise(
 
   let entry = ctx.manifest.exercises[exercise.id];
   if (!entry) {
-    const created = await ctx.zenodo.create(
-      buildMetadata(exercise, ctx.config),
-    );
+    const created = await ctx.zenodo
+      .create(buildMetadata(exercise, ctx.config))
+      .catch((error: unknown) => {
+        // Not retried: Zenodo may have created the draft record anyway.
+        throw new Error(
+          "Creating the Zenodo draft record failed. If Zenodo created it " +
+            "anyway, delete it on the Zenodo website before rerunning.",
+          { cause: error },
+        );
+      });
     entry = { depositionId: created.id, state: "draft", files: [] };
     ctx.manifest.exercises[exercise.id] = entry;
     ctx.save();
@@ -281,5 +288,8 @@ async function main(): Promise<void> {
 
 main().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : error);
+  if (error instanceof Error && error.cause instanceof Error) {
+    console.error(`Cause: ${error.cause.message}`);
+  }
   process.exitCode = 1;
 });

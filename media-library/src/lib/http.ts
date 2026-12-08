@@ -3,14 +3,24 @@
  *
  * Zenodo allows 100 requests per minute and 5,000 per hour for a logged-in
  * user, so every request waits for its slot (`minIntervalMs` apart). Rate
- * limit answers (429) and server errors (5xx) are retried with backoff;
- * any other error status throws an `HttpError`.
+ * limit answers (429) are always retried with backoff, because the server
+ * rejected the request without running it. Server errors (5xx) and network
+ * errors are retried only for requests that are safe to send twice: by
+ * default GET and HEAD. A POST that timed out may still have run, and
+ * sending it again could create a second Zenodo draft record. Any other
+ * error status throws an `HttpError`.
  */
 
 export type RequestOptions = {
   method?: string;
   headers?: Record<string, string>;
   body?: string | Blob;
+  /**
+   * Retry server and network errors. Defaults to true for GET and HEAD,
+   * false otherwise. Set it for a request that is safe to send twice, such
+   * as a PUT that replaces a file.
+   */
+  retryServerErrors?: boolean;
 };
 
 export type HttpClient = {
@@ -56,24 +66,29 @@ export function createHttpClient(config: {
     url: string,
     options: RequestOptions = {},
   ): Promise<Response> {
+    const method = options.method ?? "GET";
+    const retryServerErrors =
+      options.retryServerErrors ?? (method === "GET" || method === "HEAD");
     for (let attempt = 0; ; attempt++) {
       await waitForSlot();
       let response: Response;
       try {
         response = await fetch(url, {
-          method: options.method ?? "GET",
+          method,
           headers: { ...config.headers, ...options.headers },
           body: options.body,
         });
       } catch (error: unknown) {
-        if (attempt >= config.maxRetries) throw error;
+        if (!retryServerErrors || attempt >= config.maxRetries) throw error;
         await sleep(backoffMs(attempt));
         continue;
       }
       if (response.ok) return response;
 
       const body = await response.text();
-      const retryable = response.status === 429 || response.status >= 500;
+      const retryable =
+        response.status === 429 ||
+        (retryServerErrors && response.status >= 500);
       if (!retryable || attempt >= config.maxRetries) {
         throw new HttpError(response.status, url, body);
       }

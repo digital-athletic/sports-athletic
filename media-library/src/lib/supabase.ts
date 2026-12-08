@@ -24,7 +24,9 @@ export const publicUrl = (
 
 /**
  * Downloads a public file into `dir` and hashes it on the way. Returns
- * undefined if the bucket lacks it (Supabase answers 400 or 404).
+ * undefined if the bucket lacks it (Supabase answers 400 or 404). Any
+ * other error throws, so a rate limit or an auth error stops the run
+ * instead of publishing a Zenodo record without the file.
  */
 export async function downloadFile(
   http: HttpClient,
@@ -37,7 +39,12 @@ export async function downloadFile(
   try {
     response = await http.request(publicUrl(supabaseUrl, bucket, name));
   } catch (error: unknown) {
-    if (error instanceof HttpError && error.status < 500) return undefined;
+    if (
+      error instanceof HttpError &&
+      (error.status === 400 || error.status === 404)
+    ) {
+      return undefined;
+    }
     throw error;
   }
   if (!response.body) throw new Error(`Empty response for ${bucket}/${name}`);

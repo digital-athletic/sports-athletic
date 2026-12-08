@@ -53,8 +53,13 @@ The script saves the manifest right after creating a Zenodo draft record
 and after publishing it, so you can stop it (Ctrl+C) or let it fail and
 simply run it again. Only a stop in the moment between creating a Zenodo
 draft record and saving the manifest leaves an empty Zenodo draft record
-behind; delete it on the Zenodo website (it is not public). Files in the
-Supabase buckets that no exercise references are not copied.
+behind; delete it on the Zenodo website (it is not public). The same holds
+when Zenodo answers the create request with a server error: the script
+does not retry it, because Zenodo may have created the draft anyway, and
+it tells you to check. Files in the Supabase buckets that no exercise
+references are not copied. A Supabase file only counts as missing when
+Supabase answers 400 or 404; any other error, such as a rate limit, stops
+the run.
 
 ### Zenodo community
 

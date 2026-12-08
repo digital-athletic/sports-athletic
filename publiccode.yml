@@ -4,7 +4,9 @@ publiccodeYmlVersion: "0.4"
 
 name: Sports Athletic
 url: https://github.com/digital-athletic/sports-athletic
-logo: athlete-mobile/assets/img/logos/SA_dark.png
+softwareVersion: "0.0.1"
+releaseDate: "2026-10-17"
+logo: logo.png
 
 platforms:
   - android

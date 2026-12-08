@@ -22,10 +22,6 @@ export const publicUrl = (
 ): string =>
   `${supabaseUrl}/storage/v1/object/public/${bucket}/${encodeURIComponent(name)}`;
 
-/** Strips the quotes and weak prefix from an HTTP ETag. */
-export const normalizeEtag = (etag: string): string =>
-  etag.replace(/^W\//, "").replaceAll('"', "");
-
 /**
  * Downloads a public file into `dir` and hashes it on the way. Returns
  * undefined if the bucket lacks it (Supabase answers 400 or 404).
@@ -64,7 +60,6 @@ export async function downloadFile(
     bucket,
     name,
     size,
-    supabaseEtag: normalizeEtag(response.headers.get("etag") ?? ""),
     md5: md5.digest("hex"),
     sha256: sha256.digest("hex"),
   };

@@ -10,7 +10,7 @@ and the manifest that tracks where each file is published.
 | File                               | Purpose                                                                                                                                                                   |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/`                             | The mirror from Supabase Storage to Zenodo (`pnpm mirror:supabase-to-zenodo`).                                                                                            |
-| `manifest.zenodo.org.json`         | Which Zenodo record on zenodo.org holds which exercise's files, with DOI, MD5, SHA-256 and the Supabase ETag at upload time. Created by the first run against zenodo.org. |
+| `manifest.zenodo.org.json`         | Which Zenodo record on zenodo.org holds which exercise's files, with DOI, MD5 and SHA-256. Created by the first run against zenodo.org.                                  |
 | `manifest.sandbox.zenodo.org.json` | The same for the Zenodo sandbox (sandbox.zenodo.org). Git-ignored.                                                                                                        |
 | `zenodo.config.json`               | Creators, license, language and the description footer for every Zenodo record.                                                                                           |
 | `.env.default`                     | Template for one env file per Zenodo instance (`.env.sandbox.zenodo.org`, `.env.zenodo.org`, both git-ignored).                                                           |
@@ -93,9 +93,9 @@ interruption.
 
 ### Env files
 
-The script needs no Supabase key: it reads file size and ETag with HEAD
-requests on the public Supabase bucket URLs and downloads through the same
-URLs, like the app. Everything else comes from an env file in this folder
+The script needs no Supabase key: it downloads the files through the
+public Supabase bucket URLs, like the app. A dry run only checks with HEAD
+requests that the files exist. Everything else comes from an env file in this folder
 (`--env`, default `.env`); variables already set in the shell win:
 
 | Variable           | Meaning                                                                                    |

@@ -10,8 +10,6 @@ export type ManifestFile = {
   bucket: string;
   name: string;
   size: number;
-  /** Supabase ETag of the file when it was uploaded to Zenodo. */
-  supabaseEtag: string;
   md5: string;
   sha256: string;
 };

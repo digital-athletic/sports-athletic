@@ -37,6 +37,13 @@ export class HttpError extends Error {
   }
 }
 
+/**
+ * Sent with every request. zenodo.org answers 403 to requests with Node's
+ * default user agent (`node`) or none; the sandbox does not.
+ */
+const USER_AGENT =
+  "sports-athletic-media-library (+https://github.com/digital-athletic/sports-athletic)";
+
 const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -75,7 +82,11 @@ export function createHttpClient(config: {
       try {
         response = await fetch(url, {
           method,
-          headers: { ...config.headers, ...options.headers },
+          headers: {
+            "User-Agent": USER_AGENT,
+            ...config.headers,
+            ...options.headers,
+          },
           body: options.body,
         });
       } catch (error: unknown) {

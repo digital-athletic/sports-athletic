@@ -8,6 +8,15 @@ const http = createHttpClient({ minIntervalMs: 0, maxRetries: 1 });
 const url = "https://example.org/x";
 
 describe("createHttpClient", () => {
+  it("sends its own user agent, which zenodo.org requires", async () => {
+    fetchStub.respond(json({}));
+    await http.request(url);
+    assert.match(
+      fetchStub.calls[0]?.headers["user-agent"] ?? "",
+      /^sports-athletic-media-library /,
+    );
+  });
+
   it("retries a GET after a server error", async () => {
     fetchStub.respond(json({}, 503), json({ ok: true }));
     assert.deepEqual(await http.json(url), { ok: true });

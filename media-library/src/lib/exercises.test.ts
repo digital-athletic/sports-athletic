@@ -40,7 +40,7 @@ describe("buildMetadata", () => {
     descriptionFooter: "<p>footer</p>",
   };
 
-  it("escapes the exercise text and adds the marker keyword", () => {
+  it("escapes the exercise text and sets only the shared keywords", () => {
     const [exercise] = parseExercises([
       {
         id: "7",
@@ -54,6 +54,6 @@ describe("buildMetadata", () => {
     assert.equal(metadata.title, "Squat <deep> (Sports Athletic exercise 7)");
     assert.match(metadata.description, /<p>a &amp; b<\/p>/);
     assert.match(metadata.description, /Squat &lt;deep&gt;/);
-    assert.ok(metadata.keywords.includes("sports-athletic-exercise-7"));
+    assert.deepEqual(metadata.keywords, ["Sports Athletic", "exercise video"]);
   });
 });

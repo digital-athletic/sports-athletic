@@ -88,11 +88,8 @@ export function buildMetadata(
     access_right: "open",
     license: config.license,
     language: config.language,
-    keywords: [
-      "Sports Athletic",
-      "exercise video",
-      // Finds the exercise's Zenodo record in the Zenodo search.
-      `sports-athletic-exercise-${exercise.id}`,
-    ],
+    // Shared by all Zenodo records, so they work as filters in the Zenodo
+    // community. The manifest maps each exercise to its Zenodo record.
+    keywords: ["Sports Athletic", "exercise video"],
   };
 }

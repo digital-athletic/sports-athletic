@@ -25,6 +25,131 @@
           "sha256": "b772f263b192ebb65bb06164f8a6f4adeeecaf688b982efdcb96386fbd9c190c"
         }
       ]
+    },
+    "2": {
+      "depositionId": 24974761,
+      "state": "published",
+      "conceptRecId": "24974760",
+      "doi": "10.5281/zenodo.24974761",
+      "conceptDoi": "10.5281/zenodo.24974760",
+      "recordUrl": "https://zenodo.org/record/24974761",
+      "publishedAt": "2026-12-08T13:08:37.171Z",
+      "files": [
+        {
+          "bucket": "exercise_videos",
+          "name": "2-video-636952506081474357.mp4",
+          "size": 7296074,
+          "md5": "0401ebd6848493f3e43408fbcebbe27d",
+          "sha256": "f328aa02517c1f1b8600efbf327fad1b95494843e5906082c87bf10b776df704"
+        },
+        {
+          "bucket": "exercise_pictures",
+          "name": "2-picture-636952506673799451.jpg",
+          "size": 298213,
+          "md5": "604f812af86f81665296462582291cb1",
+          "sha256": "abd49716f494da6a05bcacf40b21aad0e9dbe7d31c48950e428e9650d79db177"
+        }
+      ]
+    },
+    "3": {
+      "depositionId": 24974773,
+      "state": "published",
+      "conceptRecId": "24974772",
+      "doi": "10.5281/zenodo.24974773",
+      "conceptDoi": "10.5281/zenodo.24974772",
+      "recordUrl": "https://zenodo.org/record/24974773",
+      "publishedAt": "2026-12-08T13:08:51.274Z",
+      "files": [
+        {
+          "bucket": "exercise_videos",
+          "name": "3-video-636952506374127078.mp4",
+          "size": 7169064,
+          "md5": "c2dff87527441873713ac6587734f2a3",
+          "sha256": "f55c20a16aa81cf3b21bbd8a1da4beba23973f1ffbe192196a5c0e6a95dade6e"
+        },
+        {
+          "bucket": "exercise_pictures",
+          "name": "3-picture-636952506851391714.jpg",
+          "size": 305959,
+          "md5": "34bba21b24acb98724b86efa4614e78b",
+          "sha256": "9916ac4fce9855a74a4de9c707d4570abd308618773344107664310818682d71"
+        }
+      ]
+    },
+    "4": {
+      "depositionId": 24974790,
+      "state": "published",
+      "conceptRecId": "24974789",
+      "doi": "10.5281/zenodo.24974790",
+      "conceptDoi": "10.5281/zenodo.24974789",
+      "recordUrl": "https://zenodo.org/record/24974790",
+      "publishedAt": "2026-12-08T13:09:02.373Z",
+      "files": [
+        {
+          "bucket": "exercise_videos",
+          "name": "4-video-636954149422077867.mp4",
+          "size": 6472633,
+          "md5": "06d50420867191add4d3d64c6f50b870",
+          "sha256": "74806d39ea414ef83441d94a46baf0862b5236106f0953f721ea8f24e6fd0450"
+        },
+        {
+          "bucket": "exercise_pictures",
+          "name": "4-picture-636954148897671074.jpg",
+          "size": 344492,
+          "md5": "c0ef4e66bd8d03382272fc0eb4a131ef",
+          "sha256": "47881b625e91f985aa930d69421ca3345226c4512729aa6b213b761c189034c2"
+        }
+      ]
+    },
+    "7": {
+      "depositionId": 24974808,
+      "state": "published",
+      "conceptRecId": "24974807",
+      "doi": "10.5281/zenodo.24974808",
+      "conceptDoi": "10.5281/zenodo.24974807",
+      "recordUrl": "https://zenodo.org/record/24974808",
+      "publishedAt": "2026-12-08T13:09:15.924Z",
+      "files": [
+        {
+          "bucket": "exercise_videos",
+          "name": "7-video-636952520261068675.mp4",
+          "size": 7359189,
+          "md5": "531fd9b7aa5ee6b2739cb5b8ec03d110",
+          "sha256": "9e52e2a85bc04af9aa2580d3f6866c77b8d44d74e17c2bd002c3f7c497daecff"
+        },
+        {
+          "bucket": "exercise_pictures",
+          "name": "7-picture-636952519433846872.jpg",
+          "size": 318129,
+          "md5": "85f24365f6d6a024e32268e9250d0cbf",
+          "sha256": "ca5abfe7f9d1ddf5382d13d74b057dbf892cefa6abb6f59c72315decda7e747c"
+        }
+      ]
+    },
+    "8": {
+      "depositionId": 24974823,
+      "state": "published",
+      "conceptRecId": "24974822",
+      "doi": "10.5281/zenodo.24974823",
+      "conceptDoi": "10.5281/zenodo.24974822",
+      "recordUrl": "https://zenodo.org/record/24974823",
+      "publishedAt": "2026-12-08T13:09:26.877Z",
+      "files": [
+        {
+          "bucket": "exercise_videos",
+          "name": "8-video-636954050470745362.mp4",
+          "size": 6615896,
+          "md5": "563d663ca18dd93fbb62b3f1a8a6e671",
+          "sha256": "4202f410e82cd12cea0a4c3ec76e83136aa5e4daa2ddd81b9a98da4cbc8dcfe5"
+        },
+        {
+          "bucket": "exercise_pictures",
+          "name": "8-picture-636954050011318398.jpg",
+          "size": 233181,
+          "md5": "bacf493783be77e882cc911eb7421e28",
+          "sha256": "b166a6ab879ad14ecf913e012c975a31d64a40be5514fefe33f78e43e36f72c9"
+        }
+      ]
     }
   }
 }

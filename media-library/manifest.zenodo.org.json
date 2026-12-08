@@ -1,0 +1,30 @@
+{
+  "zenodoUrl": "https://zenodo.org",
+  "exercises": {
+    "1": {
+      "depositionId": 24973839,
+      "state": "published",
+      "conceptRecId": "24973838",
+      "doi": "10.5281/zenodo.24973839",
+      "conceptDoi": "10.5281/zenodo.24973838",
+      "recordUrl": "https://zenodo.org/record/24973839",
+      "publishedAt": "2026-12-08T12:33:05.823Z",
+      "files": [
+        {
+          "bucket": "exercise_videos",
+          "name": "1-video-636952505812194154.mp4",
+          "size": 7064148,
+          "md5": "3cf59b4cd4bde26c3ee8533f9ad587d4",
+          "sha256": "ad74407f58bea6ba2850804f5e1f8c5e7d0959d9ed6f35576c534aa2741e9f88"
+        },
+        {
+          "bucket": "exercise_pictures",
+          "name": "1-picture-636952506536215427.jpg",
+          "size": 289212,
+          "md5": "dc7aff741fbb798d15608fa9a6b1da59",
+          "sha256": "b772f263b192ebb65bb06164f8a6f4adeeecaf688b982efdcb96386fbd9c190c"
+        }
+      ]
+    }
+  }
+}

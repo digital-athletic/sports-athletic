@@ -1,3 +1,4 @@
+import { contentColumnStyle } from "@/common/ContentColumn";
 import { ListDivider } from "@/common/ListDivider";
 import { Box } from "@/theme/Box";
 import { Text } from "@/theme/Text";
@@ -42,6 +43,7 @@ export function GlossaryScreen() {
             </Text>
           }
           contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={contentColumnStyle}
           accessibilityRole="list"
           showsVerticalScrollIndicator={false}
         />

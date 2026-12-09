@@ -1,3 +1,4 @@
+import { ContentColumn, contentColumnStyle } from "@/common/ContentColumn";
 import { SUPPORT_EMAIL } from "@/constants/AppConstants";
 import { getAllExercises } from "@/data/exerciseRegistry";
 import { PowerTest } from "@/features/statistics/components/PowerTest";
@@ -146,7 +147,9 @@ const TrainingSuccessScreen: FC = () => {
         }}
       />
       <Box flex={1} backgroundColor="surface">
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+        <ScrollView
+          contentContainerStyle={[{ flexGrow: 1 }, contentColumnStyle]}
+        >
           {isTestWorkout ? (
             <Box flex={1} paddingVertical="m">
               <PowerTest isSuccessScreen={true} />
@@ -176,13 +179,15 @@ const TrainingSuccessScreen: FC = () => {
         </ScrollView>
 
         <Box padding="l">
-          <Button
-            variant="primary"
-            onPress={handleGoOn}
-            style={{ marginBottom: insets.bottom }}
-          >
-            {t("training.success.goOn")}
-          </Button>
+          <ContentColumn>
+            <Button
+              variant="primary"
+              onPress={handleGoOn}
+              style={{ marginBottom: insets.bottom }}
+            >
+              {t("training.success.goOn")}
+            </Button>
+          </ContentColumn>
         </Box>
       </Box>
     </>

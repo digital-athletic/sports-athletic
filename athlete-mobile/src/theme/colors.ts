@@ -217,7 +217,7 @@ const darkRoles: ColorRoles = {
 // Colors without a matching role, identical in both schemes
 const unassignedColors = {
   transparent: "transparent",
-  // Content on photos, video and scrim
+  // Content on photos, video and scrim, and the logo background
   white: "#FFF",
 
   // Test series in the charts

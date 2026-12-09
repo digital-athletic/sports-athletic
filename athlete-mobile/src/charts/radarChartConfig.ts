@@ -55,8 +55,8 @@ export const radarChartColors = (colors: Theme["colors"]) => ({
   grid: colors.outline,
   /** Label text color */
   labelText: colors.onSurface,
-  /** Logo background color */
-  logoBackground: colors.surfaceContainerLowest,
+  /** White in both themes, so the dark logo stays visible in dark mode */
+  logoBackground: colors.white,
 });
 
 /** Static label configuration for all 6 skills */

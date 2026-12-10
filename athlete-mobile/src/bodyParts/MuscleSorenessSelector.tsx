@@ -69,7 +69,10 @@ type SelectorLayoutProps = {
   onLayout: (event: LayoutChangeEvent) => void;
 };
 
-// The chips and the back figure wrap below when the row is too narrow.
+/**
+ * The chips and the back figure wrap below when the row is too narrow. At large
+ * text the chips basis can be wider than the row, so the chips shrink to it.
+ */
 const SelectorLayout: FC<SelectorLayoutProps> = ({
   figures,
   chips,
@@ -101,7 +104,6 @@ const SelectorLayout: FC<SelectorLayoutProps> = ({
         </Box>
       </Box>
     </Card>
-    {/* At large text the basis can be wider than the row, so the chips shrink to it. */}
     <Box
       flexGrow={CHIPS_GROW}
       flexShrink={1}
@@ -148,8 +150,11 @@ function useSelectorSize(gender: SilhouetteGender) {
     CHIPS_MIN_WIDTH * textScale,
     Math.round(CHIPS_SHARE_OF_CARD * cardWidth),
   );
-  const onSelectorLayout = (event: LayoutChangeEvent) =>
-    setSelectorWidth(event.nativeEvent.layout.width);
+  const onSelectorLayout = (event: LayoutChangeEvent) => {
+    const { width: measured } = event.nativeEvent.layout;
+    // Web reports 0 for a hidden stack screen, which would size the figures negative.
+    if (measured > 0) setSelectorWidth(measured);
+  };
 
   return { figureHeight, figureWidths, chipsBasis, onSelectorLayout };
 }

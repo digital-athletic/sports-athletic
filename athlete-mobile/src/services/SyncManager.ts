@@ -26,8 +26,7 @@ class SyncManager {
   private onWorkoutCompleted: ((workout: CompleteWorkoutType) => void) | null =
     null;
   private onExerciseUpdated:
-    | ((exerciseId: string, data: UserExerciseDataType) => void)
-    | null = null;
+    ((exerciseId: string, data: UserExerciseDataType) => void) | null = null;
   private onTestResultAdded: ((result: MaxValuesType) => void) | null = null;
 
   private constructor() {}

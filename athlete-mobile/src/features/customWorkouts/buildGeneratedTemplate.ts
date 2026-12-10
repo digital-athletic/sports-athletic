@@ -13,10 +13,7 @@ export const GENERATED_TRAINING_FOCUSES = [
 export type GeneratedTrainingFocus =
   (typeof GENERATED_TRAINING_FOCUSES)[number];
 export type GeneratedTrainingRegion =
-  | "upperBody"
-  | "lowerBody"
-  | "core"
-  | "fullBody";
+  "upperBody" | "lowerBody" | "core" | "fullBody";
 
 export type GeneratedTrainingInput = {
   minutes: TrainingTime;

@@ -15,15 +15,9 @@ const FILE_PATH_SKILL_TREES = "skillTrees";
 const FILE_PATH_NOTIFICATIONS_DATA = "notificationsData";
 export type GeneratprErrorTypes = "NO_EXERCISES" | "OTHER";
 export type GeneratorErrorSubTypes =
-  | "SKILL_TREE"
-  | "SORENESS"
-  | "PAIN"
-  | "EQUIPMENT"
-  | "OTHER";
+  "SKILL_TREE" | "SORENESS" | "PAIN" | "EQUIPMENT" | "OTHER";
 export type GeneratorErrorParamTypes =
-  | "TO_MUCH_MUSCLE_SORENESS"
-  | "MISSING_EQUIPMENT"
-  | "OTHER";
+  "TO_MUCH_MUSCLE_SORENESS" | "MISSING_EQUIPMENT" | "OTHER";
 
 const CONNECTION_TIMOUT_MS = 1000 * 45; // 45 seconds
 

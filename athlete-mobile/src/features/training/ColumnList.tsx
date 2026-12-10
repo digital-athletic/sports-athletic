@@ -82,7 +82,9 @@ export const ColumnList: FC<ColumnListProps> = ({ listItems }) => {
       <ColumnListRow
         title={t(item.title)}
         description={
-          hasDescription ? t(description.text, description.params) : undefined
+          hasDescription
+            ? t(description.text, description.params ?? {})
+            : undefined
         }
         secondaryDescription={params.place?.toUpperCase()}
         thumbnail={<TileThumbnail item={item} size={imageSize} />}

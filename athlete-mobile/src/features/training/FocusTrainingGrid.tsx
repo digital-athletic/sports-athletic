@@ -34,7 +34,7 @@ export const FocusTrainingGrid: FC<FocusTrainingGridProps> = ({
             title={t(tile.title)}
             description={
               tile.description &&
-              t(tile.description.text, tile.description.params)
+              t(tile.description.text, tile.description.params ?? {})
             }
             image={tile.picture}
             onPress={() => router.navigate(tileHref(tile))}

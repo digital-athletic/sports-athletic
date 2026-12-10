@@ -11,9 +11,7 @@ export const MAX_RETRY_ATTEMPTS = 5;
 export const MAX_QUEUE_SIZE = 500;
 
 export type SyncItemType =
-  | "COMPLETED_WORKOUT"
-  | "EXERCISE_DATA"
-  | "STRENGTH_TEST";
+  "COMPLETED_WORKOUT" | "EXERCISE_DATA" | "STRENGTH_TEST";
 
 export type SyncStatus = "PENDING" | "IN_PROGRESS" | "FAILED";
 

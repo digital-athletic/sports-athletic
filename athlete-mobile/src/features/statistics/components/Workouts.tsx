@@ -24,9 +24,9 @@ const SEPARATOR = " · ";
 const hasValues = (workout: CompleteWorkoutType): boolean =>
   Boolean(
     workout.duration ||
-      workout.exerciseCount ||
-      workout.xpEarned ||
-      workout.movedWeight,
+    workout.exerciseCount ||
+    workout.xpEarned ||
+    workout.movedWeight,
   );
 
 /** One recent workout: date and time as title, all values in one line. */

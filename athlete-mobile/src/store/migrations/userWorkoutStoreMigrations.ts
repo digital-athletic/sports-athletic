@@ -35,8 +35,7 @@ export const userWorkoutStoreMigrations: MigrationMap<State> = {
   }),
   14: (state) => {
     const maxValues = state.workoutData?.maxValues as
-      | Record<string, unknown>
-      | undefined;
+      Record<string, unknown> | undefined;
     if (!maxValues) return state;
 
     const { testDate, knee, hip, ...rest } = maxValues;

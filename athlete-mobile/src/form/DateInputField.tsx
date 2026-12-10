@@ -35,11 +35,10 @@ interface DateInputFieldProps {
  */
 const DEFAULT_MIN_DATE = new Date(1920, 0, 1);
 
-interface WebDateInputProps
-  extends Pick<
-    DateInputFieldProps,
-    "type" | "onChange" | "accessibilityLabel"
-  > {
+interface WebDateInputProps extends Pick<
+  DateInputFieldProps,
+  "type" | "onChange" | "accessibilityLabel"
+> {
   value?: string;
   min?: string;
   max?: string;

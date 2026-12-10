@@ -48,8 +48,8 @@ describe("MuscleSorenessSelector: region selection", () => {
 
   it("highlights only the tapped side, not its lateral counterpart", async () => {
     await render(<MuscleSorenessSelector tags={["QUADRICEPS_LEFT"]} />);
-    const left = regionFills("silhouette-region-QUADRICEPS_LEFT");
-    const right = regionFills("silhouette-region-QUADRICEPS_RIGHT");
+    const left = regionFills("silhouette-front-region-QUADRICEPS_LEFT");
+    const right = regionFills("silhouette-front-region-QUADRICEPS_RIGHT");
     expect(left.length).toBeGreaterThan(0);
     expect(right.length).toBeGreaterThan(0);
     expect(left[0]).toEqual(SELECTED_FILL);
@@ -61,37 +61,21 @@ describe("MuscleSorenessSelector: region selection", () => {
     await render(
       <MuscleSorenessSelector tags={["SPINE"]} onChange={onChange} />,
     );
-    await fireEvent.press(screen.getByLabelText("neck"));
+    const front = within(screen.getByTestId("muscle-silhouette-front"));
+    await fireEvent.press(front.getByLabelText("neck"));
     expect(onChange).toHaveBeenCalledWith(["SPINE", "NECK"]);
   });
 });
 
-describe("MuscleSorenessSelector: front and back toggle", () => {
+describe("MuscleSorenessSelector: front and back views", () => {
   beforeEach(() => setGender("MALE"));
 
-  it("starts on the front side and flips to the back", async () => {
+  it("shows both views at once, each under its own header", async () => {
     await render(<MuscleSorenessSelector tags={[]} />);
+    expect(screen.getByRole("header", { name: "Front" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Back" })).toBeTruthy();
     expect(screen.getByLabelText("left front thigh")).toBeTruthy();
-
-    await fireEvent.press(screen.getByRole("tab", { name: "Back" }));
     expect(screen.getByLabelText("left back thigh")).toBeTruthy();
-    expect(
-      screen.getByRole("tab", { name: "Back", selected: true }),
-    ).toBeTruthy();
-  });
-
-  it("preserves the selection across flips without emitting changes", async () => {
-    const onChange = jest.fn();
-    await render(
-      <MuscleSorenessSelector tags={["QUADRICEPS_LEFT"]} onChange={onChange} />,
-    );
-    await fireEvent.press(screen.getByRole("tab", { name: "Back" }));
-    await fireEvent.press(screen.getByRole("tab", { name: "Front" }));
-
-    expect(onChange).not.toHaveBeenCalled();
-    const left = regionFills("silhouette-region-QUADRICEPS_LEFT");
-    expect(left.length).toBeGreaterThan(0);
-    expect(left[0]).toEqual(SELECTED_FILL);
   });
 
   it("emits orientation precise shoulder tags per view", async () => {
@@ -103,9 +87,8 @@ describe("MuscleSorenessSelector: front and back toggle", () => {
 
   it("keeps a front shoulder selection off the rear shoulder view", async () => {
     await render(<MuscleSorenessSelector tags={["SHOULDER_FRONT_LEFT"]} />);
-    await fireEvent.press(screen.getByRole("tab", { name: "Back" }));
 
-    const backLeft = regionFills("silhouette-region-SHOULDER_LEFT");
+    const backLeft = regionFills("silhouette-back-region-SHOULDER_LEFT");
     expect(backLeft.length).toBeGreaterThan(0);
     expect(backLeft[0]).toEqual(UNSELECTED_FILL);
     expect(screen.getByLabelText("left rear shoulder")).toBeTruthy();
@@ -113,10 +96,9 @@ describe("MuscleSorenessSelector: front and back toggle", () => {
 
   it("shows a cross side selection as selected on the back view too", async () => {
     await render(<MuscleSorenessSelector tags={["ADDUCTORS_LEFT"]} />);
-    await fireEvent.press(screen.getByRole("tab", { name: "Back" }));
 
-    const backLeft = regionFills("silhouette-region-ADDUCTORS_LEFT");
-    const backRight = regionFills("silhouette-region-ADDUCTORS_RIGHT");
+    const backLeft = regionFills("silhouette-back-region-ADDUCTORS_LEFT");
+    const backRight = regionFills("silhouette-back-region-ADDUCTORS_RIGHT");
     expect(backLeft.length).toBeGreaterThan(0);
     expect(backLeft[0]).toEqual(SELECTED_FILL);
     expect(backRight[0]).toEqual(UNSELECTED_FILL);
@@ -144,53 +126,103 @@ describe("MuscleSorenessSelector: gender awareness", () => {
     setGender("FEMALE");
     await render(<MuscleSorenessSelector tags={[]} />);
     const neck = femaleFront.regions.find((region) => region.id === "NECK");
-    const renderedNeckPaths = regionPathHosts("silhouette-region-NECK");
+    const renderedNeckPaths = regionPathHosts("silhouette-front-region-NECK");
     expect(renderedNeckPaths.map((node) => node.props.d)).toEqual(neck?.paths);
   });
 });
 
 describe("MuscleSorenessSelector: figure size", () => {
-  const portrait = { width: 750, height: 1334, scale: 2, fontScale: 2 };
+  const portrait = { width: 750, height: 1334, scale: 2, fontScale: 1 };
   // Not the portrait size turned: a different number proves the window changed.
-  const landscape = { width: 1000, height: 600, scale: 2, fontScale: 2 };
+  const landscape = { width: 1000, height: 600, scale: 2, fontScale: 1 };
+  const largeText = { ...portrait, fontScale: 2 };
+
+  beforeEach(() => setGender("MALE"));
 
   afterEach(() => {
     Dimensions.set({ window: portrait, screen: portrait });
   });
 
-  it("sizes the figure by the longer screen side in both orientations", async () => {
-    setGender("MALE");
+  it("sizes the figures by the longer screen side in both orientations", async () => {
     Dimensions.set({ window: portrait, screen: portrait });
     const first = await render(<MuscleSorenessSelector tags={[]} />);
-    expect(first.getByTestId("soreness-figure")).toHaveStyle({ height: 667 });
+    // Half of 1334, minus the card padding of 20 on top and bottom.
+    expect(first.getByTestId("muscle-silhouette-front")).toHaveProp(
+      "height",
+      627,
+    );
     await first.unmount();
 
     Dimensions.set({ window: landscape, screen: landscape });
     const second = await render(<MuscleSorenessSelector tags={[]} />);
-    expect(second.getByTestId("soreness-figure")).toHaveStyle({ height: 500 });
+    expect(second.getByTestId("muscle-silhouette-front")).toHaveProp(
+      "height",
+      460,
+    );
     await second.unmount();
   });
 
-  it("centers the selector at half the width in landscape", async () => {
-    setGender("MALE");
+  it("leaves room for the chips beside the card only in a wide window", async () => {
+    Dimensions.set({ window: portrait, screen: portrait });
+    const first = await render(<MuscleSorenessSelector tags={[]} />);
+    // Window height 1334 minus the card of 502 and the gap of 20.
+    expect(first.getByTestId("selected-muscles")).toHaveStyle({
+      flexBasis: 812,
+    });
+    await first.unmount();
+
     Dimensions.set({ window: landscape, screen: landscape });
+    const second = await render(<MuscleSorenessSelector tags={[]} />);
+    expect(second.getByTestId("selected-muscles")).toHaveStyle({
+      flexBasis: 200,
+    });
+    await second.unmount();
+  });
 
-    const view = await render(<MuscleSorenessSelector tags={[]} />);
+  it("keeps the chips beside the card in a nearly square wide window", async () => {
+    const nearlySquare = { width: 900, height: 800, scale: 2, fontScale: 1 };
+    Dimensions.set({ window: nearlySquare, screen: nearlySquare });
+    await render(<MuscleSorenessSelector tags={[]} />);
 
-    expect(view.getByTestId("soreness-selector")).toHaveStyle({
-      width: "50%",
-      alignSelf: "center",
+    // Screen padding and safe area insets take 140 of the window width.
+    await fireEvent(screen.getByTestId("soreness-selector"), "layout", {
+      nativeEvent: { layout: { width: 760, height: 0, x: 0, y: 0 } },
+    });
+
+    // The card of 350 and the gap of 20 leave 390, more than the 290 needed.
+    expect(screen.getByTestId("selected-muscles")).toHaveStyle({
+      flexBasis: 290,
     });
   });
 
-  it("uses the full width in portrait", async () => {
-    setGender("MALE");
-    Dimensions.set({ window: portrait, screen: portrait });
+  it("grows the figures with the text size", async () => {
+    Dimensions.set({ window: largeText, screen: largeText });
 
-    const view = await render(<MuscleSorenessSelector tags={[]} />);
+    await render(<MuscleSorenessSelector tags={[]} />);
 
-    expect(view.getByTestId("soreness-selector")).toHaveStyle({
-      width: "100%",
+    expect(screen.getByTestId("muscle-silhouette-front")).toHaveProp(
+      "height",
+      1294,
+    );
+  });
+
+  it("keeps each figure within the row width at large text", async () => {
+    Dimensions.set({ window: largeText, screen: largeText });
+    await render(<MuscleSorenessSelector tags={[]} />);
+
+    // A row of 300 inside the card padding of 20 and the border of 1.5.
+    await fireEvent(screen.getByTestId("soreness-selector"), "layout", {
+      nativeEvent: { layout: { width: 343, height: 0, x: 0, y: 0 } },
     });
+
+    // The back figure is the wider one and fills the row exactly.
+    expect(screen.getByTestId("muscle-silhouette-back")).toHaveProp(
+      "width",
+      300,
+    );
+    expect(screen.getByTestId("muscle-silhouette-front")).toHaveProp(
+      "width",
+      290,
+    );
   });
 });

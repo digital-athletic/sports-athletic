@@ -18,7 +18,7 @@ delete process.env.EXPO_PUBLIC_PLAN_GENERATOR_ENABLED;
 // Mock AsyncStorage for testing
 jest.mock("@react-native-async-storage/async-storage", () =>
   // CommonJS require is needed for Jest mocks
-  require("@react-native-async-storage/async-storage/jest"),
+  require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
 
 // React Native's mock window reports twice the default text size, which the

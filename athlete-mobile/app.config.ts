@@ -41,6 +41,7 @@ export default (): ExpoConfig => ({
     bundleIdentifier,
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      CFBundleLocalizations: ["en", "de"],
     },
   },
   android: {

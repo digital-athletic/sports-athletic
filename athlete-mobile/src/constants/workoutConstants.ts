@@ -322,8 +322,7 @@ const DAILY_TRAINING_FOCUS_IMAGES: Partial<
 };
 
 export type AthleticWarmupType =
-  | "ATHLETIK_WARMUP_10_15"
-  | "ATHLETIK_WARMUP_20_25";
+  "ATHLETIK_WARMUP_10_15" | "ATHLETIK_WARMUP_20_25";
 
 export type TileSilhouette = {
   side: Side;
@@ -899,10 +898,7 @@ const WEEKDAY_TRAINING_KEYS = [
 ] as const;
 
 export type ExerciseDifficultyType =
-  | null
-  | "TOO_HARD"
-  | "TOO_EASY"
-  | "SUCCEEDED";
+  null | "TOO_HARD" | "TOO_EASY" | "SUCCEEDED";
 
 const EXERCISE_DIRECTIONS = {
   VERTICAL_PUSH: "VERTICAL_PUSH",

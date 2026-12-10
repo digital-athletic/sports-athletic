@@ -27,8 +27,10 @@ export interface BranchDraw {
 }
 
 /** What the branch draws read besides the branches they draw from. */
-export interface BranchDrawSource
-  extends Pick<GenerationInput, "exerciseCatalog" | "exerciseData" | "random"> {
+export interface BranchDrawSource extends Pick<
+  GenerationInput,
+  "exerciseCatalog" | "exerciseData" | "random"
+> {
   /** The fitness level resolution starts from, e.g. "ADVANCED". */
   readonly fitnessLevel: string;
   /**

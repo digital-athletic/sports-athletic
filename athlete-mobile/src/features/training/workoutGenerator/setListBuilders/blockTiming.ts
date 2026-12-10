@@ -22,8 +22,10 @@ export type TimedBlock = Pick<
 >;
 
 /** The sets, superset, rests and values a block builds its set list with. */
-export interface ResolvedBlockTiming
-  extends Pick<SetListBlock, "sets" | "rest" | "setDuration" | "values"> {
+export interface ResolvedBlockTiming extends Pick<
+  SetListBlock,
+  "sets" | "rest" | "setDuration" | "values"
+> {
   readonly superset: Superset;
 }
 

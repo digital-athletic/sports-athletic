@@ -41,7 +41,8 @@ export const PlanDayScreen: FC<PlanDayScreenProps> = ({
             image={day.picture}
             title={t(day.title)}
             description={
-              day.description && t(day.description.text, day.description.params)
+              day.description &&
+              t(day.description.text, day.description.params ?? {})
             }
             onPress={() => router.navigate(tileHref(day))}
           />

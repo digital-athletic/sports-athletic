@@ -38,8 +38,7 @@ const ADJUSTMENT_PARAMETERS: AdjustmentParameterType[] = [
 ];
 
 type AdjustmentByLevel =
-  | Readonly<Partial<Record<string, FeedbackAdjustment>>>
-  | undefined;
+  Readonly<Partial<Record<string, FeedbackAdjustment>>> | undefined;
 
 // Gender and level first, then the default of the level, then the default.
 const readParameterAdjustment = (

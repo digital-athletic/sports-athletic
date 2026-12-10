@@ -2,10 +2,7 @@ import { ExpoConfig } from "expo/config";
 
 const variant =
   (process.env.APP_VARIANT as
-    | "development"
-    | "production"
-    | "preview"
-    | undefined) ?? "development";
+    "development" | "production" | "preview" | undefined) ?? "development";
 
 const baseName = "Digital Athletic";
 

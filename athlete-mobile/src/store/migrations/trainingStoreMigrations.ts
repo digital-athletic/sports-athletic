@@ -24,11 +24,10 @@ export const trainingStoreMigrations: MigrationMap<State> = {
     return {
       ...rest,
       exerciseList: legacy.exerciseList
-        ? legacy.exerciseList.map(
-            (exercise, index): UserExerciseDataType =>
-              completedIndices.has(index)
-                ? { ...exercise, completed: true }
-                : exercise,
+        ? legacy.exerciseList.map((exercise, index): UserExerciseDataType =>
+            completedIndices.has(index)
+              ? { ...exercise, completed: true }
+              : exercise,
           )
         : legacy.exerciseList,
     };

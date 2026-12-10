@@ -22,18 +22,20 @@ interface PowerTestResultCardProps {
 const formatWeight = (value: number | undefined) =>
   `${Math.round((value ?? 0) * 2) / 2} kg`;
 
+/** The name wraps at large text, so the weight keeps its full width. */
 const WeightRow: FC<{ label: string; weight: string; color: string }> = ({
   label,
   weight,
   color,
 }) => (
   <Box
-    height={36}
+    minHeight={36}
     flexDirection="row"
     justifyContent="space-between"
     alignItems="center"
+    columnGap="m"
   >
-    <Text variant="body" style={{ color }}>
+    <Text variant="body" style={{ color, flexShrink: 1 }}>
       {label}
     </Text>
     <Text variant="body" style={{ color }}>

@@ -17,6 +17,28 @@ type Props = {
 };
 
 const LABEL_HIT_SLOP = 12;
+const DOT_SIZE = 6;
+
+/**
+ * The label of the selected option, or a dot for every other option, so the
+ * row fits at any text size.
+ */
+const OptionMark: FC<{ label: string; selected: boolean }> = ({
+  label,
+  selected,
+}) =>
+  selected ? (
+    <Text variant="small" color="primary">
+      {label}
+    </Text>
+  ) : (
+    <Box
+      width={DOT_SIZE}
+      height={DOT_SIZE}
+      borderRadius="round"
+      backgroundColor="outlineVariant"
+    />
+  );
 
 export const SnapSliderInputField: FC<Props> = ({
   accessibilityLabel,
@@ -58,20 +80,24 @@ export const SnapSliderInputField: FC<Props> = ({
           thumbTintColor={colors.primary}
           value={selectedIndex}
         />
-        <Box flexDirection="row" justifyContent="space-between" marginTop="s">
+        <Box
+          flexDirection="row"
+          justifyContent="space-between"
+          alignItems="center"
+          marginTop="s"
+        >
           {sliderOptions.map((opt, idx) => {
             const selected = idx === selectedIndex;
             return (
               <Pressable
                 key={opt.label + idx}
                 accessibilityRole="button"
+                accessibilityLabel={opt.label}
                 accessibilityState={{ selected }}
                 hitSlop={LABEL_HIT_SLOP}
                 onPress={() => selectIndex(idx)}
               >
-                <Text variant="small" color={selected ? "primary" : undefined}>
-                  {opt.label}
-                </Text>
+                <OptionMark label={opt.label} selected={selected} />
               </Pressable>
             );
           })}

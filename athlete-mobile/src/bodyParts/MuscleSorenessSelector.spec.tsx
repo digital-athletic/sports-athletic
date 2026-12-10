@@ -162,37 +162,22 @@ describe("MuscleSorenessSelector: figure size", () => {
     await second.unmount();
   });
 
-  it("leaves room for the chips beside the card only in a wide window", async () => {
+  it("asks for four fifths of the card width to place the chips beside it", async () => {
     Dimensions.set({ window: portrait, screen: portrait });
     const first = await render(<MuscleSorenessSelector tags={[]} />);
-    // Window height 1334 minus the card of 502 and the gap of 20.
+    // Figures of 216 and 223, the figure gap of 30 and the card insets of 43.
     expect(first.getByTestId("selected-muscles")).toHaveStyle({
-      flexBasis: 812,
+      flexBasis: 410,
     });
     await first.unmount();
 
     Dimensions.set({ window: landscape, screen: landscape });
     const second = await render(<MuscleSorenessSelector tags={[]} />);
+    // Figures of 158 and 164 make a card of 395.
     expect(second.getByTestId("selected-muscles")).toHaveStyle({
-      flexBasis: 200,
+      flexBasis: 316,
     });
     await second.unmount();
-  });
-
-  it("keeps the chips beside the card in a nearly square wide window", async () => {
-    const nearlySquare = { width: 900, height: 800, scale: 2, fontScale: 1 };
-    Dimensions.set({ window: nearlySquare, screen: nearlySquare });
-    await render(<MuscleSorenessSelector tags={[]} />);
-
-    // Screen padding and safe area insets take 140 of the window width.
-    await fireEvent(screen.getByTestId("soreness-selector"), "layout", {
-      nativeEvent: { layout: { width: 760, height: 0, x: 0, y: 0 } },
-    });
-
-    // The card of 350 and the gap of 20 leave 390, more than the 290 needed.
-    expect(screen.getByTestId("selected-muscles")).toHaveStyle({
-      flexBasis: 290,
-    });
   });
 
   it("grows the figures with the text size", async () => {
@@ -204,6 +189,7 @@ describe("MuscleSorenessSelector: figure size", () => {
       "height",
       1294,
     );
+    await screen.unmount();
   });
 
   it("keeps each figure within the row width at large text", async () => {
@@ -224,5 +210,6 @@ describe("MuscleSorenessSelector: figure size", () => {
       "width",
       290,
     );
+    await screen.unmount();
   });
 });

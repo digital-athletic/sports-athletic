@@ -37,7 +37,12 @@ const SIDE_LABEL_KEYS = {
 const FIGURE_SHARE_OF_LONGER_SIDE = 0.5;
 const CARD_PADDING = "l";
 const GAP = "l";
+// Wider than GAP so a tap near the edge of one figure does not hit the other.
+const FIGURE_GAP = "xl";
 const CHIPS_MIN_WIDTH = 200;
+// The chips sit beside the card only with at least this share of its width,
+// which keeps them below the card on tall windows.
+const CHIPS_SHARE_OF_CARD = 0.8;
 // Alone on its line the card spans the full width, next to the chips it takes
 // a quarter of the free width.
 const CARD_GROW = 1;
@@ -60,7 +65,7 @@ function regionLabel(
 type SelectorLayoutProps = {
   figures: ReactNode;
   chips: ReactNode;
-  chipsMinWidth: number;
+  chipsBasis: number;
   onLayout: (event: LayoutChangeEvent) => void;
 };
 
@@ -68,7 +73,7 @@ type SelectorLayoutProps = {
 const SelectorLayout: FC<SelectorLayoutProps> = ({
   figures,
   chips,
-  chipsMinWidth,
+  chipsBasis,
   onLayout,
 }) => (
   <Box
@@ -89,16 +94,18 @@ const SelectorLayout: FC<SelectorLayoutProps> = ({
           flexDirection="row"
           flexWrap="wrap"
           justifyContent="center"
-          gap={GAP}
+          gap={FIGURE_GAP}
           testID="soreness-figure"
         >
           {figures}
         </Box>
       </Box>
     </Card>
+    {/* At large text the basis can be wider than the row, so the chips shrink to it. */}
     <Box
       flexGrow={CHIPS_GROW}
-      flexBasis={chipsMinWidth}
+      flexShrink={1}
+      flexBasis={chipsBasis}
       testID="selected-muscles"
     >
       {chips}
@@ -111,11 +118,7 @@ const widthToHeight = (gender: SilhouetteGender, side: Side): number => {
   return viewBox.width / viewBox.height;
 };
 
-/**
- * Large text grows the figures for bigger touch zones, up to the card width.
- * The chips claim the room a square window leaves next to the card, so they
- * only fit beside it when the window is wider than tall.
- */
+/** Large text grows the figures for bigger touch zones, up to the card width. */
 function useSelectorSize(gender: SilhouetteGender) {
   const { spacing, cardVariants } = useTheme();
   const { width, height, fontScale } = useWindowDimensions();
@@ -140,18 +143,64 @@ function useSelectorSize(gender: SilhouetteGender) {
     Math.round(figureHeight * widthToHeight(gender, side)),
   );
   const cardWidth =
-    figureWidths[0] + spacing[GAP] + figureWidths[1] + 2 * cardInset;
-  // Screen padding and safe area insets, which the selector does not get.
-  const screenMargins = width - selectorWidth;
-  const chipsMinWidth = Math.max(
+    figureWidths[0] + spacing[FIGURE_GAP] + figureWidths[1] + 2 * cardInset;
+  const chipsBasis = Math.max(
     CHIPS_MIN_WIDTH * textScale,
-    height - screenMargins - cardWidth - spacing[GAP],
+    Math.round(CHIPS_SHARE_OF_CARD * cardWidth),
   );
   const onSelectorLayout = (event: LayoutChangeEvent) =>
     setSelectorWidth(event.nativeEvent.layout.width);
 
-  return { figureHeight, figureWidths, chipsMinWidth, onSelectorLayout };
+  return { figureHeight, figureWidths, chipsBasis, onSelectorLayout };
 }
+
+type SorenessFigureProps = {
+  side: Side;
+  gender: SilhouetteGender;
+  tags: MuscleType[];
+  width: number;
+  height: number;
+  onRegionPress: (region: SilhouetteRegionId) => void;
+};
+
+const SorenessFigure: FC<SorenessFigureProps> = ({
+  side,
+  gender,
+  tags,
+  width,
+  height,
+  onRegionPress,
+}) => {
+  const { t } = useTranslation();
+  const sideId = side.toLowerCase();
+
+  // The header lets screen reader users jump between the two figures.
+  return (
+    <Box alignItems="center" gap="xs">
+      <Text variant="label" accessibilityRole="header">
+        {t(SIDE_LABEL_KEYS[side])}
+      </Text>
+      <BodySilhouette
+        gender={gender}
+        side={side}
+        highlights={[
+          {
+            regions: tags.flatMap((tag) => regionsForTag(tag, side)),
+            color: "primary",
+          },
+        ]}
+        width={width}
+        height={height}
+        testID={`muscle-silhouette-${sideId}`}
+        regionTestIDPrefix={`silhouette-${sideId}-region-`}
+        onRegionPress={onRegionPress}
+        getRegionLabel={(region, selected) =>
+          regionLabel(t, side, region, selected)
+        }
+      />
+    </Box>
+  );
+};
 
 /**
  * Soreness selection on touchable, gender-aware front and back body
@@ -163,9 +212,8 @@ export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
   tags,
   onChange,
 }) => {
-  const { t } = useTranslation();
   const { personalData } = useUserProfileStore();
-  const { figureHeight, figureWidths, chipsMinWidth, onSelectorLayout } =
+  const { figureHeight, figureWidths, chipsBasis, onSelectorLayout } =
     useSelectorSize(personalData.gender);
 
   const toggleRegion = (side: Side, region: SilhouetteRegionId) => {
@@ -176,36 +224,17 @@ export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
     onChange?.(next);
   };
 
-  const figures = SIDES.map((side, index) => {
-    const sideId = side.toLowerCase();
-
-    // The header lets screen reader users jump between the two figures.
-    return (
-      <Box key={side} alignItems="center" gap="xs">
-        <Text variant="label" accessibilityRole="header">
-          {t(SIDE_LABEL_KEYS[side])}
-        </Text>
-        <BodySilhouette
-          gender={personalData.gender}
-          side={side}
-          highlights={[
-            {
-              regions: tags.flatMap((tag) => regionsForTag(tag, side)),
-              color: "primary",
-            },
-          ]}
-          width={figureWidths[index]}
-          height={figureHeight}
-          testID={`muscle-silhouette-${sideId}`}
-          regionTestIDPrefix={`silhouette-${sideId}-region-`}
-          onRegionPress={(region) => toggleRegion(side, region)}
-          getRegionLabel={(region, selected) =>
-            regionLabel(t, side, region, selected)
-          }
-        />
-      </Box>
-    );
-  });
+  const figures = SIDES.map((side, index) => (
+    <SorenessFigure
+      key={side}
+      side={side}
+      gender={personalData.gender}
+      tags={tags}
+      width={figureWidths[index]}
+      height={figureHeight}
+      onRegionPress={(region) => toggleRegion(side, region)}
+    />
+  ));
   const chips = (
     <BodyPartsTagChips
       tags={tags}
@@ -217,7 +246,7 @@ export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
     <SelectorLayout
       figures={figures}
       chips={chips}
-      chipsMinWidth={chipsMinWidth}
+      chipsBasis={chipsBasis}
       onLayout={onSelectorLayout}
     />
   );

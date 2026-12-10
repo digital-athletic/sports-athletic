@@ -17,7 +17,7 @@ jobs:
       # pinned @playwright/test version in package.json; bump both together.
       image: mcr.microsoft.com/playwright:v1.62.1-noble
       options: --user 1001
-    if: contains(github.event.pull_request.labels.*.name, 'app-mobile-app-athlete')
+    if: contains(github.event.pull_request.labels.*.name, 'app-athlete-mobile')
     defaults:
       run:
         working-directory: athlete-mobile

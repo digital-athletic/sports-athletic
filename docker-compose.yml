@@ -46,7 +46,7 @@ services:
       - pnpm_store:/workspace/.pnpm-store
       - web_trainer_node_modules:/workspace/trainer-web/node_modules
     environment:
-      - VITE_SUPABASE_URL=${SUPABASE_URL}
+      - VITE_SUPABASE_URL=${SUPABASE_URL_EXTERNAL}
       - VITE_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
       - VITE_LINK_A11Y_STATEMENT=${VITE_LINK_A11Y_STATEMENT:-}
       - VITE_LINK_A11Y_FEEDBACK=${VITE_LINK_A11Y_FEEDBACK:-}

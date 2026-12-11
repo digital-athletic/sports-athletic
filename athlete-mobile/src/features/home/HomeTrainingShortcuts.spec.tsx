@@ -21,7 +21,9 @@ describe("HomeTrainingShortcuts: rendering", () => {
 
     expect(getByText("Focus & Prevention")).toBeTruthy();
     expect(
-      getByText("Targeted trainings for stability, mobility and prevention"),
+      getByText(
+        "Targeted trainings for stability, prevention and athletic warm-up.",
+      ),
     ).toBeTruthy();
     expect(getByRole("button", { name: FOCUS_LABEL })).toBeTruthy();
   });

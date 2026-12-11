@@ -91,7 +91,7 @@ test.describe("Home: focus and prevention choice", () => {
     ).toBeVisible();
     await expect(
       page.getByText(
-        "Short trainings next to your plan. Pick what you need today.",
+        "Choose your training: targeted focus areas, prevention or a structured warm-up.",
       ),
     ).toBeVisible();
     await expect(
@@ -213,7 +213,7 @@ for (const screen of PHONE_SCREENS) {
       ).toBeInViewport({ ratio: 0.99 });
       await expect(
         page.getByText(
-          "Targeted trainings for stability, mobility and prevention",
+          "Targeted trainings for stability, prevention and athletic warm-up.",
         ),
       ).toBeInViewport();
     });

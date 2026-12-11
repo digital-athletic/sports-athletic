@@ -74,8 +74,8 @@
         "subtitle": "10-20 minütige Trainings für ausgewählte Schwerpunkte"
       },
       "athleticWarmup": {
-        "title": "Athletik Warm-up",
-        "subtitle": "10 bis 25 Min. Warm-up vor deinem Training"
+        "title": "Athletik-Warm-up",
+        "subtitle": "10-25 Min. Mobilität, Aktivierung & Explosivität"
       },
       "preventionTraining": {
         "title": "Präventions-Trainings",
@@ -84,7 +84,7 @@
       "trainingShortcuts": {
         "focusAndPrevention": {
           "title": "Fokus & Prävention",
-          "subtitle": "Gezielte Trainings für Stabilität, Mobilität und Prävention"
+          "subtitle": "Gezielte Trainings für Stabilität, Prävention und Athletik-Warm-up."
         },
         "additionalTrainings": {
           "title": "Zusatztrainings",
@@ -132,7 +132,7 @@
       },
       "focusTrainings": {
         "title": "Fokus & Prävention",
-        "subtitle": "Kurze Trainings neben deinem Plan. Wähle, was du heute brauchst."
+        "subtitle": "Wähle dein Training: gezielte Schwerpunkte, Prävention oder ein strukturiertes Warm-up."
       },
       "workoutWithOwnPlan": "Dein Trainingsplan",
       "startTraining": "Training starten",
@@ -326,12 +326,12 @@
       "gridHeading": "Was möchtest du trainieren?"
     },
     "athleticWarmup": {
-      "gridEyebrow": "Athletik Warm-up · 10 bis 25 Min.",
-      "gridHeading": "Wie viel Zeit hast du?",
-      "SHORT_TITLE": "10 bis 15 Min.",
-      "SHORT_DESC": "Kompaktes Warm-up vor deinem Training",
-      "LONG_TITLE": "20 bis 25 Min.",
-      "LONG_DESC": "Erweitertes Warm-up mit mehr Stabilität und Sprüngen"
+      "gridEyebrow": "Athletik-Warm-up · 10 bis 25 Min.",
+      "gridHeading": "Bereit für dein Training?",
+      "SHORT_TITLE": "Athletik-Warm-up (ca. 10-15 Min.)",
+      "SHORT_DESC": "Kurze Vorbereitung mit Mobilisation, Aktivierung und Explosivität.",
+      "LONG_TITLE": "Athletik-Warm-up (ca. 20-25 Min.)",
+      "LONG_DESC": "Umfangreichere Vorbereitung mit Mobilisation, Stabilität und Explosivität."
     },
     "prevention": {
       "PREVENTION_TILE_ANKLE": "Knöchel",
@@ -539,7 +539,7 @@
     "active": {
       "title": {
         "focus": "Fokus-Training",
-        "athleticWarmup": "Athletik Warm-up",
+        "athleticWarmup": "Athletik-Warm-up",
         "plan": "Training",
         "prevention": "Präventionstraining",
         "strengthTest": "Krafttest"

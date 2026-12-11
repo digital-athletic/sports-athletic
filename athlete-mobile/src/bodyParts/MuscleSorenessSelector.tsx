@@ -5,7 +5,7 @@ import { Card } from "@/theme/Card";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
 import { type TFunction } from "i18next";
-import { type FC, type ReactNode, useState } from "react";
+import { type FC, type ReactElement, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   type LayoutChangeEvent,
@@ -62,8 +62,11 @@ function regionLabel(
     : label;
 }
 
+const toggleTag = (tags: MuscleType[], tag: MuscleType): MuscleType[] =>
+  tags.includes(tag) ? tags.filter((entry) => entry !== tag) : [...tags, tag];
+
 type SelectorLayoutProps = {
-  sideToggle: ReactNode;
+  sideToggle: ReactElement | null;
   figures: ReactNode;
   chips: ReactNode;
   chipsBasis: number;
@@ -88,7 +91,7 @@ const SelectorLayout: FC<SelectorLayoutProps> = ({
     onLayout={onLayout}
     testID="soreness-selector"
   >
-    {sideToggle && <Box width="100%">{sideToggle}</Box>}
+    {sideToggle !== null && <Box width="100%">{sideToggle}</Box>}
     <Card
       variant="outlined"
       backgroundColor="surfaceContainerLow"
@@ -220,6 +223,27 @@ const SorenessFigure: FC<SorenessFigureProps> = ({
   );
 };
 
+type SideToggleProps = {
+  value: Side;
+  onChange: (side: Side) => void;
+};
+
+const SideToggle: FC<SideToggleProps> = ({ value, onChange }) => {
+  const { t } = useTranslation();
+
+  return (
+    <SegmentedControl<Side>
+      accessibilityLabel={t("common.bodyParts.side")}
+      value={value}
+      onChange={onChange}
+      options={SIDES.map((side) => ({
+        value: side,
+        label: t(SIDE_LABEL_KEYS[side]),
+      }))}
+    />
+  );
+};
+
 /**
  * Soreness selection on touchable, gender-aware front and back body
  * silhouettes, side by side, or behind a front/back toggle when the row is too
@@ -231,7 +255,6 @@ export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
   tags,
   onChange,
 }) => {
-  const { t } = useTranslation();
   const { personalData } = useUserProfileStore();
   const [toggledSide, setToggledSide] = useState<Side>("FRONT");
   const {
@@ -243,24 +266,8 @@ export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
   } = useSelectorSize(personalData.gender);
   const shownSides = fitsSideBySide ? SIDES : [toggledSide];
 
-  const toggleRegion = (side: Side, region: SilhouetteRegionId) => {
-    const tag = toMuscleTag(region, side);
-    const next = tags.includes(tag)
-      ? tags.filter((entry) => entry !== tag)
-      : [...tags, tag];
-    onChange?.(next);
-  };
-
-  const sideToggle = !fitsSideBySide && (
-    <SegmentedControl<Side>
-      accessibilityLabel={t("common.bodyParts.side")}
-      value={toggledSide}
-      onChange={setToggledSide}
-      options={SIDES.map((side) => ({
-        value: side,
-        label: t(SIDE_LABEL_KEYS[side]),
-      }))}
-    />
+  const sideToggle = fitsSideBySide ? null : (
+    <SideToggle value={toggledSide} onChange={setToggledSide} />
   );
   const figures = shownSides.map((side) => (
     <SorenessFigure
@@ -271,7 +278,9 @@ export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
       width={figureWidth(side)}
       height={figureHeight}
       showLabel={fitsSideBySide}
-      onRegionPress={(region) => toggleRegion(side, region)}
+      onRegionPress={(region) =>
+        onChange?.(toggleTag(tags, toMuscleTag(region, side)))
+      }
     />
   ));
   const chips = (

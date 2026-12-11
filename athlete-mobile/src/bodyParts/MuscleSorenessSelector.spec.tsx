@@ -11,6 +11,9 @@ import {
 import { type MuscleType } from "./types";
 import { Dimensions } from "react-native";
 
+const portrait = { width: 750, height: 1334, scale: 2, fontScale: 1 };
+const largeText = { ...portrait, fontScale: 2 };
+
 function setGender(gender: "MALE" | "FEMALE") {
   useUserProfileStore.setState({
     personalData: {
@@ -132,10 +135,8 @@ describe("MuscleSorenessSelector: gender awareness", () => {
 });
 
 describe("MuscleSorenessSelector: figure size", () => {
-  const portrait = { width: 750, height: 1334, scale: 2, fontScale: 1 };
   // Not the portrait size turned: a different number proves the window changed.
   const landscape = { width: 1000, height: 600, scale: 2, fontScale: 1 };
-  const largeText = { ...portrait, fontScale: 2 };
 
   beforeEach(() => setGender("MALE"));
 
@@ -210,9 +211,6 @@ describe("MuscleSorenessSelector: figure size", () => {
 });
 
 describe("MuscleSorenessSelector: side toggle", () => {
-  const portrait = { width: 750, height: 1334, scale: 2, fontScale: 1 };
-  const largeText = { ...portrait, fontScale: 2 };
-
   beforeEach(() => setGender("MALE"));
 
   afterEach(async () => {
@@ -233,6 +231,12 @@ describe("MuscleSorenessSelector: side toggle", () => {
       screen.getByRole("tab", { name: "Front", selected: true }),
     ).toBeTruthy();
     expect(screen.queryByTestId("muscle-silhouette-back")).toBeNull();
+  });
+
+  it("hides body side titles when toggle present", async () => {
+    Dimensions.set({ window: largeText, screen: largeText });
+    await render(<MuscleSorenessSelector tags={[]} />);
+    expect(screen.queryByRole("header")).toBeNull();
   });
 
   it("fills the row with the back figure after the back tab is pressed", async () => {

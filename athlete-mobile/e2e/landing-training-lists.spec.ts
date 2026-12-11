@@ -91,7 +91,7 @@ test.describe("Home: focus and prevention choice", () => {
     ).toBeVisible();
     await expect(
       page.getByText(
-        "Short trainings next to your plan. Pick what you need today.",
+        "Choose your training: targeted focus areas, prevention or a structured warm-up.",
       ),
     ).toBeVisible();
     await expect(

@@ -21,7 +21,7 @@ jest.mock("react-native-safe-area-context", () => ({
 
 const FOCUS_LABEL = "Focus-Trainings, 10-20 minutes topic specific training";
 const ATHLETIC_WARMUP_LABEL =
-  "Athletic Warm-up, 10 to 25 min warm-up before your sport";
+  "Athletic Warm-up, 10-25 min mobility, activation & explosiveness";
 const PREVENTION_LABEL = "Imminent Pains, Specifically improve imminent pains";
 
 beforeEach(() => {
@@ -53,7 +53,9 @@ describe("FocusTrainingListScreen: headline", () => {
     const { getByText } = await render(<FocusTrainingListScreen />);
 
     expect(
-      getByText("Short trainings next to your plan. Pick what you need today."),
+      getByText(
+        "Choose your training: targeted focus areas, prevention or a structured warm-up.",
+      ),
     ).toBeTruthy();
   });
 
@@ -63,7 +65,7 @@ describe("FocusTrainingListScreen: headline", () => {
 
     expect(
       getByText(
-        "Kurze Trainings neben deinem Plan. Wähle, was du heute brauchst.",
+        "Wähle dein Training: gezielte Schwerpunkte, Prävention oder ein strukturiertes Warm-up.",
       ),
     ).toBeTruthy();
   });
@@ -82,12 +84,12 @@ describe("FocusTrainingListScreen: tiles", () => {
     expect(getByRole("button", { name: PREVENTION_LABEL })).toBeTruthy();
   });
 
-  it("shows the athletic warm-up tile right after the focus tile", async () => {
+  it("shows the athletic warm-up tile first, then focus and prevention", async () => {
     const { getAllByRole } = await render(<FocusTrainingListScreen />);
 
     expect(
       getAllByRole("button").map((tile) => tile.props.accessibilityLabel),
-    ).toEqual([FOCUS_LABEL, ATHLETIC_WARMUP_LABEL, PREVENTION_LABEL]);
+    ).toEqual([ATHLETIC_WARMUP_LABEL, FOCUS_LABEL, PREVENTION_LABEL]);
   });
 
   it("shows the athletic warm-up tile in German", async () => {
@@ -96,7 +98,7 @@ describe("FocusTrainingListScreen: tiles", () => {
 
     expect(
       getByRole("button", {
-        name: "Athletik Warm-up, 10 bis 25 Min. Warm-up vor deinem Training",
+        name: "Athletik-Warm-up, 10-25 Min. Mobilität, Aktivierung & Explosivität",
       }),
     ).toBeTruthy();
   });

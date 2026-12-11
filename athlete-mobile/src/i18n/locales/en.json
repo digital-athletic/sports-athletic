@@ -14,6 +14,7 @@
     "bodyParts": {
       "selected": "selected",
       "selectHurtingParts": "Select the areas that hurt",
+      "side": "Body side",
       "front": "Front",
       "back": "Back"
     },

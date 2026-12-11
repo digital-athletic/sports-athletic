@@ -1,3 +1,4 @@
+import { SegmentedControl } from "@/form/SegmentedControl";
 import { useUserProfileStore } from "@/store/userProfileStore";
 import { Box } from "@/theme/Box";
 import { Card } from "@/theme/Card";
@@ -62,6 +63,7 @@ function regionLabel(
 }
 
 type SelectorLayoutProps = {
+  sideToggle: ReactNode;
   figures: ReactNode;
   chips: ReactNode;
   chipsBasis: number;
@@ -69,10 +71,11 @@ type SelectorLayoutProps = {
 };
 
 /**
- * The chips and the back figure wrap below when the row is too narrow. At large
- * text the chips basis can be wider than the row, so the chips shrink to it.
+ * The chips wrap below when the row is too narrow. At large text the chips
+ * basis can be wider than the row, so the chips shrink to it.
  */
 const SelectorLayout: FC<SelectorLayoutProps> = ({
+  sideToggle,
   figures,
   chips,
   chipsBasis,
@@ -85,6 +88,7 @@ const SelectorLayout: FC<SelectorLayoutProps> = ({
     onLayout={onLayout}
     testID="soreness-selector"
   >
+    {sideToggle && <Box width="100%">{sideToggle}</Box>}
     <Card
       variant="outlined"
       backgroundColor="surfaceContainerLow"
@@ -140,11 +144,12 @@ function useSelectorSize(gender: SilhouetteGender) {
     scaledHeight,
     Math.floor(rowWidth / widestRatio),
   );
-  const figureWidths = SIDES.map((side) =>
-    Math.round(figureHeight * widthToHeight(gender, side)),
-  );
-  const cardWidth =
-    figureWidths[0] + spacing[FIGURE_GAP] + figureWidths[1] + 2 * cardInset;
+  const figureWidth = (side: Side) =>
+    Math.round(figureHeight * widthToHeight(gender, side));
+  const figuresRowWidth =
+    figureWidth("FRONT") + spacing[FIGURE_GAP] + figureWidth("BACK");
+  const fitsSideBySide = figuresRowWidth <= rowWidth;
+  const cardWidth = figuresRowWidth + 2 * cardInset;
   const chipsBasis = Math.max(
     CHIPS_MIN_WIDTH * textScale,
     Math.round(CHIPS_SHARE_OF_CARD * cardWidth),
@@ -155,7 +160,13 @@ function useSelectorSize(gender: SilhouetteGender) {
     if (measured > 0) setSelectorWidth(measured);
   };
 
-  return { figureHeight, figureWidths, chipsBasis, onSelectorLayout };
+  return {
+    figureHeight,
+    figureWidth,
+    fitsSideBySide,
+    chipsBasis,
+    onSelectorLayout,
+  };
 }
 
 type SorenessFigureProps = {
@@ -164,6 +175,7 @@ type SorenessFigureProps = {
   tags: MuscleType[];
   width: number;
   height: number;
+  showLabel: boolean;
   onRegionPress: (region: SilhouetteRegionId) => void;
 };
 
@@ -173,6 +185,7 @@ const SorenessFigure: FC<SorenessFigureProps> = ({
   tags,
   width,
   height,
+  showLabel,
   onRegionPress,
 }) => {
   const { t } = useTranslation();
@@ -180,9 +193,11 @@ const SorenessFigure: FC<SorenessFigureProps> = ({
 
   return (
     <Box alignItems="center" gap="xs">
-      <Text variant="label" accessibilityRole="header">
-        {t(SIDE_LABEL_KEYS[side])}
-      </Text>
+      {showLabel && (
+        <Text variant="label" accessibilityRole="header">
+          {t(SIDE_LABEL_KEYS[side])}
+        </Text>
+      )}
       <BodySilhouette
         gender={gender}
         side={side}
@@ -207,17 +222,26 @@ const SorenessFigure: FC<SorenessFigureProps> = ({
 
 /**
  * Soreness selection on touchable, gender-aware front and back body
- * silhouettes. Emits lateralized MuscleType values (left biceps stays left);
- * tags outside the silhouette vocabulary (legacy persisted values) pass through
- * untouched.
+ * silhouettes, side by side, or behind a front/back toggle when the row is too
+ * narrow for both. Emits lateralized MuscleType values (left biceps stays
+ * left); tags outside the silhouette vocabulary (legacy persisted values) pass
+ * through untouched.
  */
 export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
   tags,
   onChange,
 }) => {
+  const { t } = useTranslation();
   const { personalData } = useUserProfileStore();
-  const { figureHeight, figureWidths, chipsBasis, onSelectorLayout } =
-    useSelectorSize(personalData.gender);
+  const [toggledSide, setToggledSide] = useState<Side>("FRONT");
+  const {
+    figureHeight,
+    figureWidth,
+    fitsSideBySide,
+    chipsBasis,
+    onSelectorLayout,
+  } = useSelectorSize(personalData.gender);
+  const shownSides = fitsSideBySide ? SIDES : [toggledSide];
 
   const toggleRegion = (side: Side, region: SilhouetteRegionId) => {
     const tag = toMuscleTag(region, side);
@@ -227,14 +251,26 @@ export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
     onChange?.(next);
   };
 
-  const figures = SIDES.map((side, index) => (
+  const sideToggle = !fitsSideBySide && (
+    <SegmentedControl<Side>
+      accessibilityLabel={t("common.bodyParts.side")}
+      value={toggledSide}
+      onChange={setToggledSide}
+      options={SIDES.map((side) => ({
+        value: side,
+        label: t(SIDE_LABEL_KEYS[side]),
+      }))}
+    />
+  );
+  const figures = shownSides.map((side) => (
     <SorenessFigure
       key={side}
       side={side}
       gender={personalData.gender}
       tags={tags}
-      width={figureWidths[index]}
+      width={figureWidth(side)}
       height={figureHeight}
+      showLabel={fitsSideBySide}
       onRegionPress={(region) => toggleRegion(side, region)}
     />
   ));
@@ -247,6 +283,7 @@ export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
 
   return (
     <SelectorLayout
+      sideToggle={sideToggle}
       figures={figures}
       chips={chips}
       chipsBasis={chipsBasis}

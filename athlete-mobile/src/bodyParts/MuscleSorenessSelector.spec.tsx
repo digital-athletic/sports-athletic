@@ -192,7 +192,7 @@ describe("MuscleSorenessSelector: figure size", () => {
     await screen.unmount();
   });
 
-  it("keeps each figure within the row width at large text", async () => {
+  it("keeps the front figure within the row width at large text", async () => {
     Dimensions.set({ window: largeText, screen: largeText });
     await render(<MuscleSorenessSelector tags={[]} />);
 
@@ -201,15 +201,53 @@ describe("MuscleSorenessSelector: figure size", () => {
       nativeEvent: { layout: { width: 343, height: 0, x: 0, y: 0 } },
     });
 
-    // The back figure is the wider one and fills the row exactly.
-    expect(screen.getByTestId("muscle-silhouette-back")).toHaveProp(
-      "width",
-      300,
-    );
     expect(screen.getByTestId("muscle-silhouette-front")).toHaveProp(
       "width",
       290,
     );
     await screen.unmount();
+  });
+});
+
+describe("MuscleSorenessSelector: side toggle", () => {
+  const portrait = { width: 750, height: 1334, scale: 2, fontScale: 1 };
+  const largeText = { ...portrait, fontScale: 2 };
+
+  beforeEach(() => setGender("MALE"));
+
+  afterEach(async () => {
+    await screen.unmount();
+    Dimensions.set({ window: portrait, screen: portrait });
+  });
+
+  it("shows no toggle when both views fit side by side", async () => {
+    await render(<MuscleSorenessSelector tags={[]} />);
+    expect(screen.queryByRole("tab")).toBeNull();
+  });
+
+  it("shows the front view behind a toggle when both views do not fit", async () => {
+    Dimensions.set({ window: largeText, screen: largeText });
+    await render(<MuscleSorenessSelector tags={[]} />);
+
+    expect(
+      screen.getByRole("tab", { name: "Front", selected: true }),
+    ).toBeTruthy();
+    expect(screen.queryByTestId("muscle-silhouette-back")).toBeNull();
+  });
+
+  it("fills the row with the back figure after the back tab is pressed", async () => {
+    Dimensions.set({ window: largeText, screen: largeText });
+    await render(<MuscleSorenessSelector tags={[]} />);
+    // A row of 300 inside the card padding of 20 and the border of 1.5.
+    await fireEvent(screen.getByTestId("soreness-selector"), "layout", {
+      nativeEvent: { layout: { width: 343, height: 0, x: 0, y: 0 } },
+    });
+
+    await fireEvent.press(screen.getByRole("tab", { name: "Back" }));
+
+    expect(screen.getByTestId("muscle-silhouette-back")).toHaveProp(
+      "width",
+      300,
+    );
   });
 });

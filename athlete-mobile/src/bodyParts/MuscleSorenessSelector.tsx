@@ -37,7 +37,6 @@ const SIDE_LABEL_KEYS = {
 const FIGURE_SHARE_OF_LONGER_SIDE = 0.5;
 const CARD_PADDING = "l";
 const GAP = "l";
-// Wider than GAP so a tap near the edge of one figure does not hit the other.
 const FIGURE_GAP = "xl";
 const CHIPS_MIN_WIDTH = 200;
 // The chips sit beside the card only with at least this share of its width,
@@ -48,8 +47,8 @@ const CHIPS_SHARE_OF_CARD = 0.8;
 const CARD_GROW = 1;
 const CHIPS_GROW = 3;
 
-// Web conveys the state via aria-checked; native react-native-svg drops
-// accessibilityState, so screen readers get it via the label instead.
+// react-native-svg drops accessibilityState on iOS and Android, so the label
+// announces the selection there. On web, aria-checked announces it.
 function regionLabel(
   t: TFunction,
   side: Side,
@@ -179,7 +178,6 @@ const SorenessFigure: FC<SorenessFigureProps> = ({
   const { t } = useTranslation();
   const sideId = side.toLowerCase();
 
-  // The header lets screen reader users jump between the two figures.
   return (
     <Box alignItems="center" gap="xs">
       <Text variant="label" accessibilityRole="header">

@@ -69,6 +69,7 @@ export const SnapSliderInputField: FC<Props> = ({
     <Box>
       {descriptionText ? <Text variant="body">{descriptionText}</Text> : null}
       <Box marginTop="s" paddingHorizontal="m">
+        {/* @expo/ui has no scheme prop for the slider, so native details such as the thumb shadow follow the device. */}
         <Slider
           accessibilityLabel={accessibilityLabel}
           maximumTrackTintColor={colors.surfaceContainerHigh}

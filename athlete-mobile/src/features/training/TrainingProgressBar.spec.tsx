@@ -9,8 +9,15 @@ jest.mock("@expo/ui/swift-ui", () => {
   const { createElement } = jest.requireActual("react");
   const { View } = jest.requireActual("react-native");
   return {
-    Host: ({ children, testID }: { children?: ReactNode; testID?: string }) =>
-      createElement(View, { testID }, children),
+    Host: ({
+      children,
+      testID,
+      colorScheme,
+    }: {
+      children?: ReactNode;
+      testID?: string;
+      colorScheme?: string;
+    }) => createElement(View, { testID, colorScheme }, children),
     ProgressView: (props: object) =>
       createElement(View, { testID: "native-progress", ...props }),
   };
@@ -26,8 +33,13 @@ jest.mock("@expo/ui/jetpack-compose", () => {
   const { createElement } = jest.requireActual("react");
   const { View } = jest.requireActual("react-native");
   return {
-    Host: ({ children, testID }: { children?: ReactNode; testID?: string }) =>
-      createElement(View, { testID }, children),
+    Host: ({
+      children,
+      colorScheme,
+    }: {
+      children?: ReactNode;
+      colorScheme?: string;
+    }) => createElement(View, { testID: "native-host", colorScheme }, children),
     LinearProgressIndicator: (props: object) =>
       createElement(View, { testID: "native-progress", ...props }),
   };
@@ -62,6 +74,13 @@ describe("TrainingProgressBar: iOS", () => {
     await render(<IosTrainingProgressBar progress={0.5} />);
     expect(screen.getByTestId("training-progress-bar")).toBeTruthy();
   });
+
+  it("gives the native host the app color scheme", async () => {
+    await render(<IosTrainingProgressBar progress={0.5} />);
+    expect(screen.getByTestId("training-progress-bar").props.colorScheme).toBe(
+      theme.colorScheme,
+    );
+  });
 });
 
 describe("TrainingProgressBar: Android", () => {
@@ -88,5 +107,12 @@ describe("TrainingProgressBar: Android", () => {
     expect(
       screen.getByTestId("native-progress").props.modifiers,
     ).toContainEqual({ testID: "training-progress-bar" });
+  });
+
+  it("gives the native host the app color scheme", async () => {
+    await render(<AndroidTrainingProgressBar progress={0.5} />);
+    expect(screen.getByTestId("native-host").props.colorScheme).toBe(
+      theme.colorScheme,
+    );
   });
 });

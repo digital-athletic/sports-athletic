@@ -213,7 +213,7 @@ for (const screen of PHONE_SCREENS) {
       ).toBeInViewport({ ratio: 0.99 });
       await expect(
         page.getByText(
-          "Targeted trainings for stability, mobility and prevention",
+          "Targeted trainings for stability, prevention and athletic warm-up.",
         ),
       ).toBeInViewport();
     });

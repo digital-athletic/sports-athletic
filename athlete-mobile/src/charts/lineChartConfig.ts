@@ -22,16 +22,14 @@ export const LINE_CHART_DATA = {
 
 /** Chart colors for the active theme */
 export const lineChartColors = (colors: Theme["colors"]) => ({
-  /** Squat line color (black) */
-  squad: colors.squad,
-  /** Deadlift line color (purple) */
-  deadlift: colors.deadlift,
-  /** Bench Press line color (green) */
-  benchPress: colors.benchPress,
-  /** Rowing line color (blue) */
-  rowing: colors.rowing,
-  /** Shoulder Press line color (pink) */
-  shoulderPress: colors.shoulderPress,
+  /** Line colors, one per series in order */
+  series: [
+    colors.chart1,
+    colors.chart2,
+    colors.chart3,
+    colors.chart4,
+    colors.chart5,
+  ] as const,
   /** Grid/rules line color */
   grid: colors.outlineVariant,
   /** Axis label text color */

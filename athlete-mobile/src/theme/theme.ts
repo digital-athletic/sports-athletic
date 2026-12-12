@@ -2,8 +2,11 @@ import { createTheme, useTheme as useRestyleTheme } from "@shopify/restyle";
 import { colors, darkColors } from "./colors";
 import { textVariants } from "./textVariants";
 
+export type AppColorScheme = "light" | "dark";
+
 export const theme = createTheme({
   colors,
+  colorScheme: "light" as AppColorScheme,
   borderRadii: {
     none: 0,
     s: 4,
@@ -155,6 +158,10 @@ export type Theme = typeof theme;
 export type ThemeColor = keyof Theme["colors"];
 
 // Not used by the app yet, prepared for app-wide dark mode
-export const darkTheme: Theme = { ...theme, colors: darkColors };
+export const darkTheme: Theme = {
+  ...theme,
+  colors: darkColors,
+  colorScheme: "dark",
+};
 
 export const useTheme = useRestyleTheme<Theme>;

@@ -5,6 +5,7 @@ import { StyleSheet, View } from "react-native";
 import { AppIcon } from "@/common/AppIcon";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
+import { useAppColorScheme } from "@/theme/useAppColorScheme";
 
 export type SelectOption = { value: string; label: string };
 
@@ -27,6 +28,7 @@ export const SelectMenu: FC<SelectMenuProps> = ({
   accessibilityLabel,
 }) => {
   const { colors } = useTheme();
+  const colorScheme = useAppColorScheme();
   const currentLabel =
     options.find((option) => option.value === value)?.label ?? "";
 
@@ -40,6 +42,8 @@ export const SelectMenu: FC<SelectMenuProps> = ({
   return (
     <MenuView
       actions={actions}
+      // Android only: @expo/ui has no scheme prop for the iOS menu, which follows the device.
+      colorScheme={colorScheme}
       onPressAction={({ nativeEvent }) => {
         const option = options[Number(nativeEvent.event)];
         if (option) onChange(option.value);

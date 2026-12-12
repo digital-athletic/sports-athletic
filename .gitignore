@@ -9,7 +9,13 @@ node_modules/
 # pnpm
 .pnpm-store/
 .env
+.env.*
+!.env.default
 
 # macOS
 .DS_Store
 *.pem
+
+# Zenodo sandbox mirror state (sandbox data is wiped regularly)
+media-library/manifest.sandbox.zenodo.org.json
+media-library/*.tmp

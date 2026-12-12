@@ -12,7 +12,7 @@ Problems of the local development setup are covered in the [root README](../../R
 | Trainer web shows a blank page or 404 after a reload | Host does not route unknown paths to `index.html` | Configure the fallback, or use `server.js`. See [Trainer web](deployment.md#2-trainer-web). |
 | Trainer web cannot reach the backend | Wrong `VITE_SUPABASE_URL`, or a build made with old values | Values are inlined at build time. Correct them and rebuild. |
 | Signed-in trainer sees no teams and cannot create one | Account has no trainer access | An admin grants it on the admin page, see [Administration](administration.md#admins-and-trainers). |
-| No "Admin" button for the operator | Account is not an admin | Set the flag in the database, see [Administration](administration.md#admins-and-trainers). |
+| No "Admin" button for the operator | Account is not an admin | Assign it in the Supabase dashboard, see [Administration](administration.md#admins-and-trainers). |
 | "permission denied for table" from the API | Migrations were applied partially or by another role than `postgres` | Run `supabase db push` again and then the [database tests](../../supabase/tests/README.md). |
 | OTA update does not reach devices | Update published to another channel than the build's, or the app version changed | See [Publishing OTA updates](../../athlete-mobile/docs/publishing-ota-updates-eas.md). |
 | Training data missing in the dashboard | Sync disabled or in activity-only mode, or the athlete has been offline | Check the sync variables in [Configuration](configuration.md#athlete-app). |

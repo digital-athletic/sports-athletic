@@ -4,7 +4,13 @@
 
 Roles and what they allow are specified in [Trainer access and admin](../../trainer-web/docs/specs/access/trainer-access-and-admin.md). For operators, two things matter.
 
-**The first admin is created in the database.** There is no UI for it. The person signs in once so that the account exists, then run as a database superuser (SQL editor in the dashboard, or `psql`):
+**The first admin is assigned in the Supabase dashboard.** The apps offer no way to do it. The person signs in once so that the account exists. Then:
+
+1. Under Authentication, find the user by email and copy the user ID.
+2. In the Table Editor, open `user_profiles` and find the row with that `user_id`. When the account has no row yet, insert one with that `user_id`.
+3. Set `admin_granted_at` to the current time and save.
+
+The same works as one SQL statement, in the SQL editor or with `psql`:
 
 ```sql
 INSERT INTO public.user_profiles (user_id, admin_granted_at)

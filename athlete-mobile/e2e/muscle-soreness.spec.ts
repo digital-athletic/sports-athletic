@@ -55,16 +55,16 @@ async function navigateToPainScreen(page: Page) {
   ).toBeVisible({ timeout: 10000 });
 }
 
-function silhouette(page: Page): Locator {
-  return page.getByTestId("muscle-silhouette");
+function figures(page: Page): Locator {
+  return page.getByTestId("soreness-figure");
 }
 
 // Regions are exposed as ARIA checkboxes (toggle semantics; role="button"
 // would make react-native-web render a real <button>, invalid inside <svg>).
-// Queries are scoped to the silhouette because central region names (e.g.
-// "neck") also appear as removable chips in the selected-muscles list.
+// Queries are scoped to the figures because region names also appear as
+// removable chips in the selected-muscles list.
 function region(page: Page, name: string): Locator {
-  return silhouette(page).getByRole("checkbox", { name, exact: true });
+  return figures(page).getByRole("checkbox", { name, exact: true });
 }
 
 // A coordinate click (locator.click) aims at the bounding-box center, which
@@ -88,7 +88,9 @@ test.describe("Muscle Soreness: selection", () => {
   }) => {
     await mockSupabaseAuth(page);
     await navigateToMuscleSoreness(page);
-    await expect(region(page, "neck")).toBeVisible({ timeout: 5000 });
+    await expect(region(page, "left front thigh")).toBeVisible({
+      timeout: 5000,
+    });
 
     // Both picks stay in one body area (lower body): soreness across several
     // areas makes the generator refuse the workout by design.
@@ -97,8 +99,6 @@ test.describe("Muscle Soreness: selection", () => {
       "aria-checked",
       "true",
     );
-
-    await page.getByRole("tab", { name: "Back" }).click();
     await clickRegion(page, "left back thigh");
 
     const chips = selectedChips(page);

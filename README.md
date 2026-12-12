@@ -136,6 +136,7 @@ Each project has its own README with detailed documentation:
 - [Supabase README](supabase/README.md) - Database setup and migrations
 - [Athlete Mobile README](athlete-mobile/README.md) - Mobile app development, native builds
 - [Trainer Web README](trainer-web/README.md) - Web app development
+- [Operator Handbook](docs/operations/README.md) - Running the platform in production: deployment, configuration, administration, troubleshooting
 
 ## License
 

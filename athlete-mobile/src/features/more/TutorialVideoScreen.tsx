@@ -38,7 +38,7 @@ export default function TutorialVideoScreen() {
           video below it, so the player buttons stay clear of the header. */}
       <ScrollBox
         flex={1}
-        backgroundColor="surfaceContainerHigh"
+        backgroundColor="surfaceContainerLowest"
         contentInsetAdjustmentBehavior="automatic"
       >
         {tutorial && (

@@ -1,0 +1,9 @@
+# Isolated node_modules with symlinks to the pnpm store
+nodeLinker: isolated
+
+# Packages can only access their explicitly declared dependencies
+strictPeerDependencies: true
+
+# Only install versions published at least 7 days ago, so compromised releases are
+# pulled from the registry before they reach us.
+minimumReleaseAge: 10080

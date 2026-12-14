@@ -1,7 +1,13 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createHttpClient, HttpError } from "./http.ts";
-import { HANG, json, stubFetch } from "./fetch-stub.test-helper.ts";
+import {
+  brokenBody,
+  HANG,
+  json,
+  stallingBody,
+  stubFetch,
+} from "./fetch-stub.test-helper.ts";
 
 const fetchStub = stubFetch();
 const http = createHttpClient({
@@ -74,6 +80,36 @@ describe("createHttpClient", () => {
       (error: unknown) =>
         error instanceof DOMException && error.name === "TimeoutError",
     );
+    assert.equal(fetchStub.calls.length, 1);
+  });
+
+  it("retries a GET whose body stalls after the headers", async () => {
+    fetchStub.respond(stallingBody('{"ok":'), json({ ok: true }));
+    assert.deepEqual(await http.json(url), { ok: true });
+    assert.equal(fetchStub.calls.length, 2);
+  });
+
+  it("retries a GET whose body breaks off", async () => {
+    fetchStub.respond(brokenBody('{"ok":'), json({ ok: true }));
+    assert.deepEqual(await http.json(url), { ok: true });
+    assert.equal(fetchStub.calls.length, 2);
+  });
+
+  it("does not retry a POST whose body breaks off", async () => {
+    fetchStub.respond(brokenBody('{"ok":'));
+    await assert.rejects(http.json(url, { method: "POST" }), /terminated/);
+    assert.equal(fetchStub.calls.length, 1);
+  });
+
+  it("does not retry a body that is not JSON", async () => {
+    fetchStub.respond(new Response("<html>"));
+    await assert.rejects(http.json(url), SyntaxError);
+    assert.equal(fetchStub.calls.length, 1);
+  });
+
+  it("limits retries per request", async () => {
+    fetchStub.respond(json({}, 503));
+    await assert.rejects(http.request(url, { maxRetries: 0 }), HttpError);
     assert.equal(fetchStub.calls.length, 1);
   });
 });

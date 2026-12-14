@@ -59,9 +59,10 @@ does not retry it, because Zenodo may have created the draft anyway, and
 it tells you to check. Publishing a Zenodo draft record is retried up
 to three times after a server error or timeout (30 s, 1 min, 2 min
 apart): each try first reads how far the last one got, so no step runs
-twice. Every request has a time limit (2 minutes, 15 minutes for a file
-upload or download), so a stalled connection fails instead of hanging
-the run. Files in the Supabase buckets that no exercise
+twice. Every request has a time limit, so a stalled connection fails
+instead of hanging the run: 2 minutes for a Zenodo API call, 5 minutes
+for a file upload or download (tried up to three times, so a stalled
+file fails after about 15 minutes), 30 seconds for a dry run check. Files in the Supabase buckets that no exercise
 references are not copied. A Supabase file only counts as missing when
 Supabase answers 400 or 404; any other error, such as a rate limit, stops
 the run.

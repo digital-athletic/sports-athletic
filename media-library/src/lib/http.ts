@@ -9,8 +9,9 @@
  * default GET and HEAD. A POST that timed out may still have run, and
  * sending it again could create a second Zenodo draft record. Any other
  * error status throws an `HttpError`. Every attempt has a timeout
- * (`timeoutMs`), so a stalled connection fails like a network error
- * instead of hanging the run.
+ * (`timeoutMs`) that covers reading the response body too, so a stalled
+ * connection fails like a network error instead of hanging the run. A
+ * body that breaks off or stalls is retried like a failed request.
  */
 
 export type RequestOptions = {
@@ -25,10 +26,23 @@ export type RequestOptions = {
   retryServerErrors?: boolean;
   /** Overrides the client's `timeoutMs`, e.g. for a large upload. */
   timeoutMs?: number;
+  /** Overrides the client's `maxRetries`. */
+  maxRetries?: number;
 };
 
 export type HttpClient = {
+  /** The response of a successful request; its body is not read. */
   request: (url: string, options?: RequestOptions) => Promise<Response>;
+  /**
+   * Reads a successful response with `read`. A read that fails with a
+   * transient error retries the whole request, so `read` must start over
+   * each time, e.g. by truncating a file it writes.
+   */
+  read: <T>(
+    url: string,
+    options: RequestOptions,
+    read: (response: Response) => Promise<T>,
+  ) => Promise<T>;
   json: <T>(url: string, options?: RequestOptions) => Promise<T>;
 };
 
@@ -57,8 +71,11 @@ export function isTransientError(error: unknown): boolean {
   if (error instanceof HttpError) {
     return error.status === 429 || error.status >= 500;
   }
-  // fetch rejects a broken connection with this TypeError.
-  if (error instanceof TypeError) return error.message === "fetch failed";
+  // fetch rejects a broken connection with "fetch failed", and a body
+  // that breaks off with "terminated".
+  if (error instanceof TypeError) {
+    return error.message === "fetch failed" || error.message === "terminated";
+  }
   return error instanceof DOMException && error.name === "TimeoutError";
 }
 
@@ -89,18 +106,19 @@ export function createHttpClient(config: {
     if (wait > 0) await sleep(wait);
   }
 
-  async function request(
+  async function read<T>(
     url: string,
-    options: RequestOptions = {},
-  ): Promise<Response> {
+    options: RequestOptions,
+    readResponse: (response: Response) => Promise<T>,
+  ): Promise<T> {
     const method = options.method ?? "GET";
     const retryServerErrors =
       options.retryServerErrors ?? (method === "GET" || method === "HEAD");
+    const maxRetries = options.maxRetries ?? config.maxRetries;
     for (let attempt = 0; ; attempt++) {
       await waitForSlot();
-      let response: Response;
       try {
-        response = await fetch(url, {
+        const response = await fetch(url, {
           method,
           headers: {
             "User-Agent": USER_AGENT,
@@ -110,30 +128,38 @@ export function createHttpClient(config: {
           body: options.body,
           signal: AbortSignal.timeout(options.timeoutMs ?? config.timeoutMs),
         });
-      } catch (error: unknown) {
-        if (!retryServerErrors || attempt >= config.maxRetries) throw error;
-        await sleep(backoffMs(attempt));
-        continue;
-      }
-      if (response.ok) return response;
+        if (response.ok) return await readResponse(response);
 
-      const body = await response.text();
-      const retryable =
-        response.status === 429 ||
-        (retryServerErrors && response.status >= 500);
-      if (!retryable || attempt >= config.maxRetries) {
-        throw new HttpError(response.status, url, body);
+        const body = await response.text();
+        const retryable =
+          response.status === 429 ||
+          (retryServerErrors && response.status >= 500);
+        if (!retryable || attempt >= maxRetries) {
+          throw new HttpError(response.status, url, body);
+        }
+        await sleep(retryDelayMs(response, attempt));
+      } catch (error: unknown) {
+        if (error instanceof HttpError) throw error;
+        const retryable = retryServerErrors && isTransientError(error);
+        if (!retryable || attempt >= maxRetries) throw error;
+        await sleep(backoffMs(attempt));
       }
-      await sleep(retryDelayMs(response, attempt));
     }
   }
 
-  async function json<T>(url: string, options?: RequestOptions): Promise<T> {
-    const response = await request(url, options);
-    const data: unknown = await response.json();
+  const request = (url: string, options: RequestOptions = {}) =>
+    read(url, options, async (response) => response);
+
+  async function json<T>(
+    url: string,
+    options: RequestOptions = {},
+  ): Promise<T> {
+    const data: unknown = await read(url, options, (response) =>
+      response.json(),
+    );
     // The APIs are trusted; callers read only the fields they declare in T.
     return data as T;
   }
 
-  return { request, json };
+  return { request, read, json };
 }

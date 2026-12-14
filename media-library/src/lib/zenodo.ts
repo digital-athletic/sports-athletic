@@ -68,8 +68,12 @@ export type ZenodoClient = ReturnType<typeof createZenodoClient>;
 export const normalizeChecksum = (checksum: string): string =>
   checksum.replace(/^md5:/, "");
 
-/** A video is at most about 25 MB; Zenodo can be slow to accept it. */
-const UPLOAD_TIMEOUT_MS = 15 * 60_000;
+/**
+ * A video is at most about 25 MB, so 5 minutes allow for about 85 kB/s.
+ * With 2 retries a stalled upload fails after about 15 minutes.
+ */
+const UPLOAD_TIMEOUT_MS = 5 * 60_000;
+const UPLOAD_MAX_RETRIES = 2;
 
 export function createZenodoClient(
   http: HttpClient,
@@ -94,45 +98,58 @@ export function createZenodoClient(
   });
 
   const get = (id: number) => http.json<Deposition>(`${depositions}/${id}`);
+  // Inside publish, only the publish loop retries server errors, so the
+  // retries do not multiply.
+  const once = { retryServerErrors: false };
 
   /**
    * The Zenodo draft record's live Zenodo community request, if any.
    * Zenodo answers `GET .../draft/review` with 500 once a request exists,
-   * so that call is not retried, and on a server error the request is
-   * looked up in the request search. A declined, cancelled or expired
-   * request counts as none, so the caller creates a new one.
+   * so on a server error the request is looked up in the request search.
+   * A declined, cancelled or expired request counts as none, so the caller
+   * creates a new one. Only a 404 proves there is no request: a search
+   * that finds none after a 500 may lag behind, so the 500 is thrown and
+   * the publish loop tries again later. Creating a request then would
+   * replace one that a timed-out step already created.
    */
   async function findCommunityRequest(
     id: number,
   ): Promise<CommunityRequest | undefined> {
+    let reviewError: HttpError;
     try {
       const request = await http.json<CommunityRequest>(
         `${records}/${id}/draft/review`,
-        { retryServerErrors: false },
+        once,
       );
       return isLive(request) ? request : undefined;
     } catch (error: unknown) {
       if (!(error instanceof HttpError)) throw error;
       if (error.status === 404) return undefined;
       if (error.status < 500) throw error;
+      reviewError = error;
     }
     const result = await http.json<{ hits: { hits: CommunityRequest[] } }>(
       `${apiUrl}/requests?q=${encodeURIComponent(`topic.record:${id}`)}`,
+      once,
     );
-    return result.hits.hits.find(
-      (request) => request.type === "community-submission" && isLive(request),
+    const submissions = result.hits.hits.filter(
+      (request) => request.type === "community-submission",
     );
+    if (submissions.length === 0) throw reviewError;
+    return submissions.find(isLive);
   }
 
   async function publishOnce(
     id: number,
     communityId?: string,
   ): Promise<Deposition> {
-    const deposition = await get(id);
+    const getOnce = () =>
+      http.json<Deposition>(`${depositions}/${id}`, once);
+    const deposition = await getOnce();
     if (deposition.submitted) return deposition;
     if (!communityId) {
       await send("POST", `${depositions}/${id}/actions/publish`);
-      return get(id);
+      return getOnce();
     }
     let request =
       (await findCommunityRequest(id)) ??
@@ -159,7 +176,7 @@ export function createZenodoClient(
         `Zenodo community request ${request.id} is ${request.status}`,
       );
     }
-    return get(id);
+    return getOnce();
   }
 
   return {
@@ -181,6 +198,7 @@ export function createZenodoClient(
         // Safe to send twice: the upload replaces a file of the same name.
         retryServerErrors: true,
         timeoutMs: UPLOAD_TIMEOUT_MS,
+        maxRetries: UPLOAD_MAX_RETRIES,
       });
     },
 

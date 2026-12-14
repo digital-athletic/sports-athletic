@@ -70,9 +70,15 @@ const EXERCISES_JSON = join(
 /** About 80 requests per minute and 4,800 per hour, below Zenodo's limits. */
 const ZENODO_MIN_INTERVAL_MS = 750;
 
-/** Time limits per attempt, so a stalled connection cannot hang the run. */
+/**
+ * Time limits per attempt, so a stalled connection cannot hang the run.
+ * A download of up to about 25 MB with 2 retries fails after about 15
+ * minutes; the dry run's HEAD checks need no body.
+ */
 const ZENODO_TIMEOUT_MS = 2 * 60_000;
-const DOWNLOAD_TIMEOUT_MS = 15 * 60_000;
+const DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
+const DOWNLOAD_MAX_RETRIES = 2;
+const HEAD_TIMEOUT_MS = 30_000;
 
 function requireEnv(name: string): string {
   const value = process.env[name];
@@ -210,10 +216,15 @@ async function dryRun(
   limit: number,
 ): Promise<void> {
   const exists = (bucket: string, name: string): Promise<boolean> =>
-    http.request(publicUrl(supabaseUrl, bucket, name), { method: "HEAD" }).then(
-      () => true,
-      () => false,
-    );
+    http
+      .request(publicUrl(supabaseUrl, bucket, name), {
+        method: "HEAD",
+        timeoutMs: HEAD_TIMEOUT_MS,
+      })
+      .then(
+        () => true,
+        () => false,
+      );
   const skipped: string[] = [];
   let toPublish = 0;
   for (const exercise of pending) {
@@ -288,7 +299,7 @@ async function main(): Promise<void> {
 
   const downloadHttp = createHttpClient({
     minIntervalMs: 0,
-    maxRetries: 4,
+    maxRetries: DOWNLOAD_MAX_RETRIES,
     timeoutMs: DOWNLOAD_TIMEOUT_MS,
   });
   if (cli.dryRun) {

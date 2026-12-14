@@ -26,7 +26,8 @@ export const publicUrl = (
  * Downloads a public file into `dir` and hashes it on the way. Returns
  * undefined if the bucket lacks it (Supabase answers 400 or 404). Any
  * other error throws, so a rate limit or an auth error stops the run
- * instead of publishing a Zenodo record without the file.
+ * instead of publishing a Zenodo record without the file. A download
+ * that breaks off is retried from the start into a fresh file.
  */
 export async function downloadFile(
   http: HttpClient,
@@ -35,9 +36,13 @@ export async function downloadFile(
   name: string,
   dir: string,
 ): Promise<DownloadedFile | undefined> {
-  let response: Response;
+  const path = join(dir, name);
   try {
-    response = await http.request(publicUrl(supabaseUrl, bucket, name));
+    return await http.read(
+      publicUrl(supabaseUrl, bucket, name),
+      {},
+      (response) => saveBody(response, path, bucket, name),
+    );
   } catch (error: unknown) {
     if (
       error instanceof HttpError &&
@@ -47,21 +52,33 @@ export async function downloadFile(
     }
     throw error;
   }
-  if (!response.body) throw new Error(`Empty response for ${bucket}/${name}`);
+}
 
-  const path = join(dir, name);
+/** Writes the body to `path`, replacing the file, and hashes it. */
+async function saveBody(
+  response: Response,
+  path: string,
+  bucket: string,
+  name: string,
+): Promise<DownloadedFile> {
+  if (!response.body) throw new Error(`Empty response for ${bucket}/${name}`);
   const md5 = createHash("md5");
   const sha256 = createHash("sha256");
   const out = createWriteStream(path);
   let size = 0;
-  for await (const chunk of response.body) {
-    md5.update(chunk);
-    sha256.update(chunk);
-    size += chunk.length;
-    if (!out.write(chunk)) await once(out, "drain");
+  try {
+    for await (const chunk of response.body) {
+      md5.update(chunk);
+      sha256.update(chunk);
+      size += chunk.length;
+      if (!out.write(chunk)) await once(out, "drain");
+    }
+    out.end();
+    await finished(out);
+  } catch (error: unknown) {
+    out.destroy();
+    throw error;
   }
-  out.end();
-  await finished(out);
   return {
     path,
     bucket,

@@ -1,11 +1,16 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHttpClient, HttpError } from "./http.ts";
 import { downloadFile } from "./supabase.ts";
-import { json, stubFetch } from "./fetch-stub.test-helper.ts";
+import {
+  brokenBody,
+  json,
+  stallingBody,
+  stubFetch,
+} from "./fetch-stub.test-helper.ts";
 
 const fetchStub = stubFetch();
 const http = createHttpClient({
@@ -14,10 +19,24 @@ const http = createHttpClient({
   timeoutMs: 60_000,
 });
 
-const download = async () => {
+const retryingHttp = createHttpClient({
+  minIntervalMs: 0,
+  maxRetries: 1,
+  timeoutMs: 50,
+});
+
+const download = async (client = http) => {
   const dir = await mkdtemp(join(tmpdir(), "supabase-test-"));
   try {
-    return await downloadFile(http, "https://x.supabase.co", "b", "1.jpg", dir);
+    const file = await downloadFile(
+      client,
+      "https://x.supabase.co",
+      "b",
+      "1.jpg",
+      dir,
+    );
+    // Read the file before the folder is removed.
+    return file && { ...file, content: await readFile(file.path, "utf8") };
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -46,6 +65,21 @@ describe("downloadFile", () => {
     fetchStub.respond(new Response("abc"));
     const file = await download();
     assert.equal(file?.size, 3);
+    assert.equal(file?.md5, "900150983cd24fb0d6963f7d28e17f72");
+  });
+
+  it("starts over in a fresh file when the body breaks off", async () => {
+    fetchStub.respond(brokenBody("xyz-partial"), new Response("abc"));
+    const file = await download(retryingHttp);
+    assert.equal(file?.content, "abc");
+    assert.equal(file?.size, 3);
+    assert.equal(file?.md5, "900150983cd24fb0d6963f7d28e17f72");
+  });
+
+  it("starts over when the body stalls", async () => {
+    fetchStub.respond(stallingBody("xyz-partial"), new Response("abc"));
+    const file = await download(retryingHttp);
+    assert.equal(file?.content, "abc");
     assert.equal(file?.md5, "900150983cd24fb0d6963f7d28e17f72");
   });
 });

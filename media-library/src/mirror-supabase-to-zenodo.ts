@@ -12,7 +12,8 @@
  * Options:
  *   --env <path>         Env file to load, relative to media-library/ (default .env)
  *   --dry-run            Only print what would happen; no downloads, no Zenodo calls
- *   --limit <n>          Handle at most n exercises that are not published yet
+ *   --limit <n>          Publish at most n exercises on Zenodo. Exercises whose
+ *                        video is missing in Supabase are skipped and do not count
  *   --only <id,id,...>   Handle only these exercise ids
  *   --yes                Required to write to a Zenodo instance that is not a sandbox
  *
@@ -109,8 +110,12 @@ type Context = {
   log: (message: string) => void;
 };
 
+/** What happened to one exercise in a run. */
+type Outcome = { status: "published" | "skipped"; message: string };
+
 /**
- * Publishes one exercise on Zenodo. Every step is safe to repeat: the
+ * Publishes one exercise on Zenodo, or skips it if its video is missing
+ * in Supabase. Every step is safe to repeat: the
  * manifest is saved right after creating the Zenodo draft record, files
  * already in it with the right MD5 are not uploaded again, and a Zenodo
  * draft record that a stopped run already published is only recorded.
@@ -118,9 +123,14 @@ type Context = {
 async function mirrorExercise(
   ctx: Context,
   exercise: Exercise,
-): Promise<string> {
+): Promise<Outcome> {
   const video = await ctx.download(VIDEO_BUCKET, exercise.video);
-  if (!video) return `video ${exercise.video} not in Supabase, skipped`;
+  if (!video) {
+    return {
+      status: "skipped",
+      message: `video ${exercise.video} not in Supabase, skipped`,
+    };
+  }
   const files = [video];
   if (exercise.picture) {
     const picture = await ctx.download(PICTURE_BUCKET, exercise.picture);
@@ -178,37 +188,67 @@ async function mirrorExercise(
     files: files.map(({ path: _path, ...file }) => file),
   };
   ctx.save();
-  return `published on Zenodo: ${record.doi ?? record.id}`;
+  return {
+    status: "published",
+    message: `published on Zenodo: ${record.doi ?? record.id}`,
+  };
 }
 
-/** Prints what a run would do, checking only that the Supabase files exist. */
+/**
+ * Prints what a run would do, checking only that the Supabase files exist.
+ * Like a real run, it stops after `limit` exercises that have a video.
+ */
 async function dryRun(
   http: HttpClient,
   supabaseUrl: string,
   manifest: Manifest,
   pending: Exercise[],
+  limit: number,
 ): Promise<void> {
   const exists = (bucket: string, name: string): Promise<boolean> =>
     http.request(publicUrl(supabaseUrl, bucket, name), { method: "HEAD" }).then(
       () => true,
       () => false,
     );
+  const skipped: string[] = [];
+  let toPublish = 0;
   for (const exercise of pending) {
+    if (toPublish >= limit) break;
     const entry = manifest.exercises[exercise.id];
+    const videoExists = await exists(VIDEO_BUCKET, exercise.video);
+    if (videoExists) toPublish++;
+    else skipped.push(exercise.id);
     const missing = [
-      !(await exists(VIDEO_BUCKET, exercise.video)) && "video",
+      !videoExists && "video",
       exercise.picture &&
         !(await exists(PICTURE_BUCKET, exercise.picture)) &&
         "picture",
     ].filter(Boolean);
     console.log(
       `exercise ${exercise.id}: ` +
-        (entry
-          ? `finish Zenodo draft record ${entry.depositionId}`
-          : "create Zenodo draft record") +
+        (!videoExists
+          ? "skip"
+          : entry
+            ? `finish Zenodo draft record ${entry.depositionId}`
+            : "create Zenodo draft record") +
         (missing.length ? ` (missing in Supabase: ${missing.join(", ")})` : ""),
     );
   }
+  printSummary("would publish", toPublish, skipped);
+}
+
+/** Lists the skipped exercises, so missing videos show up on every run. */
+function printSummary(
+  verb: string,
+  published: number,
+  skipped: string[],
+): void {
+  console.log(
+    `${verb} ${published}, skipped ${skipped.length}` +
+      (skipped.length
+        ? ` (video missing in Supabase): ${skipped.join(", ")}`
+        : ""),
+  );
 }
 
 async function main(): Promise<void> {
@@ -235,16 +275,18 @@ async function main(): Promise<void> {
   const pending = exercises.filter(
     (exercise) => manifest.exercises[exercise.id]?.state !== "published",
   );
-  const jobs = pending.slice(0, cli.limit);
+  const target = Math.min(cli.limit, pending.length);
   console.log(
     `${exercises.length} exercises with a video, ` +
       `${exercises.length - pending.length} already published on Zenodo, ` +
-      `${pending.length} to do, this run: ${jobs.length}`,
+      `${pending.length} to do, this run: up to ${target}`,
   );
 
   const downloadHttp = createHttpClient({ minIntervalMs: 0, maxRetries: 4 });
-  if (cli.dryRun) return dryRun(downloadHttp, supabaseUrl, manifest, jobs);
-  if (jobs.length === 0) return;
+  if (cli.dryRun) {
+    return dryRun(downloadHttp, supabaseUrl, manifest, pending, cli.limit);
+  }
+  if (target === 0) return;
 
   const zenodo = createZenodoClient(
     createHttpClient({
@@ -261,28 +303,42 @@ async function main(): Promise<void> {
   console.log(`Zenodo community: ${communitySlug ?? "none"}`);
 
   // Stop at the first error: rerunning resumes, and continuing after an auth
-  // or quota error would only repeat it.
-  for (const [index, exercise] of jobs.entries()) {
-    const prefix = `[${index + 1}/${jobs.length}] exercise ${exercise.id}:`;
-    const dir = await mkdtemp(join(tmpdir(), "mirror-supabase-to-zenodo-"));
-    try {
-      const result = await mirrorExercise(
-        {
-          zenodo,
-          manifest,
-          save: () => saveManifest(path, manifest),
-          config,
-          communityId,
-          download: (bucket, name) =>
-            downloadFile(downloadHttp, supabaseUrl, bucket, name, dir),
-          log: (message) => console.log(`${prefix} ${message}`),
-        },
-        exercise,
-      );
-      console.log(`${prefix} ${result}`);
-    } finally {
-      await rm(dir, { recursive: true, force: true });
+  // or quota error would only repeat it. The summary prints either way.
+  const skipped: string[] = [];
+  let published = 0;
+  try {
+    for (const exercise of pending) {
+      if (published >= target) break;
+      const prefix = `[${published + 1}/${target}] exercise ${exercise.id}:`;
+      const outcome = await mirrorInTempDir(exercise, (dir) => ({
+        zenodo,
+        manifest,
+        save: () => saveManifest(path, manifest),
+        config,
+        communityId,
+        download: (bucket, name) =>
+          downloadFile(downloadHttp, supabaseUrl, bucket, name, dir),
+        log: (message) => console.log(`${prefix} ${message}`),
+      }));
+      console.log(`${prefix} ${outcome.message}`);
+      if (outcome.status === "published") published++;
+      else skipped.push(exercise.id);
     }
+  } finally {
+    printSummary("published", published, skipped);
+  }
+}
+
+/** Runs mirrorExercise with a temp dir for the downloads, removed after. */
+async function mirrorInTempDir(
+  exercise: Exercise,
+  context: (dir: string) => Context,
+): Promise<Outcome> {
+  const dir = await mkdtemp(join(tmpdir(), "mirror-supabase-to-zenodo-"));
+  try {
+    return await mirrorExercise(context(dir), exercise);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 }
 

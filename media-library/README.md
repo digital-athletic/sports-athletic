@@ -61,6 +61,14 @@ references are not copied. A Supabase file only counts as missing when
 Supabase answers 400 or 404; any other error, such as a rate limit, stops
 the run.
 
+An exercise whose video is missing in Supabase is skipped and stays
+unpublished, so every run checks it again. It does not count toward
+`--limit`, which counts only the exercises published on Zenodo. Each run
+ends with a summary, e.g. `published 10, skipped 2 (video missing in
+Supabase): 412, 987`. Once every exercise with a video is published, that
+list is what is left: upload the video to Supabase or remove it from
+`Exercises.json`, and the next run publishes the exercise.
+
 ### Zenodo community
 
 A Zenodo community is a collection page on Zenodo that groups Zenodo

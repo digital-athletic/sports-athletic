@@ -10,6 +10,13 @@ updates:
     # version updates only; GitHub opens security updates immediately.
     cooldown:
       default-days: 7
+    # Expo SDK 58 pins these native packages (expo/bundledNativeModules.json).
+    # Bump them with `expo install` during an Expo SDK upgrade.
+    ignore:
+      - dependency-name: "@react-native-async-storage/async-storage"
+      - dependency-name: "@react-native-community/datetimepicker"
+      - dependency-name: "react-native-keyboard-controller"
+      - dependency-name: "react-native-safe-area-context"
     groups:
       athlete-mobile:
         applies-to: version-updates

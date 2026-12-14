@@ -282,7 +282,7 @@ describe("TrainingExerciseSheet: light design on a device in dark mode", () => {
     );
   });
 
-  it("fixes the native target tiles to the light color scheme", async () => {
+  it("gives the native target tiles the app color scheme", async () => {
     const { getByTestId } = await render(
       <TrainingExerciseSheet
         {...generateSheetProps({
@@ -292,7 +292,7 @@ describe("TrainingExerciseSheet: light design on a device in dark mode", () => {
     );
 
     expect(getByTestId("training-list-sheet-stats").props.colorScheme).toBe(
-      "light",
+      theme.colorScheme,
     );
   });
 });

@@ -8,8 +8,7 @@ type Feedback = "too_easy" | "too_hard";
  * or by the button the sheet shows on the right, e.g. { position: "right" }.
  */
 export type ExerciseFeedback = { exerciseName: string } & (
-  | { feedback: Feedback }
-  | { position: "right" }
+  { feedback: Feedback } | { position: "right" }
 );
 
 export class TrainingListPage extends BasePage {

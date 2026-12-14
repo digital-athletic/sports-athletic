@@ -333,10 +333,7 @@ const checkBoundaries = (
   checkTarget(value, target, performed) ?? checkStart(value, start, performed);
 
 type BoundaryChange =
-  | "LEVEL_UP"
-  | "LEVEL_DOWN"
-  | "INCREASE_WEIGHT"
-  | "DECREASE_WEIGHT";
+  "LEVEL_UP" | "LEVEL_DOWN" | "INCREASE_WEIGHT" | "DECREASE_WEIGHT";
 
 const BOUNDARY_CHANGE_PRIORITY: BoundaryChange[] = [
   "LEVEL_UP",

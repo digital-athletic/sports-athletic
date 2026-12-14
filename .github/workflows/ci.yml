@@ -100,3 +100,21 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Unit tests
         run: pnpm test
+
+  # Fails a pull request that adds or changes a package with a license outside
+  # the allow-list. Covers athlete-mobile and trainer-web.
+  dependency-review:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        with:
+          # This job only checks licenses.
+          vulnerability-check: false
+          # MIT-0, Python-2.0, Artistic-2.0, MPL-2.0 and CC-BY-3.0 are on the
+          # list because current packages use them (for example argparse,
+          # lightningcss, istextorbinary, spdx-exceptions).
+          allow-licenses: MIT, MIT-0, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0, Unlicense, BlueOak-1.0.0, Zlib, CC-BY-4.0, CC-BY-3.0, Python-2.0, Artistic-2.0, MPL-2.0

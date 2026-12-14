@@ -24,6 +24,12 @@ test.describe("Introduction videos: opening a technique video", () => {
     await expect(page.getByRole("heading", { name: "Push Up" })).toBeVisible();
     await expect(page.getByTestId("video-frame")).toBeVisible();
 
+    // Turned to landscape, the whole video stays above the tab bar.
+    const portrait = page.viewportSize() ?? { width: 390, height: 664 };
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(page.getByTestId("video-frame")).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize(portrait);
+
     await page.goBack();
     await expect(page.getByText("Bench press")).toBeVisible();
     await expect(page.getByTestId("video-frame")).toHaveCount(0);

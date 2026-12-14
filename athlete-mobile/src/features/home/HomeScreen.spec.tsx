@@ -21,7 +21,7 @@ const mockPush = jest.mocked(router.push);
 const START_TRAINING = "Start Training";
 const EMPTY_PLAN_TEXT = "You have no training phases right now";
 const FOCUS_SUBTITLE =
-  "Targeted trainings for stability, mobility and prevention";
+  "Targeted trainings for stability, prevention and athletic warm-up.";
 
 beforeEach(() => {
   useUserProfileStore.setState({ anamnesisCompleted: true });

@@ -8,7 +8,7 @@ import {
 import { HeadlineScreen } from "@/common/HeadlineScreen";
 import { CoachTip } from "@/features/anamnesis/components/CoachTip";
 import { TrainingDayCard } from "@/features/anamnesis/components/TrainingDayCard";
-import { WeekdayToggle } from "@/features/anamnesis/components/WeekdayToggle";
+import { WeekdayRow } from "@/features/anamnesis/components/WeekdayToggle";
 import { useAgeGroup } from "@/features/anamnesis/useAgeGroup";
 import { validateDaySelection } from "@/features/anamnesis/utils/trainingDays";
 import { SeasonPhase } from "@/features/training/models/SeasonPhase";
@@ -16,7 +16,6 @@ import { useAnamnesisStore } from "@/store/anamnesisStore";
 import { useTrainingScheduleStore } from "@/store/trainingScheduleStore";
 import { useUserProfileStore } from "@/store/userProfileStore";
 import { useUserWorkoutStore } from "@/store/userWorkoutStore";
-import { Box } from "@/theme/Box";
 import { getUserTagValue } from "@/utils/tagUtils";
 import { RoutePath, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
@@ -197,16 +196,13 @@ export default function TrainingDays() {
           disabled: isLoading,
         }}
       >
-        <Box flexDirection="row" gap="xs">
-          {trainingDays.map((day) => (
-            <WeekdayToggle
-              key={day.weekday}
-              label={t(`common.days.${DAY_KEYS[day.weekday]}`)}
-              active={day.active}
-              onPress={() => handleToggleDay(day.weekday)}
-            />
-          ))}
-        </Box>
+        <WeekdayRow
+          days={trainingDays.map((day) => ({
+            label: t(`common.days.${DAY_KEYS[day.weekday]}`),
+            active: day.active,
+            onPress: () => handleToggleDay(day.weekday),
+          }))}
+        />
 
         {!hasActiveDay && renderTooltip()}
         {trainingDays

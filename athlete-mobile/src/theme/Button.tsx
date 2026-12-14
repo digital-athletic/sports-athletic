@@ -19,12 +19,7 @@ const ButtonContainer = createRestyleComponent<
 
 export type ButtonProps = PropsWithChildren<{
   variant?:
-    | "primary"
-    | "secondary"
-    | "success"
-    | "quickAction"
-    | "cta"
-    | "ctaOutline";
+    "primary" | "secondary" | "success" | "quickAction" | "cta" | "ctaOutline";
 }> &
   SpacingProps<Theme> &
   Omit<PressableProps, "children">;

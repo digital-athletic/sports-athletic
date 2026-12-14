@@ -118,8 +118,8 @@ export default function Generating() {
 
     const shouldUpdateExisting = Boolean(
       trainingPlan &&
-        workoutData.seasonPhase &&
-        workoutData.seasonPhase.type === seasonPhase.type,
+      workoutData.seasonPhase &&
+      workoutData.seasonPhase.type === seasonPhase.type,
     );
 
     if (trainingPlan && !shouldUpdateExisting) {

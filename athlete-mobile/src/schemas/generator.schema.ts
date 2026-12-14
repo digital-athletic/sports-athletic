@@ -319,8 +319,7 @@ export type GeneratorSkillTypeFromSchema = v.InferOutput<
  * key is accepted; the literals keep autocompletion.
  */
 export type SkillCode =
-  | GeneratorSkillTypeFromSchema
-  | (string & Record<never, never>);
+  GeneratorSkillTypeFromSchema | (string & Record<never, never>);
 export const SkillCodeSchema = v.pipe(v.string(), v.minLength(1));
 
 // SkillPriorities schemas

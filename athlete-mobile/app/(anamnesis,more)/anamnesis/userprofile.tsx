@@ -5,6 +5,7 @@ import { SkipHeader } from "@/common/SkipHeader";
 import { AnamnesisQuestionContainer } from "@/features/anamnesis/AnamnesisQuestionContainer";
 import { HeadlineScreen } from "@/common/HeadlineScreen";
 import { useShowSeasonPhaseAfterAnamnesis } from "@/features/anamnesis/useShowSeasonPhaseAfterAnamnesis";
+import { ageGroupFor } from "@/features/training/utils/ageUtils";
 import { DateInputField } from "@/form/DateInputField";
 import { ChoiceCards } from "@/form/ChoiceCards";
 import { TextInputField } from "@/form/TextInputField";
@@ -67,10 +68,11 @@ export default function UserProfileScreen() {
     }
   };
 
-  const handleBirthdayChange = async (value: string) => {
+  const handleBirthdayChange = (value: string) => {
+    if (ageGroupFor(value) !== ageGroupFor(birthday)) {
+      resetTrainingSchedule();
+    }
     setBirthday(value);
-    // Reset training days if age changed
-    resetTrainingSchedule();
   };
 
   const totalSteps = showSeasonPhaseAfterAnamnesis ? 6 : 4;

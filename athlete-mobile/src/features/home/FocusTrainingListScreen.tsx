@@ -23,18 +23,18 @@ export default function FocusTrainingListScreen() {
     >
       <TileGrid testID="focus-prevention-grid">
         <TrainingTile
-          icon={IconTargetArrow}
-          title={t("screens.home.focusTraining.title")}
-          description={t("screens.home.focusTraining.subtitle")}
-          onPress={() => startTraining("focus")}
-          testID="focus-training-tile"
-        />
-        <TrainingTile
           icon={IconRocket}
           title={t("screens.home.athleticWarmup.title")}
           description={t("screens.home.athleticWarmup.subtitle")}
           onPress={() => startTraining("athleticWarmup")}
           testID="athletic-warmup-tile"
+        />
+        <TrainingTile
+          icon={IconTargetArrow}
+          title={t("screens.home.focusTraining.title")}
+          description={t("screens.home.focusTraining.subtitle")}
+          onPress={() => startTraining("focus")}
+          testID="focus-training-tile"
         />
         <TrainingTile
           icon={IconShieldHeart}

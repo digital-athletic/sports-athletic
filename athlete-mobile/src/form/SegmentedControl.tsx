@@ -1,4 +1,5 @@
 import { useTheme } from "@/theme/theme";
+import { useAppColorScheme } from "@/theme/useAppColorScheme";
 import {
   SegmentedControl as ExpoSegmentedControl,
   type NativeSegmentedControlChangeEvent,
@@ -28,6 +29,7 @@ export const SegmentedControl = <T extends string>({
   accessibilityLabel,
 }: SegmentedControlProps<T>): ReactElement => {
   const { colors } = useTheme();
+  const colorScheme = useAppColorScheme();
 
   const handleChange = (event: NativeSegmentedControlChangeEvent) => {
     const option = options[event.nativeEvent.selectedSegmentIndex];
@@ -39,7 +41,7 @@ export const SegmentedControl = <T extends string>({
       values={options.map((option) => option.label)}
       selectedIndex={options.findIndex((option) => option.value === value)}
       onChange={handleChange}
-      appearance="light"
+      appearance={colorScheme}
       accessibilityLabel={accessibilityLabel}
       // Replaces the Material default purple on Android.
       tintColor={

@@ -13,9 +13,10 @@ jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-const SHORT_LABEL = "10 to 15 min, Compact warm-up before your sport";
+const SHORT_LABEL =
+  "Athletic Warm-up (approx. 10-15 min), Short preparation with mobility, activation and explosiveness.";
 const LONG_LABEL =
-  "20 to 25 min, Extended warm-up with more stability and jumps";
+  "Athletic Warm-up (approx. 20-25 min), More extensive preparation with mobility, stability and explosiveness.";
 
 beforeEach(() => {
   mockNavigate.mockClear();
@@ -31,7 +32,7 @@ describe("AthleticWarmupGrid: content", () => {
 
     expect(screen.getByText("Athletic warm-up · 10 to 25 min")).toBeTruthy();
     expect(
-      screen.getByRole("header", { name: "How much time do you have?" }),
+      screen.getByRole("header", { name: "Ready for your training?" }),
     ).toBeTruthy();
     expect(
       screen
@@ -43,19 +44,19 @@ describe("AthleticWarmupGrid: content", () => {
   it("reads the warm-ups in German", async () => {
     await act(() => i18n.changeLanguage("de"));
 
-    await render(<AthleticWarmupGrid title="Athletik Warm-up" />);
+    await render(<AthleticWarmupGrid title="Athletik-Warm-up" />);
 
-    expect(screen.getByText("Athletik Warm-up · 10 bis 25 Min.")).toBeTruthy();
+    expect(screen.getByText("Athletik-Warm-up · 10 bis 25 Min.")).toBeTruthy();
     expect(
-      screen.getByRole("header", { name: "Wie viel Zeit hast du?" }),
+      screen.getByRole("header", { name: "Bereit für dein Training?" }),
     ).toBeTruthy();
     expect(
       screen
         .getAllByRole("button")
         .map((tile) => tile.props.accessibilityLabel),
     ).toEqual([
-      "10 bis 15 Min., Kompaktes Warm-up vor deinem Training",
-      "20 bis 25 Min., Erweitertes Warm-up mit mehr Stabilität und Sprüngen",
+      "Athletik-Warm-up (ca. 10-15 Min.), Kurze Vorbereitung mit Mobilisation, Aktivierung und Explosivität.",
+      "Athletik-Warm-up (ca. 20-25 Min.), Umfangreichere Vorbereitung mit Mobilisation, Stabilität und Explosivität.",
     ]);
   });
 

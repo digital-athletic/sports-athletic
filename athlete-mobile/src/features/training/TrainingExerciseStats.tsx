@@ -2,6 +2,7 @@ import { AppIcon, type AppIconSource } from "@/common/AppIcon";
 import { type RowWeight } from "@/features/training/hooks/useTrainingListRows";
 import { type HeartRateInterval } from "@/features/training/utils/heartRateUtils";
 import { useTheme } from "@/theme/theme";
+import { useAppColorScheme } from "@/theme/useAppColorScheme";
 import { formatPlannedMinutes } from "@/utils/date";
 import { Host, RNHostView, Row, Text } from "@expo/ui";
 import { type FC } from "react";
@@ -74,6 +75,7 @@ export const TrainingExerciseStats: FC<Props> = ({
   heartRateBand,
 }) => {
   const { t } = useTranslation();
+  const colorScheme = useAppColorScheme();
 
   if (
     targetReps === undefined &&
@@ -85,10 +87,9 @@ export const TrainingExerciseStats: FC<Props> = ({
   }
 
   return (
-    // The app has a light design only, so the tiles ignore a device in dark mode.
     <Host
       matchContents
-      colorScheme="light"
+      colorScheme={colorScheme}
       style={{ alignSelf: "center" }}
       testID="training-list-sheet-stats"
     >

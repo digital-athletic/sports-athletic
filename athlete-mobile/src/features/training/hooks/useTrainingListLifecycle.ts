@@ -30,8 +30,7 @@ type ExitContext = {
   navigation: {
     getState: () => { routes: StackRoute[] } | undefined;
     getParent: () =>
-      | { canGoBack: () => boolean; goBack: () => void }
-      | undefined;
+      { canGoBack: () => boolean; goBack: () => void } | undefined;
   };
   params: { weekday?: string; place?: string };
 };

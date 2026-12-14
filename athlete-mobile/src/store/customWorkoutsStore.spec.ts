@@ -40,8 +40,7 @@ describe("customWorkoutsStore: imported trainings", () => {
       const template = generateCustomTemplate();
 
       let saved:
-        | ReturnType<typeof result.current.saveCustomWorkout>
-        | undefined;
+        ReturnType<typeof result.current.saveCustomWorkout> | undefined;
       await act(() => {
         saved = result.current.saveCustomWorkout(template, null);
       });

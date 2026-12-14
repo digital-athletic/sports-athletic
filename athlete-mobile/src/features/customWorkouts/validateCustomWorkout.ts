@@ -18,8 +18,7 @@ import {
 import type { SkillTreeType } from "@/schemas/skillTree.schema";
 
 export type CustomWorkoutValidationError =
-  | "INVALID_FORMAT"
-  | "UNSUPPORTED_CONTENT";
+  "INVALID_FORMAT" | "UNSUPPORTED_CONTENT";
 export type CustomWorkoutValidation =
   | { success: true; template: Template }
   | { success: false; error: CustomWorkoutValidationError };

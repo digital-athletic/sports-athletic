@@ -16,8 +16,7 @@ import {
 } from "./generationInput";
 import { generateLowerBodyExercises } from "./valueExercise";
 
-export interface WorkoutInputFactoryOptions
-  extends GenerationInputFactoryOptions {
+export interface WorkoutInputFactoryOptions extends GenerationInputFactoryOptions {
   /** The template whose picks workout rules the setup applies. */
   template?: Template;
   /** The skill trees the picks of the template draw from. */

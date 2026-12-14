@@ -2,12 +2,7 @@ import { loadSkillCatalogEntry } from "@/data/loadSkillCatalog";
 import { type Template } from "@/schemas/aiwl.schema";
 
 export type CustomWorkoutFocus =
-  | "strength"
-  | "explosive"
-  | "cardio"
-  | "mobility"
-  | "stability"
-  | "prevention";
+  "strength" | "explosive" | "cardio" | "mobility" | "stability" | "prevention";
 
 /** Focus of one skill, or null for a warm-up or cool-down skill. */
 const readSkillFocus = (skill: string): CustomWorkoutFocus | null => {

@@ -2,7 +2,9 @@ import type { TFunction } from "i18next";
 import { buildGeneratorErrorMessage } from "./generatorErrorUtils";
 
 const t = ((key: string, options?: Record<string, string>) =>
-  options ? `${key}(${Object.values(options).join()})` : key) as TFunction;
+  options
+    ? `${key}(${Object.values(options).join()})`
+    : key) as unknown as TFunction;
 
 describe("buildGeneratorErrorMessage: empty pool", () => {
   it("omits the params line when the error carries no params", () => {

@@ -10,12 +10,7 @@ export interface AnamnesisParams {
   heightCm?: number;
   weightKg?: number;
   position?:
-    | "Fieldplayer"
-    | "Goalkeeper"
-    | "Backcourt"
-    | "Wing"
-    | "Pivot"
-    | "Referee";
+    "Fieldplayer" | "Goalkeeper" | "Backcourt" | "Wing" | "Pivot" | "Referee";
   seasonPhase: "Preparation" | "Competitive" | "Transition";
   trainingDays: TrainingDay[];
 }

@@ -6,7 +6,11 @@ import { useTranslation } from "react-i18next";
 import { useActiveSectionIndex } from "./hooks";
 import { type TrainingSectionType } from "./models/TrainingSection";
 import { SectionLegend } from "./SectionLegend";
-import { SECTION_TILE_WIDTH, TrainingSectionTile } from "./TrainingSectionTile";
+import {
+  SECTION_TILE_WIDTH,
+  TrainingSectionTile,
+  useSectionTileSize,
+} from "./TrainingSectionTile";
 
 interface TrainingPlanStatusWidgetProps {
   trainingSections: TrainingSectionType[];
@@ -22,11 +26,12 @@ export const TrainingPlanStatusWidget: FC<TrainingPlanStatusWidgetProps> = ({
 }) => {
   const { t } = useTranslation();
   const calculatedActiveSection = useActiveSectionIndex(trainingSections);
+  const { width: tileWidth } = useSectionTileSize();
 
   const sectionToHighlight =
     activeSection !== undefined ? activeSection : calculatedActiveSection;
   const scrollOffset =
-    sectionToHighlight > 0 ? sectionToHighlight * SECTION_TILE_WIDTH : 0;
+    sectionToHighlight > 0 ? sectionToHighlight * tileWidth : 0;
 
   if (trainingSections.length === 0) {
     return (

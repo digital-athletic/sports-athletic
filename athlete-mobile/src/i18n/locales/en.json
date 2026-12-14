@@ -75,7 +75,7 @@
       },
       "athleticWarmup": {
         "title": "Athletic Warm-up",
-        "subtitle": "10 to 25 min warm-up before your sport"
+        "subtitle": "10-25 min mobility, activation & explosiveness"
       },
       "preventionTraining": {
         "title": "Imminent Pains",
@@ -84,7 +84,7 @@
       "trainingShortcuts": {
         "focusAndPrevention": {
           "title": "Focus & Prevention",
-          "subtitle": "Targeted trainings for stability, mobility and prevention"
+          "subtitle": "Targeted trainings for stability, prevention and athletic warm-up."
         },
         "additionalTrainings": {
           "title": "Additional trainings",
@@ -132,7 +132,7 @@
       },
       "focusTrainings": {
         "title": "Focus & Prevention",
-        "subtitle": "Short trainings next to your plan. Pick what you need today."
+        "subtitle": "Choose your training: targeted focus areas, prevention or a structured warm-up."
       },
       "workoutWithOwnPlan": "Your Training Plan",
       "startTraining": "Start Training",
@@ -327,11 +327,11 @@
     },
     "athleticWarmup": {
       "gridEyebrow": "Athletic warm-up · 10 to 25 min",
-      "gridHeading": "How much time do you have?",
-      "SHORT_TITLE": "10 to 15 min",
-      "SHORT_DESC": "Compact warm-up before your sport",
-      "LONG_TITLE": "20 to 25 min",
-      "LONG_DESC": "Extended warm-up with more stability and jumps"
+      "gridHeading": "Ready for your training?",
+      "SHORT_TITLE": "Athletic Warm-up (approx. 10-15 min)",
+      "SHORT_DESC": "Short preparation with mobility, activation and explosiveness.",
+      "LONG_TITLE": "Athletic Warm-up (approx. 20-25 min)",
+      "LONG_DESC": "More extensive preparation with mobility, stability and explosiveness."
     },
     "prevention": {
       "PREVENTION_TILE_ANKLE": "Ankle",

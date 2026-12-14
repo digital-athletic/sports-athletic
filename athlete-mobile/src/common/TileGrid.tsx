@@ -12,9 +12,8 @@ import {
 import { type LayoutChangeEvent, useWindowDimensions } from "react-native";
 
 // A tile never grows wider than on a large phone, so a tablet adds columns
-// instead of stretching two tiles.
+// instead of stretching two tiles. Larger text raises the limit by its scale.
 const MAX_TILE_WIDTH = 240;
-const MIN_COLUMNS = 2;
 
 const TileWidthContext = createContext<number | null>(null);
 
@@ -29,18 +28,24 @@ type TileGridProps = PropsWithChildren<{
   testID?: string;
 }>;
 
-/** Width of one cell, rounded down so pixel rounding never wraps a row. */
-const cellWidthFor = (width: number, gap: number): number => {
-  const columns = Math.max(
-    MIN_COLUMNS,
-    Math.ceil((width + gap) / (MAX_TILE_WIDTH + gap)),
-  );
+/**
+ * Width of one cell, rounded down so pixel rounding never wraps a row. Large
+ * text widens the tiles, so a phone shows one column and a tablet fewer.
+ */
+const cellWidthFor = (
+  width: number,
+  gap: number,
+  fontScale: number,
+): number => {
+  const maxTileWidth = MAX_TILE_WIDTH * Math.max(1, fontScale);
+  const columns = Math.ceil((width + gap) / (maxTileWidth + gap));
   return Math.floor((width - gap * (columns - 1)) / columns);
 };
 
 /**
  * Grid of tiles or cards at phone tile size: two columns on a phone, more on
- * a tablet. The tiles fill the width of their cell.
+ * a tablet, one on a phone at large text. The tiles fill the width of their
+ * cell.
  */
 export const TileGrid: FC<TileGridProps> = ({ children, testID }) => {
   const { spacing } = useTheme();
@@ -52,7 +57,7 @@ export const TileGrid: FC<TileGridProps> = ({ children, testID }) => {
   const onLayout = (event: LayoutChangeEvent) =>
     setWidth(event.nativeEvent.layout.width);
 
-  const cellWidth = cellWidthFor(width, spacing.m);
+  const cellWidth = cellWidthFor(width, spacing.m, window.fontScale);
 
   return (
     <Box

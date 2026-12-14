@@ -300,8 +300,8 @@ export const TrainingExerciseSheet: FC<TrainingExerciseSheetProps> = ({
 }) => {
   const { colors } = useTheme();
 
-  // The native sheet follows the dark mode of the device, not the app theme,
-  // so the sheet colors are set explicitly.
+  // @expo/ui has no scheme prop for the sheet, so it follows the device. The
+  // sheet colors are set explicitly; scrim and drag handle still follow the device.
   return (
     <BottomSheet
       isPresented={isPresented}

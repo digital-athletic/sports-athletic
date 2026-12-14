@@ -17,7 +17,7 @@ export default function TutorialsScreen() {
       <Stack.Screen options={{ title: t("more.introductionVideos") }} />
       <ScrollBox
         flex={1}
-        backgroundColor="surfaceContainerHigh"
+        backgroundColor="surfaceContainerLowest"
         contentInsetAdjustmentBehavior="automatic"
       >
         <IntroVideoLinks />

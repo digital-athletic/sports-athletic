@@ -12,7 +12,12 @@
  * https://inveniordm.docs.cern.ch/reference/rest_api_drafts_records/
  */
 import { openAsBlob } from "node:fs";
-import { HttpError, type HttpClient } from "./http.ts";
+import {
+  HttpError,
+  isTransientError,
+  sleep,
+  type HttpClient,
+} from "./http.ts";
 
 /** A Zenodo instance, e.g. https://sandbox.zenodo.org or https://zenodo.org. */
 export type ZenodoInstance = { url: string; apiUrl: string; host: string };
@@ -63,7 +68,16 @@ export type ZenodoClient = ReturnType<typeof createZenodoClient>;
 export const normalizeChecksum = (checksum: string): string =>
   checksum.replace(/^md5:/, "");
 
-export function createZenodoClient(http: HttpClient, apiUrl: string) {
+/** A video is at most about 25 MB; Zenodo can be slow to accept it. */
+const UPLOAD_TIMEOUT_MS = 15 * 60_000;
+
+export function createZenodoClient(
+  http: HttpClient,
+  apiUrl: string,
+  options: { publishRetries?: number; publishRetryDelayMs?: number } = {},
+) {
+  const publishRetries = options.publishRetries ?? 3;
+  const publishRetryDelayMs = options.publishRetryDelayMs ?? 30_000;
   const depositions = `${apiUrl}/deposit/depositions`;
   const records = `${apiUrl}/records`;
 
@@ -110,6 +124,44 @@ export function createZenodoClient(http: HttpClient, apiUrl: string) {
     );
   }
 
+  async function publishOnce(
+    id: number,
+    communityId?: string,
+  ): Promise<Deposition> {
+    const deposition = await get(id);
+    if (deposition.submitted) return deposition;
+    if (!communityId) {
+      await send("POST", `${depositions}/${id}/actions/publish`);
+      return get(id);
+    }
+    let request =
+      (await findCommunityRequest(id)) ??
+      (await send<CommunityRequest>("PUT", `${records}/${id}/draft/review`, {
+        receiver: { community: communityId },
+        type: "community-submission",
+      }));
+    if (request.status === "created") {
+      request = await send<CommunityRequest>(
+        "POST",
+        `${records}/${id}/draft/actions/submit-review`,
+        message("Submitted by the Sports Athletic asset mirror."),
+      );
+    }
+    if (request.status === "submitted") {
+      request = await send<CommunityRequest>(
+        "POST",
+        `${apiUrl}/requests/${request.id}/actions/accept`,
+        message("Accepted by the Sports Athletic asset mirror."),
+      );
+    }
+    if (request.status !== "accepted") {
+      throw new Error(
+        `Zenodo community request ${request.id} is ${request.status}`,
+      );
+    }
+    return get(id);
+  }
+
   return {
     get,
 
@@ -128,6 +180,7 @@ export function createZenodoClient(http: HttpClient, apiUrl: string) {
         body: await openAsBlob(path),
         // Safe to send twice: the upload replaces a file of the same name.
         retryServerErrors: true,
+        timeoutMs: UPLOAD_TIMEOUT_MS,
       });
     },
 
@@ -139,38 +192,22 @@ export function createZenodoClient(http: HttpClient, apiUrl: string) {
      * Publishes the Zenodo draft record, into the Zenodo community if one is
      * given. That needs a Zenodo token of a Zenodo community owner or
      * curator, because the script accepts its own request.
+     *
+     * A server error, timeout or broken connection is retried from the
+     * start: each attempt first reads where the last one got to (published
+     * already, request created or submitted), so no step runs twice.
      */
     async publish(id: number, communityId?: string): Promise<Deposition> {
-      if (!communityId) {
-        await send("POST", `${depositions}/${id}/actions/publish`);
-        return get(id);
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await publishOnce(id, communityId);
+        } catch (error: unknown) {
+          if (!isTransientError(error) || attempt >= publishRetries) {
+            throw error;
+          }
+          await sleep(publishRetryDelayMs * 2 ** attempt);
+        }
       }
-      let request =
-        (await findCommunityRequest(id)) ??
-        (await send<CommunityRequest>("PUT", `${records}/${id}/draft/review`, {
-          receiver: { community: communityId },
-          type: "community-submission",
-        }));
-      if (request.status === "created") {
-        request = await send<CommunityRequest>(
-          "POST",
-          `${records}/${id}/draft/actions/submit-review`,
-          message("Submitted by the Sports Athletic asset mirror."),
-        );
-      }
-      if (request.status === "submitted") {
-        request = await send<CommunityRequest>(
-          "POST",
-          `${apiUrl}/requests/${request.id}/actions/accept`,
-          message("Accepted by the Sports Athletic asset mirror."),
-        );
-      }
-      if (request.status !== "accepted") {
-        throw new Error(
-          `Zenodo community request ${request.id} is ${request.status}`,
-        );
-      }
-      return get(id);
     },
   };
 }

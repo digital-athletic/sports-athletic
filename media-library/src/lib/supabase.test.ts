@@ -8,7 +8,11 @@ import { downloadFile } from "./supabase.ts";
 import { json, stubFetch } from "./fetch-stub.test-helper.ts";
 
 const fetchStub = stubFetch();
-const http = createHttpClient({ minIntervalMs: 0, maxRetries: 0 });
+const http = createHttpClient({
+  minIntervalMs: 0,
+  maxRetries: 0,
+  timeoutMs: 60_000,
+});
 
 const download = async () => {
   const dir = await mkdtemp(join(tmpdir(), "supabase-test-"));

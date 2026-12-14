@@ -70,6 +70,10 @@ const EXERCISES_JSON = join(
 /** About 80 requests per minute and 4,800 per hour, below Zenodo's limits. */
 const ZENODO_MIN_INTERVAL_MS = 750;
 
+/** Time limits per attempt, so a stalled connection cannot hang the run. */
+const ZENODO_TIMEOUT_MS = 2 * 60_000;
+const DOWNLOAD_TIMEOUT_MS = 15 * 60_000;
+
 function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`Environment variable ${name} is not set`);
@@ -282,7 +286,11 @@ async function main(): Promise<void> {
       `${pending.length} to do, this run: up to ${target}`,
   );
 
-  const downloadHttp = createHttpClient({ minIntervalMs: 0, maxRetries: 4 });
+  const downloadHttp = createHttpClient({
+    minIntervalMs: 0,
+    maxRetries: 4,
+    timeoutMs: DOWNLOAD_TIMEOUT_MS,
+  });
   if (cli.dryRun) {
     return dryRun(downloadHttp, supabaseUrl, manifest, pending, cli.limit);
   }
@@ -292,6 +300,7 @@ async function main(): Promise<void> {
     createHttpClient({
       minIntervalMs: ZENODO_MIN_INTERVAL_MS,
       maxRetries: 5,
+      timeoutMs: ZENODO_TIMEOUT_MS,
       headers: { Authorization: `Bearer ${requireEnv("ZENODO_TOKEN")}` },
     }),
     instance.apiUrl,

@@ -1,10 +1,14 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createHttpClient, HttpError } from "./http.ts";
-import { json, stubFetch } from "./fetch-stub.test-helper.ts";
+import { HANG, json, stubFetch } from "./fetch-stub.test-helper.ts";
 
 const fetchStub = stubFetch();
-const http = createHttpClient({ minIntervalMs: 0, maxRetries: 1 });
+const http = createHttpClient({
+  minIntervalMs: 0,
+  maxRetries: 1,
+  timeoutMs: 50,
+});
 const url = "https://example.org/x";
 
 describe("createHttpClient", () => {
@@ -53,6 +57,22 @@ describe("createHttpClient", () => {
     await assert.rejects(
       http.request(url, { retryServerErrors: false }),
       HttpError,
+    );
+    assert.equal(fetchStub.calls.length, 1);
+  });
+
+  it("times out a stalled GET and retries it", async () => {
+    fetchStub.respond(HANG, json({ ok: true }));
+    assert.deepEqual(await http.json(url), { ok: true });
+    assert.equal(fetchStub.calls.length, 2);
+  });
+
+  it("times out a stalled POST without retrying it", async () => {
+    fetchStub.respond(HANG);
+    await assert.rejects(
+      http.request(url, { method: "POST" }),
+      (error: unknown) =>
+        error instanceof DOMException && error.name === "TimeoutError",
     );
     assert.equal(fetchStub.calls.length, 1);
   });

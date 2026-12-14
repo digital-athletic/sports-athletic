@@ -8,7 +8,9 @@
  * errors are retried only for requests that are safe to send twice: by
  * default GET and HEAD. A POST that timed out may still have run, and
  * sending it again could create a second Zenodo draft record. Any other
- * error status throws an `HttpError`.
+ * error status throws an `HttpError`. Every attempt has a timeout
+ * (`timeoutMs`), so a stalled connection fails like a network error
+ * instead of hanging the run.
  */
 
 export type RequestOptions = {
@@ -21,6 +23,8 @@ export type RequestOptions = {
    * as a PUT that replaces a file.
    */
   retryServerErrors?: boolean;
+  /** Overrides the client's `timeoutMs`, e.g. for a large upload. */
+  timeoutMs?: number;
 };
 
 export type HttpClient = {
@@ -44,7 +48,21 @@ export class HttpError extends Error {
 const USER_AGENT =
   "sports-athletic-media-library (+https://github.com/digital-athletic/sports-athletic)";
 
-const sleep = (ms: number): Promise<void> =>
+/**
+ * True for errors that say nothing about the request itself: a server
+ * error, a rate limit, a timeout or a broken connection. Repeating the
+ * same step later may succeed.
+ */
+export function isTransientError(error: unknown): boolean {
+  if (error instanceof HttpError) {
+    return error.status === 429 || error.status >= 500;
+  }
+  // fetch rejects a broken connection with this TypeError.
+  if (error instanceof TypeError) return error.message === "fetch failed";
+  return error instanceof DOMException && error.name === "TimeoutError";
+}
+
+export const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
 const backoffMs = (attempt: number): number =>
@@ -58,6 +76,8 @@ function retryDelayMs(response: Response, attempt: number): number {
 export function createHttpClient(config: {
   minIntervalMs: number;
   maxRetries: number;
+  /** Time limit per attempt, including reading the response body. */
+  timeoutMs: number;
   headers?: Record<string, string>;
 }): HttpClient {
   let nextSlot = 0;
@@ -88,6 +108,7 @@ export function createHttpClient(config: {
             ...options.headers,
           },
           body: options.body,
+          signal: AbortSignal.timeout(options.timeoutMs ?? config.timeoutMs),
         });
       } catch (error: unknown) {
         if (!retryServerErrors || attempt >= config.maxRetries) throw error;

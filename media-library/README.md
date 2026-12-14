@@ -56,7 +56,12 @@ draft record and saving the manifest leaves an empty Zenodo draft record
 behind; delete it on the Zenodo website (it is not public). The same holds
 when Zenodo answers the create request with a server error: the script
 does not retry it, because Zenodo may have created the draft anyway, and
-it tells you to check. Files in the Supabase buckets that no exercise
+it tells you to check. Publishing a Zenodo draft record is retried up
+to three times after a server error or timeout (30 s, 1 min, 2 min
+apart): each try first reads how far the last one got, so no step runs
+twice. Every request has a time limit (2 minutes, 15 minutes for a file
+upload or download), so a stalled connection fails instead of hanging
+the run. Files in the Supabase buckets that no exercise
 references are not copied. A Supabase file only counts as missing when
 Supabase answers 400 or 404; any other error, such as a rate limit, stops
 the run.

@@ -8,12 +8,17 @@ export type Call = {
   headers: Record<string, string>;
 };
 
+/** A response that never arrives; the request ends only when aborted. */
+export const HANG = Symbol("hang");
+
+type Answer = Response | Error | typeof HANG;
+
 export function stubFetch(): {
   calls: Call[];
-  respond: (...responses: (Response | Error)[]) => void;
+  respond: (...responses: Answer[]) => void;
 } {
   const calls: Call[] = [];
-  let queue: (Response | Error)[] = [];
+  let queue: Answer[] = [];
   const original = globalThis.fetch;
 
   beforeEach(() => {
@@ -27,6 +32,13 @@ export function stubFetch(): {
       });
       const next = queue.shift();
       if (!next) throw new Error(`Unexpected request to ${String(input)}`);
+      if (next === HANG) {
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () =>
+            reject(init.signal?.reason),
+          );
+        });
+      }
       return next instanceof Error
         ? Promise.reject(next)
         : Promise.resolve(next);

@@ -3803,8 +3803,78 @@
     },
     "173": {
       "depositionId": 25248431,
-      "state": "draft",
-      "files": []
+      "state": "published",
+      "conceptRecId": "25248430",
+      "doi": "10.5281/zenodo.25248431",
+      "conceptDoi": "10.5281/zenodo.25248430",
+      "recordUrl": "https://zenodo.org/record/25248431",
+      "publishedAt": "2026-12-15T21:43:29.738Z",
+      "files": [
+        {
+          "bucket": "exercise_videos",
+          "name": "173-video-636955285427551337.mp4",
+          "size": 6703988,
+          "md5": "78897745af4a364ff38f788448af1a27",
+          "sha256": "a6bbd0691e0ea635bcbe979a3dc4a9ad98b6d9a155c64647071807cf6cffb079"
+        },
+        {
+          "bucket": "exercise_pictures",
+          "name": "173-picture-636955286010709523.jpg",
+          "size": 236567,
+          "md5": "57244d1f3a8a4dc999afe8e574eac9c0",
+          "sha256": "7497679afbc6741e7fe90f8f4068e9e61c633776a722ce354d5a7dca17a603bb"
+        }
+      ]
+    },
+    "174": {
+      "depositionId": 25256306,
+      "state": "published",
+      "conceptRecId": "25256305",
+      "doi": "10.5281/zenodo.25256306",
+      "conceptDoi": "10.5281/zenodo.25256305",
+      "recordUrl": "https://zenodo.org/record/25256306",
+      "publishedAt": "2026-12-15T21:44:57.852Z",
+      "files": [
+        {
+          "bucket": "exercise_videos",
+          "name": "174-video-636956008471106538.mp4",
+          "size": 6590359,
+          "md5": "8b49e5c310fe4f96fb417bf2f25a0498",
+          "sha256": "801cc277201586419e59ead3f7846e9f363ce96a2863eec50b0dafd3e1549e76"
+        },
+        {
+          "bucket": "exercise_pictures",
+          "name": "174-picture-636956007061134537.jpg",
+          "size": 353871,
+          "md5": "970318809496e42de08864bbb9fd685f",
+          "sha256": "4ddbf75755f8cd14d85e12f00972aefdc1a03caa01c78f8b05a9dd8f84aac50a"
+        }
+      ]
+    },
+    "175": {
+      "depositionId": 25256340,
+      "state": "published",
+      "conceptRecId": "25256339",
+      "doi": "10.5281/zenodo.25256340",
+      "conceptDoi": "10.5281/zenodo.25256339",
+      "recordUrl": "https://zenodo.org/record/25256340",
+      "publishedAt": "2026-12-15T21:46:06.375Z",
+      "files": [
+        {
+          "bucket": "exercise_videos",
+          "name": "175-video-636952799767486861.mp4",
+          "size": 7213099,
+          "md5": "8dd30b284f61fdf8076ec75838e16c67",
+          "sha256": "8b975dedebfae5a933be26a407e77cdc6a2933177ee59697ed06e7a4fa7e602b"
+        },
+        {
+          "bucket": "exercise_pictures",
+          "name": "175-picture-636952799488433552.jpg",
+          "size": 361721,
+          "md5": "6d43707b7e0cdfb67806884d1c598cd7",
+          "sha256": "bb05309cef46feeaac346744a78160d450495de6823a10452513eefae00c3d9b"
+        }
+      ]
     }
   }
 }

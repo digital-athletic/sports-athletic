@@ -67,7 +67,7 @@ const toggleTag = (tags: MuscleType[], tag: MuscleType): MuscleType[] =>
 
 type SelectorLayoutProps = {
   sideToggle: ReactElement | null;
-  figures: ReactNode;
+  bodySides: ReactNode;
   chips: ReactNode;
   chipsBasis: number;
   onLayout: (event: LayoutChangeEvent) => void;
@@ -79,7 +79,7 @@ type SelectorLayoutProps = {
  */
 const SelectorLayout: FC<SelectorLayoutProps> = ({
   sideToggle,
-  figures,
+  bodySides,
   chips,
   chipsBasis,
   onLayout,
@@ -106,7 +106,7 @@ const SelectorLayout: FC<SelectorLayoutProps> = ({
           gap={FIGURE_GAP}
           testID="soreness-figure"
         >
-          {figures}
+          {bodySides}
         </Box>
       </Box>
     </Card>
@@ -126,7 +126,7 @@ const widthToHeight = (gender: SilhouetteGender, side: Side): number => {
   return viewBox.width / viewBox.height;
 };
 
-/** Large text grows the figures for bigger touch zones, up to the card width. */
+/** Large text grows the silhouettes for bigger touch zones, up to the card width. */
 function useSelectorSize(gender: SilhouetteGender) {
   const { spacing, cardVariants } = useTheme();
   const { width, height, fontScale } = useWindowDimensions();
@@ -143,36 +143,36 @@ function useSelectorSize(gender: SilhouetteGender) {
   const widestRatio = Math.max(
     ...SIDES.map((side) => widthToHeight(gender, side)),
   );
-  const figureHeight = Math.min(
+  const silhouetteHeight = Math.min(
     scaledHeight,
     Math.floor(rowWidth / widestRatio),
   );
-  const figureWidth = (side: Side) =>
-    Math.round(figureHeight * widthToHeight(gender, side));
-  const figuresRowWidth =
-    figureWidth("FRONT") + spacing[FIGURE_GAP] + figureWidth("BACK");
-  const fitsSideBySide = figuresRowWidth <= rowWidth;
-  const cardWidth = figuresRowWidth + 2 * cardInset;
+  const silhouetteWidth = (side: Side) =>
+    Math.round(silhouetteHeight * widthToHeight(gender, side));
+  const figureWidth =
+    silhouetteWidth("FRONT") + spacing[FIGURE_GAP] + silhouetteWidth("BACK");
+  const fitsSideBySide = figureWidth <= rowWidth;
+  const cardWidth = figureWidth + 2 * cardInset;
   const chipsBasis = Math.max(
     CHIPS_MIN_WIDTH * textScale,
     Math.round(CHIPS_SHARE_OF_CARD * cardWidth),
   );
   const onSelectorLayout = (event: LayoutChangeEvent) => {
     const { width: measured } = event.nativeEvent.layout;
-    // Web reports 0 for a hidden stack screen, which would size the figures negative.
+    // Web reports 0 for a hidden stack screen, which would size the silhouettes negative.
     if (measured > 0) setSelectorWidth(measured);
   };
 
   return {
-    figureHeight,
-    figureWidth,
+    silhouetteHeight,
+    silhouetteWidth,
     fitsSideBySide,
     chipsBasis,
     onSelectorLayout,
   };
 }
 
-type SorenessFigureProps = {
+type BodySideProps = {
   side: Side;
   gender: SilhouetteGender;
   tags: MuscleType[];
@@ -182,7 +182,7 @@ type SorenessFigureProps = {
   onRegionPress: (region: SilhouetteRegionId) => void;
 };
 
-const SorenessFigure: FC<SorenessFigureProps> = ({
+const BodySide: FC<BodySideProps> = ({
   side,
   gender,
   tags,
@@ -258,8 +258,8 @@ export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
   const { personalData } = useUserProfileStore();
   const [toggledSide, setToggledSide] = useState<Side>("FRONT");
   const {
-    figureHeight,
-    figureWidth,
+    silhouetteHeight,
+    silhouetteWidth,
     fitsSideBySide,
     chipsBasis,
     onSelectorLayout,
@@ -269,14 +269,14 @@ export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
   const sideToggle = fitsSideBySide ? null : (
     <SideToggle value={toggledSide} onChange={setToggledSide} />
   );
-  const figures = shownSides.map((side) => (
-    <SorenessFigure
+  const bodySides = shownSides.map((side) => (
+    <BodySide
       key={side}
       side={side}
       gender={personalData.gender}
       tags={tags}
-      width={figureWidth(side)}
-      height={figureHeight}
+      width={silhouetteWidth(side)}
+      height={silhouetteHeight}
       showLabel={fitsSideBySide}
       onRegionPress={(region) =>
         onChange?.(toggleTag(tags, toMuscleTag(region, side)))
@@ -293,7 +293,7 @@ export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
   return (
     <SelectorLayout
       sideToggle={sideToggle}
-      figures={figures}
+      bodySides={bodySides}
       chips={chips}
       chipsBasis={chipsBasis}
       onLayout={onSelectorLayout}

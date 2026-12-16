@@ -55,16 +55,16 @@ async function navigateToPainScreen(page: Page) {
   ).toBeVisible({ timeout: 10000 });
 }
 
-function figures(page: Page): Locator {
+function figure(page: Page): Locator {
   return page.getByTestId("soreness-figure");
 }
 
 // Regions are exposed as ARIA checkboxes (toggle semantics; role="button"
 // would make react-native-web render a real <button>, invalid inside <svg>).
-// Queries are scoped to the figures because region names also appear as
+// Queries are scoped to the figure because region names also appear as
 // removable chips in the selected-muscles list.
 function region(page: Page, name: string): Locator {
-  return figures(page).getByRole("checkbox", { name, exact: true });
+  return figure(page).getByRole("checkbox", { name, exact: true });
 }
 
 // A coordinate click (locator.click) aims at the bounding-box center, which

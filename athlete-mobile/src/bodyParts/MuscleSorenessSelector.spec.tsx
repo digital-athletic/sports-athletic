@@ -134,7 +134,7 @@ describe("MuscleSorenessSelector: gender awareness", () => {
   });
 });
 
-describe("MuscleSorenessSelector: figure size", () => {
+describe("MuscleSorenessSelector: silhouette size", () => {
   // Not the portrait size turned: a different number proves the window changed.
   const landscape = { width: 1000, height: 600, scale: 2, fontScale: 1 };
 
@@ -144,7 +144,7 @@ describe("MuscleSorenessSelector: figure size", () => {
     Dimensions.set({ window: portrait, screen: portrait });
   });
 
-  it("sizes the figures by the longer screen side in both orientations", async () => {
+  it("sizes the silhouettes by the longer screen side in both orientations", async () => {
     Dimensions.set({ window: portrait, screen: portrait });
     const first = await render(<MuscleSorenessSelector tags={[]} />);
     // Half of 1334, minus the card padding of 20 on top and bottom.
@@ -166,7 +166,7 @@ describe("MuscleSorenessSelector: figure size", () => {
   it("asks for four fifths of the card width to place the chips beside it", async () => {
     Dimensions.set({ window: portrait, screen: portrait });
     const first = await render(<MuscleSorenessSelector tags={[]} />);
-    // Figures of 216 and 223, the figure gap of 30 and the card insets of 43.
+    // Silhouettes of 216 and 223, the figure gap of 30 and the card insets of 43.
     expect(first.getByTestId("selected-muscles")).toHaveStyle({
       flexBasis: 410,
     });
@@ -174,14 +174,14 @@ describe("MuscleSorenessSelector: figure size", () => {
 
     Dimensions.set({ window: landscape, screen: landscape });
     const second = await render(<MuscleSorenessSelector tags={[]} />);
-    // Figures of 158 and 164 make a card of 395.
+    // Silhouettes of 158 and 164 make a card of 395.
     expect(second.getByTestId("selected-muscles")).toHaveStyle({
       flexBasis: 316,
     });
     await second.unmount();
   });
 
-  it("grows the figures with the text size", async () => {
+  it("grows the silhouettes with the text size", async () => {
     Dimensions.set({ window: largeText, screen: largeText });
 
     await render(<MuscleSorenessSelector tags={[]} />);
@@ -193,7 +193,7 @@ describe("MuscleSorenessSelector: figure size", () => {
     await screen.unmount();
   });
 
-  it("keeps the front figure within the row width at large text", async () => {
+  it("keeps the front silhouette within the row width at large text", async () => {
     Dimensions.set({ window: largeText, screen: largeText });
     await render(<MuscleSorenessSelector tags={[]} />);
 
@@ -239,7 +239,7 @@ describe("MuscleSorenessSelector: side toggle", () => {
     expect(screen.queryByRole("header")).toBeNull();
   });
 
-  it("fills the row with the back figure after the back tab is pressed", async () => {
+  it("fills the row with the back silhouette after the back tab is pressed", async () => {
     Dimensions.set({ window: largeText, screen: largeText });
     await render(<MuscleSorenessSelector tags={[]} />);
     // A row of 300 inside the card padding of 20 and the border of 1.5.

@@ -64,9 +64,10 @@ function PerformanceTestList({ tests }: { tests: SportTest[] }) {
   const values = usePerformanceTestValuesStore((state) => state.values);
   const today = formatDateToISO(new Date());
 
+  // Relative, so the detail opens in the tab that shows the list: profile or statistics.
   const openDetail = (testCode: string) => {
     router.navigate({
-      pathname: "/(tabs)/(more)/performance-test/[testCode]",
+      pathname: "./performance-test/[testCode]",
       params: { testCode },
     });
   };

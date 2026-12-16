@@ -125,7 +125,7 @@ const PerformanceTestsLink: FC = () => {
   return (
     <Button
       variant="secondary"
-      onPress={() => router.push("/(tabs)/(more)/performance-tests")}
+      onPress={() => router.push("/(tabs)/statistics/performance-tests")}
       testID="power-test-performance-tests-link"
     >
       {t("statistics.powerTest.showPerformanceTests")}

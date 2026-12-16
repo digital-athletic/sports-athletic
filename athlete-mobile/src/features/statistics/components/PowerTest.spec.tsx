@@ -171,7 +171,9 @@ describe("PowerTest statistics: link to the performance tests", () => {
       fireEvent.press(getByText("Show performance tests"));
     });
 
-    expect(mockPush).toHaveBeenCalledWith("/(tabs)/(more)/performance-tests");
+    expect(mockPush).toHaveBeenCalledWith(
+      "/(tabs)/statistics/performance-tests",
+    );
   });
 
   it("offers the link to athletes too young for the strength test", async () => {

@@ -1,5 +1,6 @@
+import { Dimensions } from "react-native";
 import MoreScreen from "../../../app/(tabs)/(more)/more";
-import { render } from "../../utils/testUtils";
+import { act, render } from "../../utils/testUtils";
 
 jest.mock("expo-router", () => ({
   Stack: { Screen: () => null },
@@ -28,6 +29,22 @@ describe("MoreScreen: menu", () => {
     const { queryByText } = await render(<MoreScreen />);
 
     expect(queryByText("Performance tests")).toBeNull();
+  });
+});
+
+describe("MoreScreen: sidebar", () => {
+  afterEach(async () => {
+    const phone = { width: 750, height: 1334, scale: 2, fontScale: 1 };
+    await act(() => Dimensions.set({ window: phone, screen: phone }));
+  });
+
+  it("asks for a menu entry while the sidebar shows the menu", async () => {
+    const tablet = { width: 1280, height: 800, scale: 2, fontScale: 1 };
+    Dimensions.set({ window: tablet, screen: tablet });
+
+    const { getByText } = await render(<MoreScreen />);
+
+    expect(getByText("Choose an entry from the list.")).toBeOnTheScreen();
   });
 });
 

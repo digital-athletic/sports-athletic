@@ -5,9 +5,20 @@ import { Text } from "@/theme/Text";
 import { type ThemeColor, useTheme } from "@/theme/theme";
 import { useResponsiveProp } from "@shopify/restyle";
 import { type Href, type RoutePath, useRouter } from "expo-router";
-import { type FC } from "react";
+import { createContext, type FC, use } from "react";
 import { TouchableOpacity } from "react-native";
 import { ListDivider } from "../../common/ListDivider";
+
+const PROFILE_MENU_PATH = "/(tabs)/(more)/more";
+const PROFILE_STACK_PATH = "/(tabs)/(more)/";
+
+export type ProfileSidebarState = {
+  detailScreenName: string | undefined;
+};
+
+export const ProfileSidebarContext = createContext<ProfileSidebarState | null>(
+  null,
+);
 
 // Icon color per circle background, so the icon stays readable in both schemes.
 const ICON_COLORS = {
@@ -60,6 +71,29 @@ const ListItemIcon: FC<{
   );
 };
 
+const useMenuEntryNavigation = (navPath: RoutePath | undefined) => {
+  const router = useRouter();
+  const sidebar = use(ProfileSidebarContext);
+
+  const opensBesideSidebar =
+    sidebar != null && navPath?.startsWith(PROFILE_STACK_PATH) === true;
+  const isOpen =
+    opensBesideSidebar &&
+    navPath === `${PROFILE_STACK_PATH}${sidebar.detailScreenName}`;
+
+  const open = (href: Href) => {
+    if (!opensBesideSidebar) {
+      router.navigate(href);
+      return;
+    }
+    if (isOpen) return;
+    router.dismissTo(PROFILE_MENU_PATH);
+    router.push(href);
+  };
+
+  return { isOpen, open };
+};
+
 /**
  * Menu row with an icon. On press, it opens a screen or an external link,
  * or runs an action.
@@ -75,8 +109,8 @@ export const ListItem: FC<ListItemProps> = ({
   onPress,
   disabled = false,
 }) => {
-  const router = useRouter();
   const openExternalUrl = useOpenExternalUrl();
+  const { isOpen, open } = useMenuEntryNavigation(navPath);
 
   const listItemHeight = useResponsiveProp({ phone: 40, tablet: 65 });
   const listItemMarginBottom = useResponsiveProp({ phone: 6, tablet: 16 });
@@ -96,7 +130,7 @@ export const ListItem: FC<ListItemProps> = ({
 
     // Typed routes reject a dynamic `pathname` in the object form, so assert
     // the correlated pathname/params object as Href. navPath is a valid RoutePath.
-    router.navigate({
+    open({
       pathname: navPath,
       params: { originPath: "/(tabs)/more" as RoutePath, ...navParams },
     } as Href);
@@ -108,9 +142,10 @@ export const ListItem: FC<ListItemProps> = ({
         onPress={handlePress}
         disabled={disabled}
         accessibilityRole={externalUrl ? "link" : "button"}
-        accessibilityState={{ disabled }}
+        accessibilityState={{ disabled, selected: isOpen }}
       >
         <Box
+          backgroundColor={isOpen ? "surfaceContainerHigh" : undefined}
           justifyContent="center"
           alignSelf="stretch"
           paddingHorizontal="l"

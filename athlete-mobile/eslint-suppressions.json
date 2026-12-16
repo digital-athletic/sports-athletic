@@ -52,11 +52,6 @@
       "count": 1
     }
   },
-  "app/(tabs)/(more)/more.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "app/(tabs)/(more)/notifications.tsx": {
     "max-lines-per-function": {
       "count": 1

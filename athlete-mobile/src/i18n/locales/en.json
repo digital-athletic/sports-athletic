@@ -235,7 +235,8 @@
       "stage4": "The app picks exercises from 900 videos..."
     },
     "more": {
-      "title": "Profile"
+      "title": "Profile",
+      "chooseEntryHint": "Choose an entry from the list."
     }
   },
   "training": {

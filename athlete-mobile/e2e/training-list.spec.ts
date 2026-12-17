@@ -1,6 +1,8 @@
 import { type Page } from "@playwright/test";
 import path from "node:path";
 import { expect, test } from "./fixtures";
+import { STORAGE_KEYS } from "./mocks/stores/constants";
+import { createUserSettingsStore } from "./mocks/stores/data/userSettingsStore";
 import { createCompletedProfile } from "./mocks/stores/profiles/completedProfile";
 import { createMaxExerciseProfile } from "./mocks/stores/profiles/maxExerciseProfile";
 import { mockSupabaseAuth } from "./mocks/supabase";
@@ -165,9 +167,14 @@ test.describe("Training list: checklist session", () => {
     });
   });
 
-  test.describe("Device in dark mode", () => {
+  test.describe("Device in dark mode, app set to light", () => {
     test.use({
-      profile: createCompletedProfile(),
+      profile: {
+        ...createCompletedProfile(),
+        [STORAGE_KEYS.USER_SETTINGS]: createUserSettingsStore({
+          colorSchemeSetting: "light",
+        }),
+      },
       signedIn: true,
       colorScheme: "dark",
     });

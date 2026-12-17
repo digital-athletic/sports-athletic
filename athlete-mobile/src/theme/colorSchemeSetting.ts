@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import {
   Appearance,
   type ColorSchemeName,
+  Platform,
   useColorScheme,
 } from "react-native";
 import { type AppColorScheme } from "./theme";
@@ -37,6 +38,9 @@ export const useColorSchemeFromSetting = (): AppColorScheme => {
 /** Keeps the native appearance, and so system UI, in step with the setting. */
 export const useApplyColorSchemeSetting = (): void => {
   useEffect(() => {
+    // react-native-web's Appearance has no setColorScheme.
+    if (Platform.OS === "web") return;
+
     const apply = (setting: ColorSchemeSetting) =>
       Appearance.setColorScheme(toAppearanceOverride(setting));
 

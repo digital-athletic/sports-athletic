@@ -10,7 +10,8 @@ describe("SettingsScreen: app settings", () => {
   it("offers the color scheme setting", async () => {
     await render(<SettingsScreen />);
 
-    expect(screen.getByRole("tablist", { name: "Appearance" })).toBeTruthy();
+    expect(screen.getByText("Appearance")).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Dark" })).toBeTruthy();
   });
 
   it("offers the notification setting", async () => {

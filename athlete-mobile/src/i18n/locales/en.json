@@ -694,9 +694,8 @@
     "survey": "Survey",
     "agb": "Terms and Conditions",
     "privacy": "Privacy",
-    "notificationsSettings": "Notification Settings",
+    "appSettings": "App settings",
     "notifications": {
-      "settings": "Notification settings",
       "settingsTitle": "Turn on notifications",
       "settingsText": "I want to receive notifications as reminders to Workout on my selected training days.",
       "systemSettingsTitle": "Notifications currently not allowed",

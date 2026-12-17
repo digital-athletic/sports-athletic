@@ -31,11 +31,11 @@ describe("MoreScreen: menu", () => {
   });
 });
 
-describe("MoreScreen: appearance", () => {
-  it("offers the color scheme setting", async () => {
-    const { getByRole } = await render(<MoreScreen />);
+describe("MoreScreen: app settings", () => {
+  it("lists the app settings entry", async () => {
+    const { getByText } = await render(<MoreScreen />);
 
-    expect(getByRole("tablist", { name: "Appearance" })).toBeTruthy();
+    expect(getByText("App settings")).toBeTruthy();
   });
 });
 

@@ -694,9 +694,8 @@
     "survey": "Umfrage",
     "agb": "AGB",
     "privacy": "Datenschutz",
-    "notificationsSettings": "Benachrichtigungseinstellungen",
+    "appSettings": "App-Einstellungen",
     "notifications": {
-      "settings": "Nachrichten-Einstellungen",
       "settingsTitle": "Erhalte Benachrichtigungen",
       "settingsText": "Damit ich kein Training verpasse, möchte ich an meinen Trainingstagen mit einer Nachricht daran erinnert werden.",
       "systemSettingsTitle": "Benachrichtigungen sind nicht erlaubt",

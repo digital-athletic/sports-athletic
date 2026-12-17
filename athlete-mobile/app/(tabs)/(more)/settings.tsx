@@ -1,4 +1,5 @@
 import { ColumnScrollBox } from "@/common/ColumnScrollBox";
+import { ColorSchemeSettingItem } from "@/features/more/ColorSchemeSettingItem";
 import { SwitchInputField } from "@/form/SwitchInputField";
 import { AsyncStorageService } from "@/services/AsyncStorageService";
 import { PushNotificationService } from "@/services/PushNotificationService";
@@ -13,13 +14,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 /**
- * NotificationsScreen Component
- *
- * Manages notification preferences and system permission settings.
+ * App settings: color scheme and notification preferences.
  * Shows toggle for app-level notifications and guides user to system settings if needed.
  * Legacy: views/more/pages/Notifications
  */
-export default function NotificationsScreen() {
+export default function SettingsScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
@@ -89,7 +88,7 @@ export default function NotificationsScreen() {
     <>
       <Stack.Screen
         options={{
-          title: t("more.notifications.settings"),
+          title: t("more.appSettings"),
         }}
       />
       <ColumnScrollBox
@@ -97,6 +96,8 @@ export default function NotificationsScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ flexGrow: 1 }}
       >
+        <ColorSchemeSettingItem />
+        <Box height={10} backgroundColor="surfaceContainerHigh" />
         {notificationsAllowedOS ? (
           <Box flex={1} paddingHorizontal="l">
             <Box

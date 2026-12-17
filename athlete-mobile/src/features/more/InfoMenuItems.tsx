@@ -105,8 +105,8 @@ export const InfoMenuItems: FC = () => {
         />
       )}
       <ListItem
-        title={t("more.notificationsSettings")}
-        navPath="/(tabs)/(more)/notifications"
+        title={t("more.appSettings")}
+        navPath="/(tabs)/(more)/settings"
         icon={IconSettings}
         iconBackground="onSurfaceVariant"
       />

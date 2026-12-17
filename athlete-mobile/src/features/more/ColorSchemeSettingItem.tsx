@@ -8,7 +8,7 @@ import { Text } from "@/theme/Text";
 import { type FC } from "react";
 import { useTranslation } from "react-i18next";
 
-/** Light, dark or system color scheme picker for the More tab. */
+/** Light, dark or system color scheme picker for the app settings. */
 export const ColorSchemeSettingItem: FC = () => {
   const { t } = useTranslation();
   const setting = useUserSettingsStore((state) => state.colorSchemeSetting);
@@ -17,8 +17,12 @@ export const ColorSchemeSettingItem: FC = () => {
   );
 
   return (
-    <Box paddingHorizontal="l" paddingVertical="m" gap="s">
-      <Text variant="body">{t("more.appearance.label")}</Text>
+    <Box paddingHorizontal="l" paddingBottom="l">
+      <Box minHeight={56} justifyContent="center">
+        <Text variant="sectionTitle" color="onSurface">
+          {t("more.appearance.label")}
+        </Text>
+      </Box>
       <SegmentedControl<ColorSchemeSetting>
         accessibilityLabel={t("more.appearance.label")}
         value={setting}

@@ -31,6 +31,14 @@ describe("MoreScreen: menu", () => {
   });
 });
 
+describe("MoreScreen: app settings", () => {
+  it("lists the app settings entry", async () => {
+    const { getByText } = await render(<MoreScreen />);
+
+    expect(getByText("App settings")).toBeTruthy();
+  });
+});
+
 describe("MoreScreen: account", () => {
   it("lists the account entry", async () => {
     const { getByText } = await render(<MoreScreen />);

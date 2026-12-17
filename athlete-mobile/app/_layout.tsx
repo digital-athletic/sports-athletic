@@ -9,24 +9,34 @@ import {
   type ConsentStatus,
   useUserSettingsStore,
 } from "@/store/userSettingsStore";
-import { createNavigationTheme } from "@/theme/navigationTheme";
-import { theme } from "@/theme/theme";
+import { type Theme } from "@/theme/theme";
+import { useRootTheme } from "@/theme/useRootTheme";
 import { ThemeProvider } from "@shopify/restyle";
 import {
   type Href,
   ThemeProvider as NavigationThemeProvider,
   Stack,
 } from "expo-router";
+import { preventAutoHideAsync as preventSplashScreenAutoHide } from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, Platform, View } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
-const navigationTheme = createNavigationTheme(theme);
+// Held until the color scheme setting is loaded, so the wrong scheme never shows.
+void preventSplashScreenAutoHide();
 
-function FullscreenSpinner() {
+function FullscreenSpinner({ activeTheme }: { activeTheme: Theme }) {
   return (
-    <ThemeProvider theme={theme}>
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
+    <ThemeProvider theme={activeTheme}>
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: activeTheme.colors.surface,
+        }}
+      >
+        <ActivityIndicator size="large" color={activeTheme.colors.primary} />
       </View>
     </ThemeProvider>
   );
@@ -55,23 +65,30 @@ export default function RootLayout() {
   useOTAService();
   useSyncManager();
   usePendingPlanCheck();
+  const { settingsHydrated, colorScheme, activeTheme, navigationTheme } =
+    useRootTheme();
 
   const { auth, _hasHydrated } = useAuthStore();
   const consentStatus = useUserSettingsStore((state) => state.consentStatus);
 
+  if (!settingsHydrated) {
+    return null;
+  }
+
   if (!_hasHydrated) {
-    return <FullscreenSpinner />;
+    return <FullscreenSpinner activeTheme={activeTheme} />;
   }
 
   // Show spinner while consent status is being fetched from Supabase
   if (auth != null && consentStatus === "loading") {
-    return <FullscreenSpinner />;
+    return <FullscreenSpinner activeTheme={activeTheme} />;
   }
 
   const allowedEntry = getAllowedEntry(auth != null, consentStatus);
 
   return (
-    <ThemeProvider theme={theme}>
+    <ThemeProvider theme={activeTheme}>
+      <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
       <NavigationThemeProvider value={navigationTheme}>
         <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
           {/* Rotation follows the system; screens that do not hold up in

@@ -49,6 +49,35 @@ describe("userSettingsStore", () => {
     });
   });
 
+  describe("setColorSchemeSetting", () => {
+    it("follows the system by default", async () => {
+      const { result } = await renderHook(() => useUserSettingsStore());
+
+      expect(result.current.colorSchemeSetting).toBe("system");
+    });
+
+    it("stores the chosen scheme", async () => {
+      const { result } = await renderHook(() => useUserSettingsStore());
+
+      await act(() => {
+        result.current.setColorSchemeSetting("dark");
+      });
+
+      expect(result.current.colorSchemeSetting).toBe("dark");
+    });
+
+    it("goes back to the system scheme on reset", async () => {
+      const { result } = await renderHook(() => useUserSettingsStore());
+
+      await act(() => {
+        result.current.setColorSchemeSetting("light");
+        result.current.resetSettings();
+      });
+
+      expect(result.current.colorSchemeSetting).toBe("system");
+    });
+  });
+
   describe("resetSettings", () => {
     it("resets to initial state", async () => {
       const { result } = await renderHook(() => useUserSettingsStore());

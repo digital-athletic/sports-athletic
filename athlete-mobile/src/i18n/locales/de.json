@@ -674,6 +674,12 @@
       "message": "Die App konnte den Link nicht öffnen. Prüfe, ob dein Gerät einen Browser hat, und versuche es noch einmal.",
       "mailMessage": "Die App konnte kein E-Mail-Programm öffnen. Schreibe uns an {{email}}."
     },
+    "appearance": {
+      "label": "Darstellung",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "system": "System"
+    },
     "myProfile": "Mein Profil",
     "mySport": "Meine Sportart",
     "myEquipment": "Meine Ausrüstung",
@@ -688,9 +694,8 @@
     "survey": "Umfrage",
     "agb": "AGB",
     "privacy": "Datenschutz",
-    "notificationsSettings": "Benachrichtigungseinstellungen",
+    "appSettings": "App-Einstellungen",
     "notifications": {
-      "settings": "Nachrichten-Einstellungen",
       "settingsTitle": "Erhalte Benachrichtigungen",
       "settingsText": "Damit ich kein Training verpasse, möchte ich an meinen Trainingstagen mit einer Nachricht daran erinnert werden.",
       "systemSettingsTitle": "Benachrichtigungen sind nicht erlaubt",

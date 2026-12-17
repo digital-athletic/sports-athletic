@@ -1,6 +1,8 @@
 import { type Page } from "@playwright/test";
 import path from "node:path";
 import { expect, test } from "./fixtures";
+import { STORAGE_KEYS } from "./mocks/stores/constants";
+import { createUserSettingsStore } from "./mocks/stores/data/userSettingsStore";
 import { createCompletedProfile } from "./mocks/stores/profiles/completedProfile";
 import { createMaxExerciseProfile } from "./mocks/stores/profiles/maxExerciseProfile";
 import { mockSupabaseAuth } from "./mocks/supabase";
@@ -165,9 +167,14 @@ test.describe("Training list: checklist session", () => {
     });
   });
 
-  test.describe("Device in dark mode", () => {
+  test.describe("Device in dark mode, app set to light", () => {
     test.use({
-      profile: createCompletedProfile(),
+      profile: {
+        ...createCompletedProfile(),
+        [STORAGE_KEYS.USER_SETTINGS]: createUserSettingsStore({
+          colorSchemeSetting: "light",
+        }),
+      },
       signedIn: true,
       colorScheme: "dark",
     });
@@ -192,6 +199,43 @@ test.describe("Training list: checklist session", () => {
 
       expect(await trainingListPage.sheetBackgroundColor()).toBe(
         "rgb(255, 255, 255)",
+      );
+    });
+  });
+
+  test.describe("Device in light mode, app set to dark", () => {
+    test.use({
+      profile: {
+        ...createCompletedProfile(),
+        [STORAGE_KEYS.USER_SETTINGS]: createUserSettingsStore({
+          colorSchemeSetting: "dark",
+        }),
+      },
+      signedIn: true,
+      colorScheme: "light",
+    });
+
+    test("athlete opens the exercise sheet and sees it in the dark design", async ({
+      page,
+    }) => {
+      test.setTimeout(60000);
+      await mockSupabaseAuth(page);
+      await mockWakeLock(page);
+
+      const workoutPage = new WorkoutPage(page);
+      const trainingOverviewPage = new TrainingOverviewPage(page);
+      const trainingListPage = new TrainingListPage(page);
+
+      await page.goto("/");
+      await workoutPage.expectLoggedIn();
+      await workoutPage.startWorkout("Tuesday");
+      await trainingOverviewPage.startAsChecklist();
+      await trainingListPage.expectVisible();
+      await trainingListPage.startRow("training-list-row-0");
+
+      // Dark theme surface, #1F0F0D.
+      expect(await trainingListPage.sheetBackgroundColor()).toBe(
+        "rgb(31, 15, 13)",
       );
     });
   });

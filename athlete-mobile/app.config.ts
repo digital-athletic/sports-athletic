@@ -143,9 +143,11 @@ const config: ExpoConfig = {
   },
 };
 
+/**
+ * primary of the light and dark color schemes in src/theme/colors.ts. The
+ * config loader cannot import that file, a spec keeps both in sync.
+ */
+export const androidAccentColor = { light: "#C71B1B", dark: "#FFB4AA" };
+
 export default (): ExpoConfig =>
-  withAndroidAccentColor(config, {
-    // primary of the light and dark color schemes in src/theme/colors.ts
-    light: "#C71B1B",
-    dark: "#FFB4AA",
-  });
+  withAndroidAccentColor(config, androidAccentColor);

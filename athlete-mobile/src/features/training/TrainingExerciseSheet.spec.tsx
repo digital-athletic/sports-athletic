@@ -9,9 +9,8 @@ import {
 } from "./TrainingExerciseSheet";
 import { type SheetRest, type SheetRestControl } from "./utils/checklistRest";
 
-// A real sheet keeps its children while it animates closed, so the mock
-// renders them regardless of isPresented. Native layout and text map to
-// their React Native counterparts, which keep the color props readable.
+// Native layout and text map to their React Native counterparts, which keep
+// the color props readable.
 jest.mock("@expo/ui", () => {
   const { createElement } = jest.requireActual("react");
   const { Text, View } = jest.requireActual("react-native");
@@ -25,18 +24,6 @@ jest.mock("@expo/ui", () => {
     colorScheme?: string;
   }) => createElement(View, { testID, colorScheme }, children);
   return {
-    BottomSheet: ({
-      children,
-      testID,
-      containerColor,
-      contentColor,
-    }: {
-      children?: ReactNode;
-      testID?: string;
-      containerColor?: string;
-      contentColor?: string;
-    }) =>
-      createElement(View, { testID, containerColor, contentColor }, children),
     RNHostView: ({ children }: { children: ReactNode }) => children,
     Host: Layout,
     Row: Layout,
@@ -44,6 +31,63 @@ jest.mock("@expo/ui", () => {
       createElement(Text, null, children),
   };
 });
+
+// A real sheet keeps its children while it animates closed, so the mock
+// renders them regardless of isPresented. The iOS sheet maps to plain Views,
+// and its Group keeps the modifiers readable.
+jest.mock("@expo/ui/swift-ui", () => {
+  const { createElement } = jest.requireActual("react");
+  const { View } = jest.requireActual("react-native");
+  return {
+    Host: ({
+      children,
+      colorScheme,
+    }: {
+      children?: ReactNode;
+      colorScheme?: string;
+    }) =>
+      createElement(
+        View,
+        { testID: "native-sheet-host", colorScheme },
+        children,
+      ),
+    BottomSheet: ({
+      children,
+      testID,
+    }: {
+      children?: ReactNode;
+      testID?: string;
+    }) => createElement(View, { testID }, children),
+    Group: ({
+      children,
+      modifiers,
+    }: {
+      children?: ReactNode;
+      modifiers?: object[];
+    }) =>
+      createElement(
+        View,
+        { testID: "native-sheet-group", modifiers },
+        children,
+      ),
+    RNHostView: ({ children }: { children: ReactNode }) => children,
+  };
+});
+
+// Modifiers become plain objects, e.g. presentationBackground("#FFF") is
+// { presentationBackground: "#FFF" }.
+jest.mock("@expo/ui/swift-ui/modifiers", () => ({
+  frame: (params: object) => ({ frame: params }),
+  presentationBackground: (color: string) => ({
+    presentationBackground: color,
+  }),
+  presentationDetents: (detents: unknown[], options: object) => ({
+    presentationDetents: { detents, ...options },
+  }),
+  presentationDragIndicator: (visibility: string) => ({
+    presentationDragIndicator: visibility,
+  }),
+}));
 
 // Renders each icon as a host node named after it, so the tests read which
 // icon a component draws and the props it gets.
@@ -245,18 +289,18 @@ describe("TrainingExerciseSheet: light design on a device in dark mode", () => {
       <TrainingExerciseSheet {...generateSheetProps()} />,
     );
 
-    expect(getByTestId("training-list-sheet").props.containerColor).toBe(
-      theme.colors.surface,
-    );
+    expect(getByTestId("native-sheet-group").props.modifiers).toContainEqual({
+      presentationBackground: theme.colors.surface,
+    });
   });
 
-  it("gives native sheet content the text color of the app theme", async () => {
+  it("gives the native sheet the app color scheme", async () => {
     const { getByTestId } = await render(
       <TrainingExerciseSheet {...generateSheetProps()} />,
     );
 
-    expect(getByTestId("training-list-sheet").props.contentColor).toBe(
-      theme.colors.onSurface,
+    expect(getByTestId("native-sheet-host").props.colorScheme).toBe(
+      theme.colorScheme,
     );
   });
 
@@ -709,6 +753,7 @@ describe("TrainingExerciseSheet: skip button", () => {
     );
 
     expect(buttonIds).toEqual([
+      "training-list-sheet-info",
       "training-list-sheet-pause",
       "training-list-sheet-next",
       "training-list-sheet-skip",
@@ -958,5 +1003,237 @@ describe("TrainingExerciseSheet: pause", () => {
 
     expect(getByTestId("training-list-sheet-rest")).toBeTruthy();
     expect(queryByTestId("training-list-sheet-pause")).toBeNull();
+  });
+});
+
+describe("TrainingExerciseSheet: exercise information", () => {
+  // The iOS sheet's detents, e.g. { detents: ["medium", "large"], selection: "large" }.
+  const sheetDetentsOf = (sheetGroup: TestInstance) =>
+    sheetGroup.props.modifiers.find(
+      (modifier: object) => "presentationDetents" in modifier,
+    ).presentationDetents;
+
+  it("expands the sheet to full height when the info button is pressed", async () => {
+    const { getByTestId, getByLabelText } = await render(
+      <TrainingExerciseSheet {...generateSheetProps()} />,
+    );
+
+    await fireEvent.press(getByLabelText("Show exercise information"));
+
+    expect(sheetDetentsOf(getByTestId("native-sheet-group")).selection).toBe(
+      "large",
+    );
+  });
+
+  it("collapses the sheet when the info button is pressed again", async () => {
+    const { getByTestId, getByLabelText } = await render(
+      <TrainingExerciseSheet {...generateSheetProps()} />,
+    );
+
+    await fireEvent.press(getByLabelText("Show exercise information"));
+    await fireEvent.press(getByLabelText("Hide exercise information"));
+
+    expect(
+      sheetDetentsOf(getByTestId("native-sheet-group")).selection,
+    ).not.toBe("large");
+  });
+
+  it("offers to hide the information after a drag up expanded the sheet", async () => {
+    const { getByTestId, getByLabelText } = await render(
+      <TrainingExerciseSheet {...generateSheetProps()} />,
+    );
+
+    await act(() => {
+      sheetDetentsOf(getByTestId("native-sheet-group")).onSelectionChange(
+        "large",
+      );
+    });
+
+    expect(getByLabelText("Hide exercise information")).toBeTruthy();
+  });
+
+  it("holds the countdown while the information shows", async () => {
+    const onPause = jest.fn();
+    const { getByTestId, getByLabelText } = await render(
+      <TrainingExerciseSheet
+        {...generateSheetProps({ duration: 30, onPause })}
+      />,
+    );
+
+    await act(() => {
+      jest.advanceTimersByTime(5000);
+    });
+    await fireEvent.press(getByLabelText("Show exercise information"));
+    await act(() => {
+      jest.advanceTimersByTime(10000);
+    });
+
+    expect(getByTestId("training-list-sheet-timer")).toHaveTextContent("00:25");
+    expect(onPause).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers to resume the timer while the information shows", async () => {
+    const { getByLabelText } = await render(
+      <TrainingExerciseSheet {...generateSheetProps()} />,
+    );
+
+    await fireEvent.press(getByLabelText("Show exercise information"));
+
+    expect(getByLabelText("Resume")).toBeTruthy();
+  });
+
+  it("runs the countdown when the athlete resumes it while the information shows", async () => {
+    const { getByTestId, getByLabelText } = await render(
+      <TrainingExerciseSheet {...generateSheetProps({ duration: 30 })} />,
+    );
+
+    await fireEvent.press(getByLabelText("Show exercise information"));
+    await fireEvent.press(getByLabelText("Resume"));
+    await act(() => {
+      jest.advanceTimersByTime(5000);
+    });
+
+    expect(getByTestId("training-list-sheet-timer")).toHaveTextContent("00:25");
+  });
+
+  it("continues the countdown once the sheet collapses", async () => {
+    const onResume = jest.fn();
+    const { getByTestId, getByLabelText } = await render(
+      <TrainingExerciseSheet
+        {...generateSheetProps({ duration: 30, onResume })}
+      />,
+    );
+
+    await fireEvent.press(getByLabelText("Show exercise information"));
+    await fireEvent.press(getByLabelText("Hide exercise information"));
+    await act(() => {
+      jest.advanceTimersByTime(5000);
+    });
+
+    expect(getByTestId("training-list-sheet-timer")).toHaveTextContent("00:25");
+    expect(onResume).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a set paused by the athlete paused after the information closes", async () => {
+    const onResume = jest.fn();
+    const { getByTestId, getByLabelText } = await render(
+      <TrainingExerciseSheet
+        {...generateSheetProps({ duration: 30, onResume })}
+      />,
+    );
+
+    await fireEvent.press(getByLabelText("Hold"));
+    await fireEvent.press(getByLabelText("Show exercise information"));
+    await fireEvent.press(getByLabelText("Hide exercise information"));
+    await act(() => {
+      jest.advanceTimersByTime(5000);
+    });
+
+    expect(getByTestId("training-list-sheet-timer")).toHaveTextContent("00:30");
+    expect(onResume).not.toHaveBeenCalled();
+  });
+
+  it("opens the next set collapsed", async () => {
+    const { getByLabelText, rerender } = await render(
+      <TrainingExerciseSheet {...generateSheetProps()} />,
+    );
+
+    await fireEvent.press(getByLabelText("Show exercise information"));
+    await rerender(
+      <TrainingExerciseSheet {...generateSheetProps({ sessionKey: 2 })} />,
+    );
+
+    expect(getByLabelText("Show exercise information")).toBeTruthy();
+  });
+
+  it("collapses the sheet when the rest after a strength test set starts", async () => {
+    const { getByTestId, getByLabelText } = await render(
+      <TrainingExerciseSheet
+        {...generateSheetProps({
+          row: generateChecklistRow({ isTest: true }),
+          repsValue: 8,
+          rest: generateRestControl(),
+        })}
+      />,
+    );
+
+    await fireEvent.press(getByLabelText("Show exercise information"));
+    await fireEvent.press(getByTestId("training-list-sheet-reps-save"));
+
+    expect(
+      sheetDetentsOf(getByTestId("native-sheet-group")).selection,
+    ).not.toBe("large");
+  });
+
+  it("shows the info button next to the upcoming exercise during a rest", async () => {
+    const rest = generateRestControl({
+      plan: generateSheetRest({
+        nextSet: { exerciseId: "10", displayName: "Bench Press", label: "" },
+      }),
+    });
+    const { getByTestId } = await render(
+      <TrainingExerciseSheet {...generateSheetProps({ rest })} />,
+    );
+
+    await fireEvent.press(getByTestId("training-list-sheet-next"));
+
+    expect(
+      within(getByTestId("training-list-sheet-next-set")).getByLabelText(
+        "Show exercise information",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("offers the information of the upcoming exercise during a rest", async () => {
+    // Exercise 10 of the bundled data is a bench press with its own hints.
+    const rest = generateRestControl({
+      plan: generateSheetRest({
+        nextSet: { exerciseId: "10", displayName: "Bench Press", label: "" },
+      }),
+    });
+    const { getByTestId } = await render(
+      <TrainingExerciseSheet {...generateSheetProps({ rest })} />,
+    );
+
+    await fireEvent.press(getByTestId("training-list-sheet-next"));
+
+    expect(
+      within(getByTestId("training-list-sheet-information")).getByText(
+        /Beine breit mit nach vorn zeigenden Zehen/,
+      ),
+    ).toBeTruthy();
+  });
+
+  it("shows no info button during a rest without an upcoming set", async () => {
+    const rest = generateRestControl({
+      plan: generateSheetRest({ nextSet: undefined }),
+    });
+    const { getByTestId, queryByLabelText } = await render(
+      <TrainingExerciseSheet {...generateSheetProps({ rest })} />,
+    );
+
+    await fireEvent.press(getByTestId("training-list-sheet-next"));
+
+    expect(queryByLabelText("Show exercise information")).toBeNull();
+  });
+
+  it("shows no info button for an exercise without information", async () => {
+    const row = generateChecklistRow({ exerciseId: "unknown" });
+    const { queryByLabelText } = await render(
+      <TrainingExerciseSheet {...generateSheetProps({ row })} />,
+    );
+
+    expect(queryByLabelText("Show exercise information")).toBeNull();
+  });
+
+  it("keeps the sheet at the height of the controls for an exercise without information", async () => {
+    const row = generateChecklistRow({ exerciseId: "unknown" });
+    const { getByTestId } = await render(
+      <TrainingExerciseSheet {...generateSheetProps({ row })} />,
+    );
+
+    expect(
+      sheetDetentsOf(getByTestId("native-sheet-group")).detents,
+    ).toHaveLength(1);
   });
 });

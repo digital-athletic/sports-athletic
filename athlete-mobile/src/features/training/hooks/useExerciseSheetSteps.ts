@@ -10,6 +10,7 @@ type Args = {
   onComplete: (feedback?: DifficultyFeedbackType) => void;
   onNext: () => void;
   onDismiss: () => void;
+  onRestStart: () => void;
 };
 
 type RunningRest = { control: SheetRestControl; onDone: () => void };
@@ -26,6 +27,7 @@ export function useExerciseSheetSteps({
   onComplete,
   onNext,
   onDismiss,
+  onRestStart,
 }: Args) {
   const [isChoosingFeedback, setIsChoosingFeedback] = useState(false);
   // The rest prop turns undefined once the store records the rest, so the step keeps its own copy.
@@ -35,6 +37,7 @@ export function useExerciseSheetSteps({
     if (rest) {
       setRunningRest({ control: rest, onDone });
       rest.onStart();
+      onRestStart();
       return;
     }
     onDone();

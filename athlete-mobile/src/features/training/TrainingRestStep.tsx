@@ -7,16 +7,20 @@ import { Text } from "@/theme/Text";
 import { type FC, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { TrainingSheetHeading } from "./TrainingSheetHeading";
+import { type InfoControl, InfoToggle } from "./TrainingSheetInfoToggle";
 
 type Props = {
   rest: SheetRest;
   isActive: boolean;
   onEnd: (skipped: boolean) => void;
+  /** Info button next to the name of the upcoming exercise. */
+  nextSetInfo?: InfoControl;
 };
 
-const NextSetPreview: FC<{ nextSet: NonNullable<SheetRest["nextSet"]> }> = ({
-  nextSet,
-}) => {
+const NextSetPreview: FC<{
+  nextSet: NonNullable<SheetRest["nextSet"]>;
+  info: InfoControl | undefined;
+}> = ({ nextSet, info }) => {
   const { t } = useTranslation();
 
   return (
@@ -24,9 +28,17 @@ const NextSetPreview: FC<{ nextSet: NonNullable<SheetRest["nextSet"]> }> = ({
       <Text variant="body" color="onSurfaceVariant">
         {t("training.list.rest.nextSet")}
       </Text>
-      <Text variant="title" textAlign="center">
-        {nextSet.displayName}
-      </Text>
+      <Box flexDirection="row" alignItems="center" gap="s" marginBottom="s">
+        <Text
+          variant="title"
+          textAlign="center"
+          flexShrink={1}
+          marginBottom="none"
+        >
+          {nextSet.displayName}
+        </Text>
+        {info && <InfoToggle {...info} />}
+      </Box>
       {nextSet.label && (
         <Text variant="body" textAlign="center">
           {nextSet.label}
@@ -40,7 +52,12 @@ const NextSetPreview: FC<{ nextSet: NonNullable<SheetRest["nextSet"]> }> = ({
  * Rest screen of the checklist sheet: the rest countdown in the same style as
  * the exercise countdown, a skip button, and the next set.
  */
-export const TrainingRestStep: FC<Props> = ({ rest, isActive, onEnd }) => {
+export const TrainingRestStep: FC<Props> = ({
+  rest,
+  isActive,
+  onEnd,
+  nextSetInfo,
+}) => {
   const { t } = useTranslation();
   const { displayedSeconds, isCountingDown } = useExerciseSheetTimer({
     exerciseId: PAUSE_EXERCISE_ID,
@@ -67,7 +84,9 @@ export const TrainingRestStep: FC<Props> = ({ rest, isActive, onEnd }) => {
       >
         {t("training.list.rest.skip")}
       </Button>
-      {rest.nextSet && <NextSetPreview nextSet={rest.nextSet} />}
+      {rest.nextSet && (
+        <NextSetPreview nextSet={rest.nextSet} info={nextSetInfo} />
+      )}
     </Box>
   );
 };

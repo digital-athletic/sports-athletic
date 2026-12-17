@@ -12,12 +12,15 @@ type MusclesListProps = {
   tags: string[];
 };
 
+export const getActiveMuscles = (tags: string[]) =>
+  expandMuscleTags(getTagValues(tags, TagGroups.MUSCLE));
+
 export const MusclesList: FC<MusclesListProps> = ({ tags }) => {
   const { t } = useTranslation();
 
   const musclesRaw = getTagValues(tags, TagGroups.MUSCLE);
   const musclesSecondaryRaw = getTagValues(tags, TagGroups.MUSCLE_SECONDARY);
-  const muscles = expandMuscleTags(musclesRaw);
+  const muscles = getActiveMuscles(tags);
   const musclesSecondary = expandMuscleTags(musclesSecondaryRaw);
 
   if (muscles.length === 0) return null;

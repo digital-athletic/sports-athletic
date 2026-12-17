@@ -1,4 +1,7 @@
-import { HeaderIconButton } from "@/common/HeaderIconButton";
+import {
+  HEADER_ICON_BUTTON_SIZE,
+  HeaderIconButton,
+} from "@/common/HeaderIconButton";
 import { Box } from "@/theme/Box";
 import { Text } from "@/theme/Text";
 import { secondsToMMSS } from "@/utils/date";
@@ -53,15 +56,26 @@ export const TrainingSheetHeading: FC<Props> = ({
   children,
 }) => (
   <>
-    {info && (
-      <Box position="absolute" top={0} right={0} padding="m" zIndex={1}>
-        <InfoToggle {...info} />
+    <Box>
+      <Box
+        flexDirection="row"
+        alignItems="center"
+        justifyContent="center"
+        gap="s"
+        marginBottom="s"
+      >
+        {/* As wide as the info button, so the title stays centered. */}
+        {info && <Box width={HEADER_ICON_BUTTON_SIZE} />}
+        <Text
+          variant="title"
+          textAlign="center"
+          flexShrink={1}
+          marginBottom="none"
+        >
+          {title}
+        </Text>
+        {info && <InfoToggle {...info} />}
       </Box>
-    )}
-    <Box paddingHorizontal={info ? "xxl" : undefined}>
-      <Text variant="title" textAlign="center">
-        {title}
-      </Text>
       {subtitle && (
         <Text variant="small" color="onSurfaceVariant" textAlign="center">
           {subtitle}

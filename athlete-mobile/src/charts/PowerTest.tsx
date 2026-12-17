@@ -83,11 +83,11 @@ export const PowerTest: FC<PowerTestChartProps> = ({ scale }) => {
           spacing={spacing}
           endSpacing={0}
           // Line colors
-          color={chartColors.squad}
-          color2={chartColors.deadlift}
-          color3={chartColors.benchPress}
-          color4={chartColors.rowing}
-          color5={chartColors.shoulderPress}
+          color={chartColors.series[0]}
+          color2={chartColors.series[1]}
+          color3={chartColors.series[2]}
+          color4={chartColors.series[3]}
+          color5={chartColors.series[4]}
           // Line styling
           thickness={LINE_CHART_STYLE.thickness}
           thickness2={LINE_CHART_STYLE.thickness}

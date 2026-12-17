@@ -112,11 +112,11 @@ describe("PowerTest LineChart", () => {
         color4: capturedProps?.color4,
         color5: capturedProps?.color5,
       }).toEqual({
-        color: "#000000",
-        color2: "#9B59B6",
-        color3: "#6DC33F",
-        color4: "#4791DE",
-        color5: "#F46E70",
+        color: "#745B00",
+        color2: "#80409B",
+        color3: "#2A6C00",
+        color4: "#005EA2",
+        color5: "#A8363B",
       });
     });
   });

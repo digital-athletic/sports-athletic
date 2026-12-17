@@ -14,31 +14,31 @@ type PowerTestExercise = {
 export const POWER_TEST_EXERCISES: readonly PowerTestExercise[] = [
   {
     direction: "kneeDominant",
-    color: "squad",
+    color: "chart1",
     legendKey: "statistics.powerTest.legendSquad",
     resultKey: "statistics.powerTest.squad",
   },
   {
     direction: "hipHinge",
-    color: "deadlift",
+    color: "chart2",
     legendKey: "statistics.powerTest.legendDeadlift",
     resultKey: "statistics.powerTest.deadlift",
   },
   {
     direction: "horizontalPush",
-    color: "benchPress",
+    color: "chart3",
     legendKey: "statistics.powerTest.legendBenchPress",
     resultKey: "statistics.powerTest.benchPress",
   },
   {
     direction: "horizontalPull",
-    color: "rowing",
+    color: "chart4",
     legendKey: "statistics.powerTest.legendRowing",
     resultKey: "statistics.powerTest.rowing",
   },
   {
     direction: "verticalPush",
-    color: "shoulderPress",
+    color: "chart5",
     legendKey: "statistics.powerTest.legendShoulderPress",
     resultKey: "statistics.powerTest.shoulderPress",
   },

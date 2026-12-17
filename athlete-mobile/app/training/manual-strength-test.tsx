@@ -92,27 +92,27 @@ const ManualStrengthTestScreen: FC = () => {
   const exercises: Record<string, ExerciseConfig> = {
     squat: {
       label: t("training.manualStrengthTest.squat"),
-      color: colors.squad,
+      color: colors.chart1,
       directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.squad,
     },
     deadlift: {
       label: t("training.manualStrengthTest.deadlift"),
-      color: colors.deadlift,
+      color: colors.chart2,
       directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.deadlift,
     },
     benchPress: {
       label: t("training.manualStrengthTest.benchPress"),
-      color: colors.benchPress,
+      color: colors.chart3,
       directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.bench_press,
     },
     rowing: {
       label: t("training.manualStrengthTest.rowing"),
-      color: colors.rowing,
+      color: colors.chart4,
       directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.rowing,
     },
     shoulderPress: {
       label: t("training.manualStrengthTest.shoulderPress"),
-      color: colors.shoulderPress,
+      color: colors.chart5,
       directions: WorkoutConstants.STRENGTH_TEST_DIRECTIONS.shoulder_press,
     },
   };

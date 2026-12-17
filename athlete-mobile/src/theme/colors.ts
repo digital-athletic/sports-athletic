@@ -61,7 +61,28 @@ type ColorRole =
   | "mutedRed"
   | "onMutedRed"
   | "mutedRedContainer"
-  | "onMutedRedContainer";
+  | "onMutedRedContainer"
+  // Chart series in order, generic so any chart can use them
+  | "chart1"
+  | "onChart1"
+  | "chart1Container"
+  | "onChart1Container"
+  | "chart2"
+  | "onChart2"
+  | "chart2Container"
+  | "onChart2Container"
+  | "chart3"
+  | "onChart3"
+  | "chart3Container"
+  | "onChart3Container"
+  | "chart4"
+  | "onChart4"
+  | "chart4Container"
+  | "onChart4Container"
+  | "chart5"
+  | "onChart5"
+  | "chart5Container"
+  | "onChart5Container";
 
 type ColorRoles = Record<ColorRole, string>;
 
@@ -138,6 +159,29 @@ const lightRoles: ColorRoles = {
   onMutedRed: "#FFFFFF",
   mutedRedContainer: "#E38D8D",
   onMutedRedContainer: "#642629",
+
+  // Theme Builder custom colors (sources #E6B800, #9B59B6, #6DC33F, #4791DE,
+  // #F46E70, color match, harmonize off)
+  chart1: "#745B00",
+  onChart1: "#FFFFFF",
+  chart1Container: "#E6B800",
+  onChart1Container: "#5E4A00",
+  chart2: "#80409B",
+  onChart2: "#FFFFFF",
+  chart2Container: "#9B59B6",
+  onChart2Container: "#FFFBFF",
+  chart3: "#2A6C00",
+  onChart3: "#FFFFFF",
+  chart3Container: "#6DC33F",
+  onChart3Container: "#1C4C00",
+  chart4: "#005EA2",
+  onChart4: "#FFFFFF",
+  chart4Container: "#2577C3",
+  onChart4Container: "#FDFCFF",
+  chart5: "#A8363B",
+  onChart5: "#FFFFFF",
+  chart5Container: "#F46E70",
+  onChart5Container: "#680212",
 };
 
 // Material Theme Builder export (seed #C71B1B, color match), dark scheme
@@ -212,6 +256,29 @@ const darkRoles: ColorRoles = {
   onMutedRed: "#571D1F",
   mutedRedContainer: "#E38D8D",
   onMutedRedContainer: "#642629",
+
+  // Theme Builder custom colors (sources #E6B800, #9B59B6, #6DC33F, #4791DE,
+  // #F46E70, color match, harmonize off)
+  chart1: "#FFD555",
+  onChart1: "#3D2F00",
+  chart1Container: "#E6B800",
+  onChart1Container: "#5E4A00",
+  chart2: "#EBB2FF",
+  onChart2: "#500A6C",
+  chart2Container: "#9B59B6",
+  onChart2Container: "#FFFBFF",
+  chart3: "#87E058",
+  onChart3: "#133800",
+  chart3Container: "#6DC33F",
+  onChart3Container: "#1C4C00",
+  chart4: "#A0C9FF",
+  onChart4: "#00325A",
+  chart4Container: "#4B94E1",
+  onChart4Container: "#00284A",
+  chart5: "#FFB3B1",
+  onChart5: "#680112",
+  chart5Container: "#F46E70",
+  onChart5Container: "#680212",
 };
 
 // Colors without a matching role, identical in both schemes
@@ -219,13 +286,6 @@ const unassignedColors = {
   transparent: "transparent",
   // Content on photos, video and scrim, and the logo background
   white: "#FFF",
-
-  // Test series in the charts
-  squad: "#000000",
-  deadlift: "#9B59B6",
-  benchPress: "#6DC33F",
-  rowing: "#4791DE",
-  shoulderPress: "#F46E70",
 };
 
 const buildColors = (roles: ColorRoles) => ({

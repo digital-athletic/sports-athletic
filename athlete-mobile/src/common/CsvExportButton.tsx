@@ -13,10 +13,10 @@ type CsvExportButtonProps = {
   testID: string;
 };
 
-// Headers and chip rows leave little room, so the touch area reaches past the button.
-const HIT_SLOP = { top: 10, bottom: 10, left: 8, right: 8 };
-
-/** Download icon with the text "CSV", grey while disabled. */
+/**
+ * Download icon with the text "CSV", grey while disabled, with the size and tap area of
+ * the header icon buttons. Shown in the Performance tests header and after the Statistics range chips.
+ */
 export const CsvExportButton: FC<CsvExportButtonProps> = ({
   onPress,
   disabled,
@@ -37,8 +37,9 @@ export const CsvExportButton: FC<CsvExportButtonProps> = ({
       testID={testID}
       flexDirection="row"
       alignItems="center"
-      paddingVertical="xs"
-      hitSlop={HIT_SLOP}
+      minHeight={36}
+      hitSlop={4}
+      paddingHorizontal="s"
     >
       <AppIcon icon={IconDownload} size={16} color={colors[color]} />
       <Text variant="small" fontWeight="700" color={color} marginLeft="xs">

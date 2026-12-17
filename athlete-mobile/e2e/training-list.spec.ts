@@ -203,6 +203,43 @@ test.describe("Training list: checklist session", () => {
     });
   });
 
+  test.describe("Device in light mode, app set to dark", () => {
+    test.use({
+      profile: {
+        ...createCompletedProfile(),
+        [STORAGE_KEYS.USER_SETTINGS]: createUserSettingsStore({
+          colorSchemeSetting: "dark",
+        }),
+      },
+      signedIn: true,
+      colorScheme: "light",
+    });
+
+    test("athlete opens the exercise sheet and sees it in the dark design", async ({
+      page,
+    }) => {
+      test.setTimeout(60000);
+      await mockSupabaseAuth(page);
+      await mockWakeLock(page);
+
+      const workoutPage = new WorkoutPage(page);
+      const trainingOverviewPage = new TrainingOverviewPage(page);
+      const trainingListPage = new TrainingListPage(page);
+
+      await page.goto("/");
+      await workoutPage.expectLoggedIn();
+      await workoutPage.startWorkout("Tuesday");
+      await trainingOverviewPage.startAsChecklist();
+      await trainingListPage.expectVisible();
+      await trainingListPage.startRow("training-list-row-0");
+
+      // Dark theme surface, #1F0F0D.
+      expect(await trainingListPage.sheetBackgroundColor()).toBe(
+        "rgb(31, 15, 13)",
+      );
+    });
+  });
+
   test.describe("Rest after a set", () => {
     test.use({ profile: createCompletedProfile(), signedIn: true });
 

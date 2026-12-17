@@ -1,11 +1,9 @@
 import { HeaderIconButton } from "@/common/HeaderIconButton";
-import { type ValueKind } from "@/features/training/hooks/useTrainingListRows";
 import { Box } from "@/theme/Box";
 import { Text } from "@/theme/Text";
 import { secondsToMMSS } from "@/utils/date";
 import { type FC, type PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
-import { ExerciseThumbnail } from "./ExerciseThumbnail";
 import IconCirclePause from "@tabler/icons-react-native/IconCirclePause";
 import IconCirclePlay from "@tabler/icons-react-native/IconCirclePlay";
 
@@ -13,8 +11,6 @@ export type PauseControl = { isPaused: boolean; onToggle: () => void };
 type Props = PropsWithChildren<{
   title: string;
   subtitle?: string;
-  /** Left out on the rest step and on screens too short for the picture. */
-  picture?: { url: string | null; valueKind: ValueKind | null };
   seconds: number;
   isTimed: boolean;
   timerTestID: string;
@@ -46,7 +42,6 @@ const PauseToggle: FC<PauseControl> = ({ isPaused, onToggle }) => {
 export const TrainingSheetHeading: FC<Props> = ({
   title,
   subtitle,
-  picture,
   seconds,
   isTimed,
   timerTestID,
@@ -54,17 +49,6 @@ export const TrainingSheetHeading: FC<Props> = ({
   children,
 }) => (
   <>
-    {picture && (
-      <Box alignSelf="center">
-        <ExerciseThumbnail
-          pictureUrl={picture.url}
-          valueKind={picture.valueKind}
-          size={120}
-          round
-          testID="training-list-sheet-picture"
-        />
-      </Box>
-    )}
     <Box>
       <Text variant="title" textAlign="center">
         {title}

@@ -40,9 +40,7 @@ describe("userSettingsStoreMigrations", () => {
         consentStatus: "accepted",
       };
 
-      const result = userSettingsStoreMigrations[14](
-        stateWithConsent as State,
-      );
+      const result = userSettingsStoreMigrations[14](stateWithConsent as State);
 
       expect(result.consentStatus).toBe("accepted");
     });

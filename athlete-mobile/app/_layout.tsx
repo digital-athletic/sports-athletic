@@ -7,27 +7,18 @@ import { useSyncManager } from "@/services/useSyncManager";
 import { useAuthStore } from "@/store/authStore";
 import {
   type ConsentStatus,
-  useUserSettingsHydrated,
   useUserSettingsStore,
 } from "@/store/userSettingsStore";
-import {
-  useApplyColorSchemeSetting,
-  useColorSchemeFromSetting,
-} from "@/theme/colorSchemeSetting";
-import { createNavigationTheme } from "@/theme/navigationTheme";
-import { darkTheme, type Theme, theme } from "@/theme/theme";
+import { type Theme } from "@/theme/theme";
+import { useRootTheme } from "@/theme/useRootTheme";
 import { ThemeProvider } from "@shopify/restyle";
 import {
   type Href,
   ThemeProvider as NavigationThemeProvider,
   Stack,
 } from "expo-router";
-import {
-  hide as hideSplashScreen,
-  preventAutoHideAsync as preventSplashScreenAutoHide,
-} from "expo-splash-screen";
+import { preventAutoHideAsync as preventSplashScreenAutoHide } from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useMemo } from "react";
 import { ActivityIndicator, Platform, View } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
@@ -74,21 +65,11 @@ export default function RootLayout() {
   useOTAService();
   useSyncManager();
   usePendingPlanCheck();
-  useApplyColorSchemeSetting();
+  const { settingsHydrated, colorScheme, activeTheme, navigationTheme } =
+    useRootTheme();
 
   const { auth, _hasHydrated } = useAuthStore();
   const consentStatus = useUserSettingsStore((state) => state.consentStatus);
-  const settingsHydrated = useUserSettingsHydrated();
-  const colorScheme = useColorSchemeFromSetting();
-  const activeTheme = colorScheme === "dark" ? darkTheme : theme;
-  const navigationTheme = useMemo(
-    () => createNavigationTheme(activeTheme),
-    [activeTheme],
-  );
-
-  useEffect(() => {
-    if (settingsHydrated) hideSplashScreen();
-  }, [settingsHydrated]);
 
   if (!settingsHydrated) {
     return null;

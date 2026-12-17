@@ -9,11 +9,18 @@ import {
   type ConsentStatus,
   useUserSettingsStore,
 } from "@/store/userSettingsStore";
+import { createNavigationTheme } from "@/theme/navigationTheme";
 import { theme } from "@/theme/theme";
 import { ThemeProvider } from "@shopify/restyle";
-import { type Href, Stack } from "expo-router";
+import {
+  type Href,
+  ThemeProvider as NavigationThemeProvider,
+  Stack,
+} from "expo-router";
 import { ActivityIndicator, Platform, View } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
+
+const navigationTheme = createNavigationTheme(theme);
 
 function FullscreenSpinner() {
   return (
@@ -65,38 +72,46 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider theme={theme}>
-      <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
-        {/* Rotation follows the system; screens that do not hold up in
-            landscape mark themselves portrait. */}
-        <Stack screenOptions={{ headerShown: false, orientation: "default" }}>
-          <Stack.Protected
-            guard={auth != null && consentStatus === "accepted"}
-            redirectTo={allowedEntry}
-          >
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="(anamnesis)" options={{ headerShown: false }} />
-            <Stack.Screen name="training" options={{ headerShown: false }} />
-          </Stack.Protected>
+      <NavigationThemeProvider value={navigationTheme}>
+        <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
+          {/* Rotation follows the system; screens that do not hold up in
+              landscape mark themselves portrait. */}
+          <Stack screenOptions={{ headerShown: false, orientation: "default" }}>
+            <Stack.Protected
+              guard={auth != null && consentStatus === "accepted"}
+              redirectTo={allowedEntry}
+            >
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="(anamnesis)"
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen name="training" options={{ headerShown: false }} />
+            </Stack.Protected>
 
-          <Stack.Protected
-            guard={auth != null && consentStatus === "missing"}
-            redirectTo={allowedEntry}
-          >
-            <Stack.Screen name="consent" options={{ headerShown: false }} />
-          </Stack.Protected>
+            <Stack.Protected
+              guard={auth != null && consentStatus === "missing"}
+              redirectTo={allowedEntry}
+            >
+              <Stack.Screen name="consent" options={{ headerShown: false }} />
+            </Stack.Protected>
 
-          <Stack.Protected guard={auth == null} redirectTo={allowedEntry}>
-            <Stack.Screen name="onboarding" options={{ headerShown: false }} />
-          </Stack.Protected>
-          <Stack.Screen
-            name="webview"
-            options={{ headerShown: false, presentation: "fullScreenModal" }}
-          />
-          <Stack.Screen name="test" options={{ headerShown: false }} />
-        </Stack>
-        <OfflineBanner />
-        {Platform.OS === "web" && <AlertHost />}
-      </KeyboardProvider>
+            <Stack.Protected guard={auth == null} redirectTo={allowedEntry}>
+              <Stack.Screen
+                name="onboarding"
+                options={{ headerShown: false }}
+              />
+            </Stack.Protected>
+            <Stack.Screen
+              name="webview"
+              options={{ headerShown: false, presentation: "fullScreenModal" }}
+            />
+            <Stack.Screen name="test" options={{ headerShown: false }} />
+          </Stack>
+          <OfflineBanner />
+          {Platform.OS === "web" && <AlertHost />}
+        </KeyboardProvider>
+      </NavigationThemeProvider>
     </ThemeProvider>
   );
 }

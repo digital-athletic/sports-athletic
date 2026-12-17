@@ -13,6 +13,7 @@ export default function AnamnesisLayout() {
   return (
     <Stack
       screenOptions={{
+        // Without it, iOS 26 shows the glass system bar.
         headerStyle: { backgroundColor: colors.surfaceContainerLow },
         headerBackButtonDisplayMode: "minimal",
       }}

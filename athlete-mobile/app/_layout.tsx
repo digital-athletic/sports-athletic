@@ -7,26 +7,45 @@ import { useSyncManager } from "@/services/useSyncManager";
 import { useAuthStore } from "@/store/authStore";
 import {
   type ConsentStatus,
+  useUserSettingsHydrated,
   useUserSettingsStore,
 } from "@/store/userSettingsStore";
+import {
+  useApplyColorSchemeSetting,
+  useColorSchemeFromSetting,
+} from "@/theme/colorSchemeSetting";
 import { createNavigationTheme } from "@/theme/navigationTheme";
-import { theme } from "@/theme/theme";
+import { darkTheme, type Theme, theme } from "@/theme/theme";
 import { ThemeProvider } from "@shopify/restyle";
 import {
   type Href,
   ThemeProvider as NavigationThemeProvider,
   Stack,
 } from "expo-router";
+import {
+  hide as hideSplashScreen,
+  preventAutoHideAsync as preventSplashScreenAutoHide,
+} from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect, useMemo } from "react";
 import { ActivityIndicator, Platform, View } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
-const navigationTheme = createNavigationTheme(theme);
+// Held until the color scheme setting is loaded, so the wrong scheme never shows.
+void preventSplashScreenAutoHide();
 
-function FullscreenSpinner() {
+function FullscreenSpinner({ activeTheme }: { activeTheme: Theme }) {
   return (
-    <ThemeProvider theme={theme}>
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
+    <ThemeProvider theme={activeTheme}>
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: activeTheme.colors.surface,
+        }}
+      >
+        <ActivityIndicator size="large" color={activeTheme.colors.primary} />
       </View>
     </ThemeProvider>
   );
@@ -55,23 +74,40 @@ export default function RootLayout() {
   useOTAService();
   useSyncManager();
   usePendingPlanCheck();
+  useApplyColorSchemeSetting();
 
   const { auth, _hasHydrated } = useAuthStore();
   const consentStatus = useUserSettingsStore((state) => state.consentStatus);
+  const settingsHydrated = useUserSettingsHydrated();
+  const colorScheme = useColorSchemeFromSetting();
+  const activeTheme = colorScheme === "dark" ? darkTheme : theme;
+  const navigationTheme = useMemo(
+    () => createNavigationTheme(activeTheme),
+    [activeTheme],
+  );
+
+  useEffect(() => {
+    if (settingsHydrated) hideSplashScreen();
+  }, [settingsHydrated]);
+
+  if (!settingsHydrated) {
+    return null;
+  }
 
   if (!_hasHydrated) {
-    return <FullscreenSpinner />;
+    return <FullscreenSpinner activeTheme={activeTheme} />;
   }
 
   // Show spinner while consent status is being fetched from Supabase
   if (auth != null && consentStatus === "loading") {
-    return <FullscreenSpinner />;
+    return <FullscreenSpinner activeTheme={activeTheme} />;
   }
 
   const allowedEntry = getAllowedEntry(auth != null, consentStatus);
 
   return (
-    <ThemeProvider theme={theme}>
+    <ThemeProvider theme={activeTheme}>
+      <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
       <NavigationThemeProvider value={navigationTheme}>
         <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
           {/* Rotation follows the system; screens that do not hold up in

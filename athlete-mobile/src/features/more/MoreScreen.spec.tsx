@@ -31,6 +31,14 @@ describe("MoreScreen: menu", () => {
   });
 });
 
+describe("MoreScreen: appearance", () => {
+  it("offers the color scheme setting", async () => {
+    const { getByRole } = await render(<MoreScreen />);
+
+    expect(getByRole("tablist", { name: "Appearance" })).toBeTruthy();
+  });
+});
+
 describe("MoreScreen: account", () => {
   it("lists the account entry", async () => {
     const { getByText } = await render(<MoreScreen />);

@@ -8,6 +8,7 @@
 import { useLogout } from "@/auth/useAuthActions";
 import { ColumnScrollBox } from "@/common/ColumnScrollBox";
 import { featureFlags } from "@/config/featureFlags";
+import { ColorSchemeSettingItem } from "@/features/more/ColorSchemeSettingItem";
 import { InfoMenuItems } from "@/features/more/InfoMenuItems";
 import { ListItem } from "@/features/more/ListItem";
 import { StrengthTestMenuItems } from "@/features/more/StrengthTestMenuItems";
@@ -124,7 +125,13 @@ export default function MoreScreen() {
           />
         </Box>
 
-        {/* Separates the account actions from the menu above. */}
+        <Box height={10} backgroundColor="surfaceContainerHigh" />
+
+        <Box backgroundColor="surface">
+          <ColorSchemeSettingItem />
+        </Box>
+
+        {/* Separates the account actions from the settings above. */}
         <Box height={10} backgroundColor="surfaceContainerHigh" />
 
         <Box backgroundColor="surface" paddingVertical="s">

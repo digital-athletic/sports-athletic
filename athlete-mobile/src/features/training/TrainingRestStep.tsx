@@ -7,7 +7,7 @@ import { Text } from "@/theme/Text";
 import { type FC, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { TrainingSheetHeading } from "./TrainingSheetHeading";
-import { type InfoControl, InfoToggle } from "./TrainingSheetInfoToggle";
+import { type InfoControl, InfoTitle } from "./TrainingSheetInfoToggle";
 
 type Props = {
   rest: SheetRest;
@@ -28,17 +28,7 @@ const NextSetPreview: FC<{
       <Text variant="body" color="onSurfaceVariant">
         {t("training.list.rest.nextSet")}
       </Text>
-      <Box flexDirection="row" alignItems="center" gap="s" marginBottom="s">
-        <Text
-          variant="title"
-          textAlign="center"
-          flexShrink={1}
-          marginBottom="none"
-        >
-          {nextSet.displayName}
-        </Text>
-        {info && <InfoToggle {...info} />}
-      </Box>
+      <InfoTitle title={nextSet.displayName} info={info} />
       {nextSet.label && (
         <Text variant="body" textAlign="center">
           {nextSet.label}

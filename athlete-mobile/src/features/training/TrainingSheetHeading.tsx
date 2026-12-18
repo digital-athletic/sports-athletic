@@ -1,7 +1,4 @@
-import {
-  HEADER_ICON_BUTTON_SIZE,
-  HeaderIconButton,
-} from "@/common/HeaderIconButton";
+import { HeaderIconButton } from "@/common/HeaderIconButton";
 import { Box } from "@/theme/Box";
 import { Text } from "@/theme/Text";
 import { secondsToMMSS } from "@/utils/date";
@@ -9,7 +6,7 @@ import { type FC, type PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import IconCirclePause from "@tabler/icons-react-native/IconCirclePause";
 import IconCirclePlay from "@tabler/icons-react-native/IconCirclePlay";
-import { type InfoControl, InfoToggle } from "./TrainingSheetInfoToggle";
+import { type InfoControl, InfoTitle } from "./TrainingSheetInfoToggle";
 
 export type PauseControl = { isPaused: boolean; onToggle: () => void };
 type Props = PropsWithChildren<{
@@ -19,7 +16,7 @@ type Props = PropsWithChildren<{
   isTimed: boolean;
   timerTestID: string;
   pause?: PauseControl;
-  /** Info button in the top right corner; the title keeps clear of it. */
+  /** Info button beside the title. */
   info?: InfoControl;
 }>;
 
@@ -57,25 +54,7 @@ export const TrainingSheetHeading: FC<Props> = ({
 }) => (
   <>
     <Box>
-      <Box
-        flexDirection="row"
-        alignItems="center"
-        justifyContent="center"
-        gap="s"
-        marginBottom="s"
-      >
-        {/* As wide as the info button, so the title stays centered. */}
-        {info && <Box width={HEADER_ICON_BUTTON_SIZE} />}
-        <Text
-          variant="title"
-          textAlign="center"
-          flexShrink={1}
-          marginBottom="none"
-        >
-          {title}
-        </Text>
-        {info && <InfoToggle {...info} />}
-      </Box>
+      <InfoTitle title={title} info={info} />
       {subtitle && (
         <Text variant="small" color="onSurfaceVariant" textAlign="center">
           {subtitle}

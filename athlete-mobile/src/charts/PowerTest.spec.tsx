@@ -1,8 +1,8 @@
 import { fireEvent, render } from "@/utils/testUtils";
 import { PowerTest } from "./PowerTest";
 
-// The chart box measures 400 points, as on a phone of 448 points.
-const LAYOUT_EVENT = { nativeEvent: { layout: { width: 400 } } };
+// The chart box measures 400 × 253 points, as on a phone of 448 points: the 200 point plot plus the axis room.
+const LAYOUT_EVENT = { nativeEvent: { layout: { width: 400, height: 253 } } };
 
 // Default mock chart data
 const mockChartData = {
@@ -190,6 +190,37 @@ describe("PowerTest LineChart", () => {
       await render(<PowerTest />);
 
       expect(capturedProps).toBeNull();
+    });
+  });
+
+  describe("height", () => {
+    it("keeps the default plot height on a phone", async () => {
+      const { getByTestId } = await render(<PowerTest />);
+      await fireEvent(
+        getByTestId("power-test-line-chart"),
+        "layout",
+        LAYOUT_EVENT,
+      );
+
+      expect(capturedProps?.height).toBe(200);
+    });
+
+    it("fills the offered height, less the room for the axis labels", async () => {
+      const { getByTestId } = await render(<PowerTest fillHeight />);
+      await fireEvent(getByTestId("power-test-line-chart"), "layout", {
+        nativeEvent: { layout: { width: 400, height: 400 } },
+      });
+
+      expect(capturedProps?.height).toBe(347);
+    });
+
+    it("keeps the smaller minimum when little height is offered", async () => {
+      const { getByTestId } = await render(<PowerTest fillHeight />);
+      await fireEvent(getByTestId("power-test-line-chart"), "layout", {
+        nativeEvent: { layout: { width: 400, height: 100 } },
+      });
+
+      expect(capturedProps?.height).toBe(140);
     });
   });
 

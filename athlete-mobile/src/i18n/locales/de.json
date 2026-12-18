@@ -235,7 +235,8 @@
       "stage4": "Die App wählt Übungen aus 900 Videos aus..."
     },
     "more": {
-      "title": "Profil"
+      "title": "Profil",
+      "chooseEntryHint": "Wähle einen Eintrag aus der Liste."
     }
   },
   "training": {

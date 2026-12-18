@@ -22,4 +22,19 @@ describe("ActionMenu: native menu", () => {
 
     expect(enterResults).toHaveBeenCalledTimes(1);
   });
+
+  it("offers no action while disabled", async () => {
+    await render(
+      <ActionMenu
+        accessibilityLabel="Download CSV"
+        testID="menu"
+        disabled
+        actions={[{ id: "workouts", label: "Training", onSelect: jest.fn() }]}
+      >
+        <Text>CSV</Text>
+      </ActionMenu>,
+    );
+
+    expect(screen.queryByRole("radio", { name: "Training" })).toBeNull();
+  });
 });

@@ -108,3 +108,28 @@ export const useStatisticsExport = ({
 
   return { canExport: hasData && !isSharing, exportCsv };
 };
+
+interface StatisticsExportOption {
+  kind: ExportKind;
+  label: string;
+  canExport: boolean;
+  exportCsv: () => Promise<void>;
+}
+
+/** The training and the power test export, for a menu that offers both. */
+export const useStatisticsExports = (
+  scale: ScaleType,
+): StatisticsExportOption[] => {
+  const { t } = useTranslation();
+  const workouts = useStatisticsExport({ kind: "workouts", scale });
+  const strengthTests = useStatisticsExport({ kind: "strength-tests", scale });
+
+  return [
+    { kind: "workouts", label: t("statistics.tabs.workouts"), ...workouts },
+    {
+      kind: "strength-tests",
+      label: t("statistics.tabs.powerTest"),
+      ...strengthTests,
+    },
+  ];
+};

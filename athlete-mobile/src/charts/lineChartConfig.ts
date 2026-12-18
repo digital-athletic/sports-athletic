@@ -4,10 +4,16 @@ import { type Theme } from "@/theme/theme";
 export const LINE_CHART_SIZING = {
   /** Default chart height */
   chartHeight: 200,
+  /** Smallest chart height when the chart fills the height its parent offers */
+  minFillHeight: 140,
   /** Y-axis label width */
   yAxisLabelWidth: 40,
   /** Y-axis offset from left edge (initial spacing for first data point) */
   yAxisOffset: 5,
+  /** Room above the plot for the top y axis label */
+  yAxisExtraHeight: 10,
+  /** Room below the plot for the x axis labels, added to the library's own band */
+  labelsExtraHeight: 30,
 } as const;
 
 /** Chart data configuration */

@@ -60,4 +60,19 @@ describe("ActionMenu: web select over the trigger", () => {
 
     expect(select).toHaveProp("value", "");
   });
+
+  it("disables the select while the menu is disabled", async () => {
+    await render(
+      <ActionMenu
+        accessibilityLabel="Download CSV"
+        testID="menu"
+        disabled
+        actions={[{ id: "workouts", label: "Training", onSelect: jest.fn() }]}
+      >
+        <Text>CSV</Text>
+      </ActionMenu>,
+    );
+
+    expect(screen.getByLabelText("Download CSV")).toHaveProp("disabled", true);
+  });
 });

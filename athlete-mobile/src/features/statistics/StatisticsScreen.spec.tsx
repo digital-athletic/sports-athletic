@@ -5,11 +5,46 @@ import { useAuthStore } from "@/store/authStore";
 import { useCompletedWorkoutsStore } from "@/store/completedWorkoutsStore";
 import { useExerciseProgressStore } from "@/store/exerciseProgressStore";
 import { act, fireEvent, render, within } from "@/utils/testUtils";
+import { Dimensions } from "react-native";
 import { StatisticsScreen } from "./StatisticsScreen";
 
+const NO_INSETS = { top: 0, bottom: 0, left: 0, right: 0 };
+let mockInsets = NO_INSETS;
+
 jest.mock("react-native-safe-area-context", () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+  useSafeAreaInsets: () => mockInsets,
 }));
+
+const mockShareCsv = jest.fn();
+
+jest.mock("@/services/shareFile", () => ({
+  shareCsv: (...args: unknown[]) => mockShareCsv(...args),
+}));
+
+const DEFAULT_WINDOW = { width: 750, height: 1334, scale: 2, fontScale: 1 };
+const PORTRAIT_PHONE = { width: 390, height: 844, scale: 3, fontScale: 1 };
+// The width an iPhone in landscape leaves between its insets.
+const LANDSCAPE_PHONE = { width: 734, height: 390, scale: 3, fontScale: 1 };
+// Wide enough side by side without insets, too narrow with them.
+const WIDE_LANDSCAPE_PHONE = { ...LANDSCAPE_PHONE, width: 800 };
+// The inset on each side of an iPhone with a Dynamic Island in landscape.
+const LANDSCAPE_SIDE_INSET = 59;
+// The iPhone Duo folded in portrait and unfolded in landscape, measured on the simulator.
+const FOLDED_DUO = { width: 466, height: 678, scale: 3, fontScale: 1 };
+const UNFOLDED_DUO = { width: 951, height: 669, scale: 3, fontScale: 1 };
+// The right inset of the Duo in both, where it shows the time and network icons.
+const DUO_STATUS_ICONS_INSET = 84;
+
+const setWindow = (window: typeof DEFAULT_WINDOW): void => {
+  Dimensions.set({ window, screen: window });
+};
+
+beforeEach(() => setWindow(PORTRAIT_PHONE));
+
+afterEach(() => {
+  setWindow(DEFAULT_WINDOW);
+  mockInsets = NO_INSETS;
+});
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
@@ -228,5 +263,110 @@ describe("StatisticsScreen: export button", () => {
     expect(
       getByTestId("statistics-export-button").props.accessibilityState,
     ).toMatchObject({ disabled: true });
+  });
+});
+
+describe("StatisticsScreen: side by side", () => {
+  beforeEach(async () => {
+    setWindow(LANDSCAPE_PHONE);
+    await seedData();
+  });
+
+  afterEach(async () => {
+    mockShareCsv.mockReset();
+    await act(() => {
+      useAuthStore.setState({ auth: null });
+      useCompletedWorkoutsStore.getState().clearWorkoutHistory();
+      useExerciseProgressStore.setState({ testHistory: [] });
+    });
+  });
+
+  it("shows the power test next to the training without the toggle", async () => {
+    const { getByRole, queryByRole } = await render(<StatisticsScreen />);
+
+    expect(getByRole("header", { name: "Power test" })).toBeTruthy();
+    expect(queryByRole("tab")).toBeNull();
+  });
+
+  it("keeps one view behind the toggle when large text needs more room", async () => {
+    setWindow({ ...LANDSCAPE_PHONE, fontScale: 2 });
+    const { getByRole } = await render(<StatisticsScreen />);
+
+    expect(getByRole("tab", { name: "Training" })).toBeSelected();
+  });
+
+  it("keeps one view behind the toggle when the side insets leave too little room", async () => {
+    setWindow(WIDE_LANDSCAPE_PHONE);
+    mockInsets = {
+      ...NO_INSETS,
+      left: LANDSCAPE_SIDE_INSET,
+      right: LANDSCAPE_SIDE_INSET,
+    };
+    const { getByRole } = await render(<StatisticsScreen />);
+
+    expect(getByRole("tab", { name: "Training" })).toBeSelected();
+  });
+
+  it("disables the view without rows in the CSV menu", async () => {
+    await act(() => {
+      useCompletedWorkoutsStore.getState().clearWorkoutHistory();
+    });
+    const { getByRole } = await render(<StatisticsScreen />);
+
+    expect(getByRole("radio", { name: "Training" })).toBeDisabled();
+    expect(getByRole("radio", { name: "Power test" })).toBeEnabled();
+  });
+
+  it("exports the view chosen in the CSV menu", async () => {
+    const { getByRole } = await render(<StatisticsScreen />);
+
+    await fireEvent.press(getByRole("radio", { name: "Power test" }));
+
+    expect(mockShareCsv).toHaveBeenCalledWith(
+      expect.stringMatching(/^strength-tests_total_/),
+      expect.any(String),
+    );
+  });
+});
+
+describe("StatisticsScreen: side insets", () => {
+  it("keeps the header clear of the status icons beside the camera", async () => {
+    setWindow(FOLDED_DUO);
+    mockInsets = { ...NO_INSETS, right: DUO_STATUS_ICONS_INSET };
+    const { getByTestId } = await render(<StatisticsScreen />);
+
+    expect(getByTestId("statistics-header-area")).toHaveStyle({
+      paddingRight: DUO_STATUS_ICONS_INSET,
+    });
+  });
+
+  it.each([
+    ["folded", FOLDED_DUO],
+    ["unfolded", UNFOLDED_DUO],
+  ])(
+    "gives the views the full width below the status icons of the %s Duo",
+    async (_fold, window) => {
+      setWindow(window);
+      mockInsets = { ...NO_INSETS, right: DUO_STATUS_ICONS_INSET };
+      const { getByTestId } = await render(<StatisticsScreen />);
+
+      expect(getByTestId("statistics-views")).not.toHaveStyle({
+        paddingRight: DUO_STATUS_ICONS_INSET,
+      });
+    },
+  );
+
+  it("keeps the views clear of a camera island on both sides in landscape", async () => {
+    setWindow(LANDSCAPE_PHONE);
+    mockInsets = {
+      ...NO_INSETS,
+      left: LANDSCAPE_SIDE_INSET,
+      right: LANDSCAPE_SIDE_INSET,
+    };
+    const { getByTestId } = await render(<StatisticsScreen />);
+
+    expect(getByTestId("statistics-views")).toHaveStyle({
+      paddingLeft: LANDSCAPE_SIDE_INSET,
+    });
   });
 });

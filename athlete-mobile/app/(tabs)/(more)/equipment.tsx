@@ -1,4 +1,3 @@
-import { BackHeader } from "@/common/BackHeader";
 import { Coaching } from "@/common/Coaching";
 import { ColumnScrollBox } from "@/common/ColumnScrollBox";
 import { PlaceType, WorkoutConstants } from "@/constants/workoutConstants";
@@ -77,7 +76,6 @@ export default function EquipmentScreen() {
         options={{
           title: t("equipment.title"),
           headerShown: true,
-          headerLeft: () => <BackHeader />,
         }}
       />
       <ColumnScrollBox

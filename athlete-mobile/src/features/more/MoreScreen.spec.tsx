@@ -40,7 +40,7 @@ describe("MoreScreen: sidebar", () => {
 
   it("asks for a menu entry while the sidebar shows the menu", async () => {
     const tablet = { width: 1280, height: 800, scale: 2, fontScale: 1 };
-    Dimensions.set({ window: tablet, screen: tablet });
+    await act(() => Dimensions.set({ window: tablet, screen: tablet }));
 
     const { getByText } = await render(<MoreScreen />);
 

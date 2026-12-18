@@ -1,4 +1,3 @@
-import { BackHeader } from "@/common/BackHeader";
 import { AppIcon } from "@/common/AppIcon";
 import { ColumnScrollBox } from "@/common/ColumnScrollBox";
 import { ContentColumn } from "@/common/ContentColumn";
@@ -12,7 +11,12 @@ import { Box } from "@/theme/Box";
 import { Button } from "@/theme/Button";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import {
+  Stack,
+  useLocalSearchParams,
+  usePreventRemove,
+  useRouter,
+} from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "@/common/Alert";
@@ -38,6 +42,7 @@ export default function EquipmentDetailsScreen() {
 
   const [placeEquipment, setLocalPlaceEquipment] =
     useState<string[]>(storedPlaceEquipment);
+  const [isDiscarded, setIsDiscarded] = useState(false);
 
   const currentEquipment = [...placeEquipment].sort();
   const savedEquipment = [...storedPlaceEquipment].sort();
@@ -55,6 +60,32 @@ export default function EquipmentDetailsScreen() {
     });
   };
 
+  const disablePrevention = usePreventRemove(
+    hasChanges && !isDiscarded,
+    ({ repeat }) => {
+      Alert.alert(
+        t("equipment.leavePageQuestion"),
+        t("equipment.changesWillBeLost"),
+        [
+          {
+            text: t("equipment.leave"),
+            onPress: () => {
+              Logger.logEvent("equipment_reset", {});
+              setIsDiscarded(true);
+              repeat();
+            },
+          },
+          {
+            text: t("equipment.abort"),
+            onPress: () => {
+              Logger.logEvent("equipment_reset_aborted", {});
+            },
+          },
+        ],
+      );
+    },
+  );
+
   const handleSaveChanges = () => {
     setPlaceEquipment(placeId, placeEquipment);
 
@@ -69,6 +100,7 @@ export default function EquipmentDetailsScreen() {
       Logger.logEvent("trainingplan_updated_by_equipment_change");
     }
 
+    disablePrevention();
     router.back();
   };
 
@@ -100,35 +132,6 @@ export default function EquipmentDetailsScreen() {
         options={{
           title: "",
           headerShown: true,
-          headerLeft: () => (
-            <BackHeader
-              onBack={() => {
-                if (hasChanges) {
-                  Alert.alert(
-                    t("equipment.leavePageQuestion"),
-                    t("equipment.changesWillBeLost"),
-                    [
-                      {
-                        text: t("equipment.leave"),
-                        onPress: () => {
-                          Logger.logEvent("equipment_reset", {});
-                          router.back();
-                        },
-                      },
-                      {
-                        text: t("equipment.abort"),
-                        onPress: () => {
-                          Logger.logEvent("equipment_reset_aborted", {});
-                        },
-                      },
-                    ],
-                  );
-                } else {
-                  router.back();
-                }
-              }}
-            />
-          ),
         }}
       />
       <ColumnScrollBox

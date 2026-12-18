@@ -9,11 +9,13 @@ import { createContext, type FC, use } from "react";
 import { TouchableOpacity } from "react-native";
 import { ListDivider } from "../../common/ListDivider";
 
-const PROFILE_MENU_PATH = "/(tabs)/(more)/more";
 const PROFILE_STACK_PATH = "/(tabs)/(more)/";
+
+type RouteParams = Record<string, string>;
 
 export type ProfileSidebarState = {
   detailScreenName: string | undefined;
+  openDetailScreen: (screenName: string, params: RouteParams) => void;
 };
 
 export const ProfileSidebarContext = createContext<ProfileSidebarState | null>(
@@ -75,20 +77,23 @@ const useMenuEntryNavigation = (navPath: RoutePath | undefined) => {
   const router = useRouter();
   const sidebar = use(ProfileSidebarContext);
 
-  const opensBesideSidebar =
-    sidebar != null && navPath?.startsWith(PROFILE_STACK_PATH) === true;
+  const screenName = navPath?.startsWith(PROFILE_STACK_PATH)
+    ? navPath.slice(PROFILE_STACK_PATH.length)
+    : undefined;
   const isOpen =
-    opensBesideSidebar &&
-    navPath === `${PROFILE_STACK_PATH}${sidebar.detailScreenName}`;
+    sidebar != null &&
+    screenName != null &&
+    screenName === sidebar.detailScreenName;
 
-  const open = (href: Href) => {
-    if (!opensBesideSidebar) {
-      router.navigate(href);
+  const open = (params: RouteParams) => {
+    if (!navPath) return;
+    if (sidebar != null && screenName != null) {
+      if (!isOpen) sidebar.openDetailScreen(screenName, params);
       return;
     }
-    if (isOpen) return;
-    router.dismissTo(PROFILE_MENU_PATH);
-    router.push(href);
+    // Typed routes reject a dynamic `pathname` in the object form, so assert
+    // the correlated pathname/params object as Href. navPath is a valid RoutePath.
+    router.navigate({ pathname: navPath, params } as Href);
   };
 
   return { isOpen, open };
@@ -126,14 +131,7 @@ export const ListItem: FC<ListItemProps> = ({
       return;
     }
 
-    if (!navPath) return;
-
-    // Typed routes reject a dynamic `pathname` in the object form, so assert
-    // the correlated pathname/params object as Href. navPath is a valid RoutePath.
-    open({
-      pathname: navPath,
-      params: { originPath: "/(tabs)/more" as RoutePath, ...navParams },
-    } as Href);
+    open({ originPath: "/(tabs)/more", ...navParams });
   };
 
   return (

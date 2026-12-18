@@ -7,11 +7,7 @@ import { type RoutePath } from "expo-router";
 import { fireEvent, render, waitFor } from "../../utils/testUtils";
 import { ListItem, ProfileSidebarContext } from "./ListItem";
 
-const mockRouter = {
-  navigate: jest.fn(),
-  dismissTo: jest.fn(),
-  push: jest.fn(),
-};
+const mockRouter = { navigate: jest.fn() };
 
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
@@ -73,9 +69,11 @@ describe("ListItem: external link", () => {
 });
 
 describe("ListItem: sidebar", () => {
+  const openDetailScreen = jest.fn();
+
   const renderInSidebar = (navPath: RoutePath, detailScreenName?: string) =>
     render(
-      <ProfileSidebarContext value={{ detailScreenName }}>
+      <ProfileSidebarContext value={{ detailScreenName, openDetailScreen }}>
         <ListItem
           title="Equipment"
           navPath={navPath}
@@ -100,10 +98,9 @@ describe("ListItem: sidebar", () => {
   it("replaces the open screen beside the sidebar with the entry", async () => {
     const { getByRole } = await renderInSidebar("/(tabs)/(more)/equipment");
     await fireEvent.press(getByRole("button"));
-    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/(tabs)/(more)/more");
-    expect(mockRouter.push).toHaveBeenCalledWith(
-      expect.objectContaining({ pathname: "/(tabs)/(more)/equipment" }),
-    );
+    expect(openDetailScreen).toHaveBeenCalledWith("equipment", {
+      originPath: "/(tabs)/more",
+    });
   });
 
   it("keeps the open entry when it is tapped again", async () => {
@@ -112,7 +109,7 @@ describe("ListItem: sidebar", () => {
       "equipment",
     );
     await fireEvent.press(getByRole("button"));
-    expect(mockRouter.push).not.toHaveBeenCalled();
+    expect(openDetailScreen).not.toHaveBeenCalled();
   });
 
   it("opens an entry outside the profile stack over the sidebar", async () => {

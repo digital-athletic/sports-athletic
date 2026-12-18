@@ -18,6 +18,7 @@ export const useShowsProfileSidebar = (): boolean =>
 
 export const ProfileSidebar: FC<ProfileSidebarState> = ({
   detailScreenName,
+  openDetailScreen,
 }) => {
   const { t } = useTranslation();
   const { spacing } = useTheme();
@@ -41,7 +42,7 @@ export const ProfileSidebar: FC<ProfileSidebarState> = ({
           {t("screens.more.title")}
         </Text>
       </Box>
-      <ProfileSidebarContext value={{ detailScreenName }}>
+      <ProfileSidebarContext value={{ detailScreenName, openDetailScreen }}>
         <ProfileMenuList />
       </ProfileSidebarContext>
     </Box>

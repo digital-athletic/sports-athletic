@@ -490,6 +490,7 @@
     },
     "list": {
       "title": "Training Checklist",
+      "hideExerciseInfo": "Hide exercise information",
       "skipExercise": "Skip exercise",
       "start": "Start",
       "startExercise": "Start exercise",

@@ -10,8 +10,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 /**
  * Statistics Screen
- * User statistics and progress tracking. The toggle, the range chips and the
- * CSV export in the header apply to both views.
+ * User statistics and progress tracking. The range chips in the header apply
+ * to both views.
  */
 export const StatisticsScreen: FC = () => {
   const [kind, setKind] = useState<ExportKind>("workouts");

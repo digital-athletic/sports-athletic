@@ -29,7 +29,6 @@ describe("usePowerTestData: range filter", () => {
   it("keeps the whole history without a scale", async () => {
     const { result } = await renderHook(() => usePowerTestData());
 
-    expect(result.current.testHistory).toHaveLength(2);
     expect(result.current.sortedHistory).toHaveLength(2);
   });
 
@@ -38,7 +37,7 @@ describe("usePowerTestData: range filter", () => {
       usePowerTestData({ scale: "total" }),
     );
 
-    expect(result.current.testHistory).toHaveLength(2);
+    expect(result.current.sortedHistory).toHaveLength(2);
   });
 
   it("filters history and chart data by the scale", async () => {
@@ -46,10 +45,9 @@ describe("usePowerTestData: range filter", () => {
       usePowerTestData({ scale: "month" }),
     );
 
-    expect(result.current.testHistory.map((test) => test.testAt)).toEqual([
+    expect(result.current.sortedHistory.map((test) => test.testAt)).toEqual([
       recent,
     ]);
-    expect(result.current.sortedHistory).toHaveLength(1);
     // One entry plus the leading zero point
     expect(result.current.chartData.dates).toHaveLength(2);
   });
@@ -65,7 +63,7 @@ describe("usePowerTestData: range filter", () => {
       usePowerTestData({ scale: "week" }),
     );
 
-    expect(result.current.hasHistory).toBe(false);
-    expect(result.current.hasChartData).toBe(false);
+    expect(result.current.sortedHistory).toHaveLength(0);
+    expect(result.current.chartData.dates).toHaveLength(0);
   });
 });

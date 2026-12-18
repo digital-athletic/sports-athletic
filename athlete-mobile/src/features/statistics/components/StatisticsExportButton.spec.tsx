@@ -39,11 +39,11 @@ describe("StatisticsExportButton: states", () => {
       <StatisticsExportButton kind="workouts" scale="total" />,
     );
 
-    const button = getByTestId("statistics-export-button");
+    const button = getByTestId("statistics-export-button-workouts");
     expect(getByText(i18n.t("common.csv"))).toBeTruthy();
     expect(button.props.accessibilityRole).toBe("button");
     expect(button.props.accessibilityLabel).toBe(
-      i18n.t("statistics.export.label"),
+      i18n.t("statistics.export.label.workouts"),
     );
 
     await fireEvent.press(button);
@@ -60,7 +60,7 @@ describe("StatisticsExportButton: states", () => {
       <StatisticsExportButton kind="workouts" scale="total" />,
     );
 
-    const button = getByTestId("statistics-export-button");
+    const button = getByTestId("statistics-export-button-workouts");
     expect(button.props.accessibilityState).toMatchObject({ disabled: true });
 
     await fireEvent.press(button);

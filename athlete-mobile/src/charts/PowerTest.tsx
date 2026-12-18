@@ -16,11 +16,24 @@ import {
 import {
   calculateSpacing,
   calculateYAxisMax,
+  type LineDataItem,
+  type TransformedLineData,
   transformToLineData,
 } from "./lineChartUtils";
 
 // Room for the padding and the y axis labels inside the measured box.
 const CHART_INSET = 52;
+
+// Before the first result the chart draws only its axes and grid, over two invisible points.
+const EMPTY_SERIES: LineDataItem[] = [{ value: 0 }, { value: 0 }];
+const EMPTY_LINES: TransformedLineData = {
+  squad: EMPTY_SERIES,
+  deadlift: EMPTY_SERIES,
+  benchPress: EMPTY_SERIES,
+  rowing: EMPTY_SERIES,
+  shoulderPress: EMPTY_SERIES,
+};
+const EMPTY_COLORS = Array<string>(5).fill("transparent");
 
 interface PowerTestChartProps {
   /** Undefined shows the whole history. */
@@ -38,24 +51,21 @@ export const PowerTest: FC<PowerTestChartProps> = ({ scale }) => {
 
   const chartWidth = Math.max(boxWidth - CHART_INSET, 0);
 
+  const hasData = chartData.dates.length > 0;
   // Transform data for LineChart (labels embedded in primary series, max 6 visible)
-  const lineData = transformToLineData(chartData);
+  const lineData = hasData ? transformToLineData(chartData) : EMPTY_LINES;
+  const lineColors = hasData ? chartColors.series : EMPTY_COLORS;
 
   // Calculate Y-axis maximum
   const yAxisMax = calculateYAxisMax(chartData);
 
   // Calculate spacing to fill the chart width
   const spacing = calculateSpacing(
-    chartData.dates.length,
+    lineData.squad.length,
     chartWidth,
     LINE_CHART_SIZING.yAxisOffset,
     LINE_CHART_LABELS.endSpacing,
   );
-
-  // Don't render chart if no data (parent component shows Coaching message)
-  if (chartData.dates.length === 0) {
-    return null;
-  }
 
   return (
     <Box
@@ -83,11 +93,11 @@ export const PowerTest: FC<PowerTestChartProps> = ({ scale }) => {
           spacing={spacing}
           endSpacing={0}
           // Line colors
-          color={chartColors.series[0]}
-          color2={chartColors.series[1]}
-          color3={chartColors.series[2]}
-          color4={chartColors.series[3]}
-          color5={chartColors.series[4]}
+          color={lineColors[0]}
+          color2={lineColors[1]}
+          color3={lineColors[2]}
+          color4={lineColors[3]}
+          color5={lineColors[4]}
           // Line styling
           thickness={LINE_CHART_STYLE.thickness}
           thickness2={LINE_CHART_STYLE.thickness}
@@ -107,6 +117,8 @@ export const PowerTest: FC<PowerTestChartProps> = ({ scale }) => {
             fontSize: LINE_CHART_AXIS.fontSize,
           }}
           yAxisLabelSuffix={LINE_CHART_AXIS.yAxisSuffix}
+          // Without this, the empty chart writes "120.0 kg", which gets cut off.
+          showFractionalValues={false}
           yAxisOffset={0}
           yAxisLabelWidth={LINE_CHART_SIZING.yAxisLabelWidth}
           // X-axis labels are embedded in data items via label and showXAxisIndex

@@ -183,10 +183,10 @@ describe("StatisticsScreen: export button", () => {
     });
     const { getByTestId } = await render(<StatisticsScreen />);
 
-    const button = getByTestId("statistics-export-button");
+    const button = getByTestId("statistics-export-button-workouts");
     expect(button.props.accessibilityState).toMatchObject({ disabled: true });
     expect(button.props.accessibilityLabel).toBe(
-      i18n.t("statistics.export.label"),
+      i18n.t("statistics.export.label.workouts"),
     );
   });
 
@@ -195,11 +195,11 @@ describe("StatisticsScreen: export button", () => {
     const { getByTestId } = await render(<StatisticsScreen />);
 
     expect(
-      getByTestId("statistics-export-button").props.accessibilityState,
+      getByTestId("statistics-export-button-workouts").props.accessibilityState,
     ).toMatchObject({ disabled: false });
   });
 
-  it("follows the active sub tab and the range", async () => {
+  it("follows the active view and the range", async () => {
     await seedData();
     await act(() => {
       useCompletedWorkoutsStore.getState().clearWorkoutHistory();
@@ -209,13 +209,14 @@ describe("StatisticsScreen: export button", () => {
     );
 
     expect(
-      getByTestId("statistics-export-button").props.accessibilityState,
+      getByTestId("statistics-export-button-workouts").props.accessibilityState,
     ).toMatchObject({ disabled: true });
 
     await fireEvent.press(getByRole("tab", { name: "Power test" }));
 
     expect(
-      getByTestId("statistics-export-button").props.accessibilityState,
+      getByTestId("statistics-export-button-strength-tests").props
+        .accessibilityState,
     ).toMatchObject({ disabled: false });
 
     await act(() => {
@@ -226,7 +227,8 @@ describe("StatisticsScreen: export button", () => {
     await fireEvent.press(getByLabelText(scaleLabel("week")));
 
     expect(
-      getByTestId("statistics-export-button").props.accessibilityState,
+      getByTestId("statistics-export-button-strength-tests").props
+        .accessibilityState,
     ).toMatchObject({ disabled: true });
   });
 });

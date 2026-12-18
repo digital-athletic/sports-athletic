@@ -1,6 +1,7 @@
 import { WorkoutConstants } from "@/constants/workoutConstants";
 import { DEFAULT_MAX_VALUES } from "@/features/training/models/MaxValues";
 import { useExerciseProgressStore } from "@/store/exerciseProgressStore";
+import { useUserProfileStore } from "@/store/userProfileStore";
 import { act, fireEvent, render, within } from "@/utils/testUtils";
 import { PowerTest } from "./PowerTest";
 
@@ -12,6 +13,11 @@ jest.mock("@/features/anamnesis/useAgeGroup", () => ({
 
 jest.mock("@/charts/PowerTest", () => ({
   PowerTest: () => null,
+}));
+
+const mockAlert = jest.fn();
+jest.mock("@/common/Alert", () => ({
+  Alert: { alert: (...args: unknown[]) => mockAlert(...args) },
 }));
 
 const mockPush = jest.fn();
@@ -39,12 +45,14 @@ const FIVE_WEIGHTS = ["100 kg", "90 kg", "70 kg", "60 kg", "40 kg"];
 
 beforeEach(() => {
   mockPush.mockClear();
+  mockAlert.mockClear();
   mockAgeGroup.mockReturnValue(WorkoutConstants.AGE_GROUPS.ADULT);
 });
 
 afterEach(async () => {
   await act(() => {
     useExerciseProgressStore.setState({ testHistory: [] });
+    useUserProfileStore.setState({ anamnesisCompleted: false });
   });
 });
 
@@ -65,10 +73,21 @@ describe("PowerTest statistics: strength test entries", () => {
 
   it("offers neither the test nor the manual entry to a child", async () => {
     mockAgeGroup.mockReturnValue(WorkoutConstants.AGE_GROUPS.CHILD);
+    await act(() => {
+      useUserProfileStore.setState({ anamnesisCompleted: true });
+    });
     const { queryByTestId } = await render(<PowerTest />);
 
     expect(queryByTestId("power-test-start-button")).toBeNull();
     expect(queryByTestId("power-test-manual-input-button")).toBeNull();
+  });
+
+  it("offers both until the profile is complete, whatever the default birthday says", async () => {
+    mockAgeGroup.mockReturnValue(WorkoutConstants.AGE_GROUPS.CHILD);
+    const { queryByTestId } = await render(<PowerTest />);
+
+    expect(queryByTestId("power-test-start-button")).not.toBeNull();
+    expect(queryByTestId("power-test-manual-input-button")).not.toBeNull();
   });
 
   it("hides both buttons on the success screen", async () => {
@@ -79,17 +98,78 @@ describe("PowerTest statistics: strength test entries", () => {
   });
 });
 
-describe("PowerTest statistics: chart card", () => {
-  it("shows the gym hint and no legend without a test result", async () => {
-    const { getByText, getByTestId, queryByTestId } = await render(
-      <PowerTest />,
+describe("PowerTest statistics: after the first result", () => {
+  beforeEach(async () => {
+    await act(() => {
+      useExerciseProgressStore.setState({
+        testHistory: [generateStrengthTestResult(Date.now() - 30 * DAY)],
+      });
+    });
+  });
+
+  it("keeps both test buttons", async () => {
+    const { getByTestId } = await render(<PowerTest />);
+
+    expect(getByTestId("power-test-start-button")).toBeTruthy();
+    expect(getByTestId("power-test-manual-input-button")).toBeTruthy();
+  });
+
+  it("says the range holds no result when the range hides the older results", async () => {
+    const { getByText } = await render(<PowerTest scale="week" />);
+
+    expect(getByText("No test results in this time range.")).toBeTruthy();
+  });
+
+  it("asks for the profile before starting a test", async () => {
+    const { getByRole } = await render(<PowerTest />);
+
+    await fireEvent.press(getByRole("button", { name: "Start test" }));
+
+    expect(mockAlert).toHaveBeenCalledWith(
+      "Power test not possible",
+      expect.any(String),
+      expect.any(Array),
     );
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("opens the manual entry", async () => {
+    await act(() => {
+      useUserProfileStore.setState({ anamnesisCompleted: true });
+    });
+    const { getByRole } = await render(<PowerTest />);
+
+    await fireEvent.press(getByRole("button", { name: "Enter results" }));
+
+    expect(mockPush).toHaveBeenCalledWith("/training/manual-strength-test");
+  });
+});
+
+describe("PowerTest statistics: CSV in the results title", () => {
+  it("offers the strength test results as CSV", async () => {
+    const { getByRole } = await render(<PowerTest scale="total" />);
 
     expect(
-      getByText("The power test will only take place in the gym."),
+      getByRole("button", { name: "Download strength test results as CSV" }),
     ).toBeTruthy();
-    expect(getByTestId("power-test-no-results")).toBeTruthy();
-    expect(queryByTestId("power-test-legend")).toBeNull();
+  });
+
+  it("offers no CSV on the results screen after a strength test", async () => {
+    const { queryByTestId } = await render(<PowerTest isSuccessScreen />);
+
+    expect(queryByTestId("statistics-export-button-strength-tests")).toBeNull();
+  });
+});
+
+describe("PowerTest statistics: chart card", () => {
+  it("shows the chart card with its legend without a test result", async () => {
+    const { getByTestId } = await render(<PowerTest />);
+
+    expect(
+      within(getByTestId("power-test-chart-card")).getByTestId(
+        "power-test-legend",
+      ),
+    ).toBeTruthy();
   });
 
   it("shows the legend of all five exercises inside the chart card", async () => {

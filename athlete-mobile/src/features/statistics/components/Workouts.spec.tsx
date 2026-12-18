@@ -107,15 +107,64 @@ describe("Workouts: recent workout cards", () => {
 
 describe("Workouts: empty state", () => {
   it("shows the empty message and no workout cards", async () => {
-    const { getByTestId, queryByTestId, queryByText } = await render(
+    const { getByTestId, queryByTestId } = await render(
       <Workouts scale="total" workouts={[]} />,
     );
 
     expect(getByTestId("no-workouts-message")).toHaveTextContent(
       "No trainings yet",
     );
-    expect(queryByTestId("workouts-list-container")).toBeNull();
-    expect(queryByText("Recent workouts")).toBeNull();
+    expect(queryByTestId("workouts-list")).toBeNull();
     expect(getByTestId("overall-summary-duration")).toHaveTextContent("0 s");
+  });
+});
+
+describe("Workouts: range", () => {
+  const DAY = 1000 * 60 * 60 * 24;
+
+  it("lists only the workouts of the chosen range", async () => {
+    const { getByTestId, queryByTestId } = await render(
+      <Workouts
+        scale="week"
+        workouts={[
+          generateCompletedWorkout({
+            id: "recent",
+            timestamp: Date.now() - DAY,
+          }),
+          generateCompletedWorkout({
+            id: "old",
+            timestamp: Date.now() - 10 * DAY,
+          }),
+        ]}
+      />,
+    );
+
+    expect(getByTestId("workout-row-recent")).toBeTruthy();
+    expect(queryByTestId("workout-row-old")).toBeNull();
+  });
+
+  it("says the range holds no training when all are older", async () => {
+    const { getByText } = await render(
+      <Workouts
+        scale="week"
+        workouts={[
+          generateCompletedWorkout({ timestamp: Date.now() - 10 * DAY }),
+        ]}
+      />,
+    );
+
+    expect(getByText("No trainings in this time range.")).toBeTruthy();
+  });
+});
+
+describe("Workouts: CSV in the list title", () => {
+  it("offers the trainings as CSV", async () => {
+    const { getByRole } = await render(
+      <Workouts scale="total" workouts={[]} />,
+    );
+
+    expect(
+      getByRole("button", { name: "Download trainings as CSV" }),
+    ).toBeTruthy();
   });
 });

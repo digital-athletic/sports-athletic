@@ -59,7 +59,7 @@ test.describe("Power test line chart: no test history", () => {
     signedIn: true,
   });
 
-  test("shows the empty state without a chart and offers a new test", async ({
+  test("shows the empty chart with its legend and offers a new test", async ({
     page,
   }) => {
     await mockSupabaseAuth(page);
@@ -70,7 +70,8 @@ test.describe("Power test line chart: no test history", () => {
     await statsPage.expectTestsTabVisible();
 
     await statsPage.expectNoTestResults();
-    await statsPage.expectPowerTestLineChartNotVisible();
+    await statsPage.expectPowerTestLineChartVisible();
+    await statsPage.expectPowerTestLegendVisible();
     await statsPage.expectStartTestButtonVisible();
   });
 });

@@ -9,12 +9,16 @@ import { type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { useStatisticsWorkouts } from "../hooks/useStatisticsWorkouts";
 import { useWorkoutsData } from "../hooks/useWorkoutsData";
+import { filterWorkoutsByRange } from "../models/rangeFilter";
 import type { ScaleType } from "../models/WorkoutsData";
 import { RadarChartCard } from "./RadarChartCard";
+import { StatisticsExportButton } from "./StatisticsExportButton";
+import { StatisticsListHeader } from "./StatisticsListHeader";
 import { TrainingSummary } from "./TrainingSummary";
 
 interface WorkoutsProps {
   scale: ScaleType;
+  /** Newest first. Defaults to the stored workouts. */
   workouts?: CompleteWorkoutType[];
   trainingPlan?: TrainingPlanType | null;
 }
@@ -86,24 +90,25 @@ const WorkoutCard: FC<{ workout: CompleteWorkoutType }> = ({ workout }) => {
   );
 };
 
-/**
- * Workouts Statistics Component
- * Displays the radar chart, the summary cards and one card per recent workout.
- */
-export const Workouts: FC<WorkoutsProps> = ({
+const useWorkoutList = (workouts?: CompleteWorkoutType[]) => {
+  const storedWorkouts = useStatisticsWorkouts();
+  return workouts ?? storedWorkouts;
+};
+
+/** Training view, top part: the radar chart and the key figures below it. */
+export const WorkoutsOverview: FC<WorkoutsProps> = ({
   scale,
-  workouts: propWorkouts,
+  workouts,
   trainingPlan = null,
 }) => {
-  const hookWorkouts = useStatisticsWorkouts();
-  const workouts = propWorkouts ?? hookWorkouts;
-  const { t } = useTranslation();
-
-  const { summaryData, userSkills, sortedWorkouts, hasWorkouts } =
-    useWorkoutsData({ workouts, trainingPlan, scale });
+  const { summaryData, userSkills } = useWorkoutsData({
+    workouts: useWorkoutList(workouts),
+    trainingPlan,
+    scale,
+  });
 
   return (
-    <Box paddingHorizontal="m" paddingBottom="l" gap="m">
+    <Box gap="m">
       <RadarChartCard userSkills={userSkills} />
       <TrainingSummary
         duration={getTimeString(summaryData.duration)}
@@ -112,24 +117,51 @@ export const Workouts: FC<WorkoutsProps> = ({
         weight={getWeightString(summaryData.weight)}
         testID="overall-summary"
       />
-      {!hasWorkouts ? (
-        <Box alignItems="center" testID="no-workouts-message">
-          <Text variant="title" padding="l" color="onSurfaceVariant">
-            {t("statistics.workouts.noWorkoutYet")}
-          </Text>
+    </Box>
+  );
+};
+
+/** Training view, bottom part: "Recent workouts" with "CSV", and one card per workout in the range. */
+export const RecentWorkouts: FC<WorkoutsProps> = (props) => {
+  const { t } = useTranslation();
+  const allWorkouts = useWorkoutList(props.workouts);
+  const workouts = filterWorkoutsByRange(
+    allWorkouts,
+    props.scale,
+    props.trainingPlan,
+  );
+
+  return (
+    <Box gap="s" testID="workouts-list-container">
+      <StatisticsListHeader title={t("statistics.workouts.recentWorkouts")}>
+        <StatisticsExportButton kind="workouts" scale={props.scale} />
+      </StatisticsListHeader>
+      {workouts.length > 0 ? (
+        <Box gap="s" testID="workouts-list">
+          {workouts.filter(hasValues).map((workout) => (
+            <WorkoutCard key={workout.id} workout={workout} />
+          ))}
         </Box>
       ) : (
-        <Box gap="s" testID="workouts-list-container">
-          <Text variant="sectionLabel" accessibilityRole="header" marginTop="s">
-            {t("statistics.workouts.recentWorkouts")}
+        <Box alignItems="center" testID="no-workouts-message">
+          <Text variant="subtitle" textAlign="center" color="onSurfaceVariant">
+            {allWorkouts.length > 0
+              ? t("statistics.workouts.noWorkoutInRange")
+              : t("statistics.workouts.noWorkoutYet")}
           </Text>
-          <Box gap="s" testID="workouts-list">
-            {sortedWorkouts.filter(hasValues).map((workout) => (
-              <WorkoutCard key={workout.id} workout={workout} />
-            ))}
-          </Box>
         </Box>
       )}
     </Box>
   );
 };
+
+/**
+ * Workouts Statistics Component
+ * Displays the radar chart, the summary cards and one card per recent workout.
+ */
+export const Workouts: FC<WorkoutsProps> = (props) => (
+  <Box paddingHorizontal="m" paddingTop="s" paddingBottom="l" gap="m">
+    <WorkoutsOverview {...props} />
+    <RecentWorkouts {...props} />
+  </Box>
+);

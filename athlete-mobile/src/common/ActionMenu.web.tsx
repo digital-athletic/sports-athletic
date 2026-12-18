@@ -6,6 +6,7 @@ import type { ActionMenuProps } from "./ActionMenu";
 export const ActionMenu: FC<ActionMenuProps> = ({
   actions,
   accessibilityLabel,
+  disabled = false,
   testID,
   children,
 }) => (
@@ -14,14 +15,25 @@ export const ActionMenu: FC<ActionMenuProps> = ({
     <select
       aria-label={accessibilityLabel}
       value=""
+      disabled={disabled}
       onChange={(event) =>
         actions.find((action) => action.id === event.target.value)?.onSelect()
       }
-      style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer" }}
+      style={{
+        position: "absolute",
+        inset: 0,
+        opacity: 0,
+        cursor: disabled ? "default" : "pointer",
+      }}
     >
       <option value="" label={accessibilityLabel} disabled hidden />
       {actions.map((action) => (
-        <option key={action.id} value={action.id} label={action.label} />
+        <option
+          key={action.id}
+          value={action.id}
+          label={action.label}
+          disabled={action.disabled}
+        />
       ))}
     </select>
   </Box>

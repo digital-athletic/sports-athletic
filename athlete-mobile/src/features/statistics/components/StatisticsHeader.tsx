@@ -1,4 +1,5 @@
 import { StatisticsExportButton } from "@/features/statistics/components/StatisticsExportButton";
+import { StatisticsExportMenu } from "@/features/statistics/components/StatisticsExportMenu";
 import type { ExportKind } from "@/features/statistics/models/statisticsCsv";
 import type { ScaleType } from "@/features/statistics/models/WorkoutsData";
 import { ChoiceChips } from "@/form/ChoiceChips";
@@ -15,17 +16,51 @@ interface StatisticsHeaderProps {
   onKindChange: (kind: ExportKind) => void;
   scale: ScaleType;
   setScale: (scale: ScaleType) => void;
+  sideBySide: boolean;
 }
 
 const isScale = (value: string): value is ScaleType =>
   SCALES.some((scale) => scale === value);
 
-/** Headline, toggle between training and power test, range chips and CSV export. */
+interface KindToggleProps {
+  value: ExportKind;
+  onChange: (kind: ExportKind) => void;
+}
+
+const KindToggle: FC<KindToggleProps> = ({ value, onChange }) => {
+  const { t } = useTranslation();
+
+  return (
+    <SegmentedControl<ExportKind>
+      accessibilityLabel={t("statistics.tabs.label")}
+      value={value}
+      onChange={onChange}
+      options={[
+        {
+          value: "workouts",
+          label: t("statistics.tabs.workouts"),
+          testID: "statistics-tab-workouts",
+        },
+        {
+          value: "strength-tests",
+          label: t("statistics.tabs.powerTest"),
+          testID: "statistics-tab-tests",
+        },
+      ]}
+    />
+  );
+};
+
+/**
+ * Headline, Training / Power test toggle, range chips and "CSV".
+ * Side by side, both views show: the toggle hides and "CSV" offers both views.
+ */
 export const StatisticsHeader: FC<StatisticsHeaderProps> = ({
   kind,
   onKindChange,
   scale,
   setScale,
+  sideBySide,
 }) => {
   const { t } = useTranslation();
 
@@ -40,23 +75,7 @@ export const StatisticsHeader: FC<StatisticsHeaderProps> = ({
       <Text variant="display" accessibilityRole="header">
         {t("statistics.screenTitle")}
       </Text>
-      <SegmentedControl<ExportKind>
-        accessibilityLabel={t("statistics.tabs.label")}
-        value={kind}
-        onChange={onKindChange}
-        options={[
-          {
-            value: "workouts",
-            label: t("statistics.tabs.workouts"),
-            testID: "statistics-tab-workouts",
-          },
-          {
-            value: "strength-tests",
-            label: t("statistics.tabs.powerTest"),
-            testID: "statistics-tab-tests",
-          },
-        ]}
-      />
+      {!sideBySide && <KindToggle value={kind} onChange={onKindChange} />}
       <Box flexDirection="row" alignItems="center" gap="s">
         <Box flex={1}>
           <ChoiceChips
@@ -73,7 +92,11 @@ export const StatisticsHeader: FC<StatisticsHeaderProps> = ({
             }))}
           />
         </Box>
-        <StatisticsExportButton kind={kind} scale={scale} />
+        {sideBySide ? (
+          <StatisticsExportMenu scale={scale} />
+        ) : (
+          <StatisticsExportButton kind={kind} scale={scale} />
+        )}
       </Box>
     </Box>
   );

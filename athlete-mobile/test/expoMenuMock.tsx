@@ -22,6 +22,7 @@ export const MenuView = ({
         accessibilityRole="radio"
         accessibilityLabel={action.title}
         accessibilityState={{ checked: action.state === "on" }}
+        disabled={action.attributes?.disabled}
         onPress={() =>
           onPressAction?.({ nativeEvent: { event: action.id ?? action.title } })
         }

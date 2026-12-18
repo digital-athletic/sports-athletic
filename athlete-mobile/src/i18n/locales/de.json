@@ -1103,6 +1103,7 @@
   },
   "statistics": {
     "screenTitle": "Auswertung",
+    "add": "Hinzufügen",
     "tabs": {
       "workouts": "Training",
       "powerTest": "Krafttest",
@@ -1164,7 +1165,9 @@
       "rowing": "Rudern",
       "shoulderPress": "Schulterdrücken",
       "noTestYet": "Deine Ergebnisse werden hier angezeigt, sobald du deinen ersten Test abgeschlossen hast.",
-      "yourResults": "Deine Testergebnisse"
+      "noTestInRange": "Keine Testergebnisse in diesem Zeitraum.",
+      "yourResults": "Deine Testergebnisse",
+      "addTest": "Krafttest hinzufügen"
     },
     "workouts": {
       "scales": {
@@ -1182,6 +1185,7 @@
       "scalesLabel": "Zeitraum",
       "noWorkoutYet": "Keine Trainings bisher",
       "recentWorkouts": "Letzte Trainings",
+      "addTraining": "Training hinzufügen",
       "workoutTitle": "{{date}} · {{time}}",
       "workoutLine": {
         "exercises_one": "{{count}} Übung",

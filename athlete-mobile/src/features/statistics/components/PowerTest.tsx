@@ -1,16 +1,19 @@
+import { ActionMenu } from "@/common/ActionMenu";
+import { SectionActionLabel } from "@/common/SectionActionButton";
 import { featureFlags } from "@/config/featureFlags";
 import { useAgeGroup } from "@/features/anamnesis/useAgeGroup";
 import type { ScaleType } from "@/features/statistics/models/WorkoutsData";
-import { MaxValuesType } from "@/features/training/models/MaxValues";
 import { canTakeStrengthTest } from "@/features/training/utils/strengthTestUtils";
 import { Box } from "@/theme/Box";
 import { Button } from "@/theme/Button";
 import { Text } from "@/theme/Text";
+import IconPlus from "@tabler/icons-react-native/IconPlus";
 import { useRouter } from "expo-router";
 import { type FC } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert } from "@/common/Alert";
 import { usePowerTestData } from "../hooks/usePowerTestData";
+import { useStrengthTestActions } from "../hooks/useStrengthTestActions";
+import { StatisticsListHeader } from "./StatisticsListHeader";
 import { PowerTestChartCard } from "./PowerTestChartCard";
 import { PowerTestResultCard } from "./PowerTestResultCard";
 
@@ -20,84 +23,16 @@ interface PowerTestProps {
   scale?: ScaleType;
 }
 
-interface PowerTestResultsProps {
-  history: MaxValuesType[];
-  isEntryExpanded: (index: number) => boolean;
-  onToggleEntry: (index: number) => void;
-}
-
-/** The results label with one expandable card per result, or the empty state. */
-const PowerTestResults: FC<PowerTestResultsProps> = ({
-  history,
-  isEntryExpanded,
-  onToggleEntry,
-}) => {
+/** Big "Start Strength Test" and "Enter Strength Test Results" buttons below "Your test results", before the first result. */
+const PowerTestActions: FC = () => {
   const { t } = useTranslation();
-
-  if (history.length === 0) {
-    return (
-      <Box alignItems="center" testID="power-test-no-results">
-        <Text variant="subtitle" textAlign="center" color="onSurfaceVariant">
-          {t("statistics.powerTest.noTestYet")}
-        </Text>
-      </Box>
-    );
-  }
-
-  return (
-    <Box gap="s" testID="power-test-results-container">
-      <Text variant="sectionLabel" accessibilityRole="header">
-        {t("statistics.powerTest.yourResults")}
-      </Text>
-      <Box gap="s" testID="power-test-results-list">
-        {history.map((item, index) => (
-          <PowerTestResultCard
-            key={`${item.testAt}-${index}`}
-            result={item}
-            expanded={isEntryExpanded(index)}
-            onToggle={() => onToggleEntry(index)}
-            testID={`power-test-entry-${index}`}
-          />
-        ))}
-      </Box>
-    </Box>
-  );
-};
-
-/** Start and manual entry of a strength test, both pill shaped. */
-const PowerTestActions: FC<{ anamnesisCompleted: boolean }> = ({
-  anamnesisCompleted,
-}) => {
-  const { t } = useTranslation();
-  const router = useRouter();
-
-  const runWithAnamnesis = (action: () => void) => {
-    if (anamnesisCompleted) return action();
-    Alert.alert(
-      t("statistics.powerTest.testNotPossible"),
-      t("statistics.powerTest.anamnesisNeeded"),
-      [
-        { text: t("common.ok"), onPress: () => {} },
-        {
-          text: t("statistics.powerTest.startNow"),
-          onPress: () => router.replace("/anamnesis"),
-        },
-      ],
-    );
-  };
+  const { startTest, enterResults } = useStrengthTestActions();
 
   return (
     <Box gap="s">
       <Button
         variant="cta"
-        onPress={() =>
-          runWithAnamnesis(() =>
-            router.push({
-              pathname: "/training/muscle-soreness",
-              params: { type: "TEST_WORKOUT" },
-            }),
-          )
-        }
+        onPress={startTest}
         accessibilityLabel={t("statistics.powerTest.startNewTest")}
         testID="power-test-start-button"
       >
@@ -105,15 +40,40 @@ const PowerTestActions: FC<{ anamnesisCompleted: boolean }> = ({
       </Button>
       <Button
         variant="ctaOutline"
-        onPress={() =>
-          runWithAnamnesis(() => router.push("/training/manual-strength-test"))
-        }
+        onPress={enterResults}
         accessibilityLabel={t("statistics.powerTest.enterManually")}
         testID="power-test-manual-input-button"
       >
         {t("statistics.powerTest.enterManually")}
       </Button>
     </Box>
+  );
+};
+
+/** "+ Add" next to "Your test results" once a result exists; opens a menu with the same two actions. */
+const AddStrengthTestMenu: FC = () => {
+  const { t } = useTranslation();
+  const { startTest, enterResults } = useStrengthTestActions();
+
+  return (
+    <ActionMenu
+      accessibilityLabel={t("statistics.powerTest.addTest")}
+      testID="power-test-add-menu"
+      actions={[
+        {
+          id: "start",
+          label: t("statistics.powerTest.startNewTest"),
+          onSelect: startTest,
+        },
+        {
+          id: "enter",
+          label: t("statistics.powerTest.enterManually"),
+          onSelect: enterResults,
+        },
+      ]}
+    >
+      <SectionActionLabel icon={IconPlus} label={t("statistics.add")} />
+    </ActionMenu>
   );
 };
 
@@ -133,45 +93,88 @@ const PerformanceTestsLink: FC = () => {
   );
 };
 
+/** Power test view, top part: the chart and "Show performance tests". */
+export const PowerTestOverview: FC<PowerTestProps> = ({
+  isSuccessScreen = false,
+  scale,
+}) => {
+  const { hasChartData } = usePowerTestData({ scale });
+
+  return (
+    <Box gap="m">
+      <PowerTestChartCard hasChartData={hasChartData} scale={scale} />
+      {!isSuccessScreen && featureFlags.performanceTestsEnabled && (
+        <PerformanceTestsLink />
+      )}
+    </Box>
+  );
+};
+
+/**
+ * Power test view, bottom part: "Your test results" and one expandable card per result.
+ * Before the first result the big buttons follow the list, afterwards "+ Add" in the title row.
+ */
+export const PowerTestResults: FC<PowerTestProps> = ({
+  isSuccessScreen = false,
+  scale,
+}) => {
+  const { t } = useTranslation();
+  const showsStrengthTestActions =
+    canTakeStrengthTest(useAgeGroup()) && !isSuccessScreen;
+  const {
+    sortedHistory,
+    hasStoredResults,
+    isEntryExpanded,
+    toggleHistoryEntry,
+  } = usePowerTestData({ expandFirstEntry: isSuccessScreen, scale });
+
+  return (
+    <Box gap="s" testID="power-test-results-container">
+      <StatisticsListHeader title={t("statistics.powerTest.yourResults")}>
+        {showsStrengthTestActions && hasStoredResults && (
+          <AddStrengthTestMenu />
+        )}
+      </StatisticsListHeader>
+      {sortedHistory.length === 0 ? (
+        <Box alignItems="center" testID="power-test-no-results">
+          <Text variant="subtitle" textAlign="center" color="onSurfaceVariant">
+            {hasStoredResults
+              ? t("statistics.powerTest.noTestInRange")
+              : t("statistics.powerTest.noTestYet")}
+          </Text>
+        </Box>
+      ) : (
+        <Box gap="s" testID="power-test-results-list">
+          {sortedHistory.map((item, index) => (
+            <PowerTestResultCard
+              key={`${item.testAt}-${index}`}
+              result={item}
+              expanded={isEntryExpanded(index)}
+              onToggle={() => toggleHistoryEntry(index)}
+              testID={`power-test-entry-${index}`}
+            />
+          ))}
+        </Box>
+      )}
+      {showsStrengthTestActions && !hasStoredResults && <PowerTestActions />}
+    </Box>
+  );
+};
+
 /**
  * Power Test Statistics Component
  *
  * Displays power test history with chart visualization and results list.
  */
-export const PowerTest: FC<PowerTestProps> = ({
-  isSuccessScreen = false,
-  scale,
-}) => {
-  const strengthTestAllowed = canTakeStrengthTest(useAgeGroup());
-  const {
-    sortedHistory,
-    hasChartData,
-    anamnesisCompleted,
-    toggleHistoryEntry,
-    isEntryExpanded,
-  } = usePowerTestData({ expandFirstEntry: isSuccessScreen, scale });
-
-  return (
-    <Box
-      flex={1}
-      gap="m"
-      paddingHorizontal="m"
-      paddingTop="s"
-      paddingBottom="l"
-      testID="power-test-container"
-    >
-      <PowerTestChartCard hasChartData={hasChartData} scale={scale} />
-      {!isSuccessScreen && strengthTestAllowed && (
-        <PowerTestActions anamnesisCompleted={anamnesisCompleted} />
-      )}
-      {!isSuccessScreen && featureFlags.performanceTestsEnabled && (
-        <PerformanceTestsLink />
-      )}
-      <PowerTestResults
-        history={sortedHistory}
-        isEntryExpanded={isEntryExpanded}
-        onToggleEntry={toggleHistoryEntry}
-      />
-    </Box>
-  );
-};
+export const PowerTest: FC<PowerTestProps> = (props) => (
+  <Box
+    gap="m"
+    paddingHorizontal="m"
+    paddingTop="s"
+    paddingBottom="l"
+    testID="power-test-container"
+  >
+    <PowerTestOverview {...props} />
+    <PowerTestResults {...props} />
+  </Box>
+);

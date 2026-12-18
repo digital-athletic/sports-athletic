@@ -1,9 +1,14 @@
 import i18n from "@/i18n";
 import type { CompleteWorkoutType } from "@/store/completedWorkoutsStore";
-import { act, render } from "@/utils/testUtils";
+import { act, fireEvent, render } from "@/utils/testUtils";
 import { Workouts } from "./Workouts";
 
 jest.mock("@/charts/RadarChart", () => ({ RadarChart: () => null }));
+
+const mockNavigate = jest.fn();
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ navigate: mockNavigate }),
+}));
 
 /**
  * Builds a completed workout of 30 min, 2 exercises, 50 XP and 450 kg,
@@ -107,15 +112,26 @@ describe("Workouts: recent workout cards", () => {
 
 describe("Workouts: empty state", () => {
   it("shows the empty message and no workout cards", async () => {
-    const { getByTestId, queryByTestId, queryByText } = await render(
+    const { getByTestId, queryByTestId } = await render(
       <Workouts scale="total" workouts={[]} />,
     );
 
     expect(getByTestId("no-workouts-message")).toHaveTextContent(
       "No trainings yet",
     );
-    expect(queryByTestId("workouts-list-container")).toBeNull();
-    expect(queryByText("Recent workouts")).toBeNull();
+    expect(queryByTestId("workouts-list")).toBeNull();
     expect(getByTestId("overall-summary-duration")).toHaveTextContent("0 s");
+  });
+});
+
+describe("Workouts: add button", () => {
+  it("opens the Training tab", async () => {
+    const { getByRole } = await render(
+      <Workouts scale="total" workouts={[]} />,
+    );
+
+    await fireEvent.press(getByRole("button", { name: "Add a training" }));
+
+    expect(mockNavigate).toHaveBeenCalledWith("/(tabs)/(home)");
   });
 });

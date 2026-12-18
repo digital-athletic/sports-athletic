@@ -1105,6 +1105,7 @@
   },
   "statistics": {
     "screenTitle": "Statistics",
+    "add": "Add",
     "tabs": {
       "workouts": "Training",
       "powerTest": "Power test",
@@ -1166,7 +1167,9 @@
       "rowing": "Rowing",
       "shoulderPress": "Shoulder press",
       "noTestYet": "Your results will be listed here as soon as you have completed your first test.",
-      "yourResults": "Your test results"
+      "noTestInRange": "No test results in this time range.",
+      "yourResults": "Your test results",
+      "addTest": "Add a strength test"
     },
     "workouts": {
       "scales": {
@@ -1184,6 +1187,7 @@
       "scalesLabel": "Time range",
       "noWorkoutYet": "No trainings yet",
       "recentWorkouts": "Recent workouts",
+      "addTraining": "Add a training",
       "workoutTitle": "{{date}} · {{time}}",
       "workoutLine": {
         "exercises_one": "{{count}} exercise",

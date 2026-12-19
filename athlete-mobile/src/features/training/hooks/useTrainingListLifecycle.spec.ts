@@ -281,7 +281,18 @@ describe("useTrainingListLifecycle: where an abort returns to", () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it("replaces with Home for a resumed checklist with no screen below", async () => {
+  it("goes back on the parent navigator to Home for a checklist resumed after a restart", async () => {
+    mockStackRoutes = [{ name: "training-list" }];
+    mockParentCanGoBack = true;
+
+    await confirmAbort();
+
+    expect(mockParentGoBack).toHaveBeenCalledTimes(1);
+    expect(mockDismissTo).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("replaces with Home for a checklist opened with no screen below", async () => {
     mockStackRoutes = [{ name: "training-list" }];
     mockParentCanGoBack = false;
 

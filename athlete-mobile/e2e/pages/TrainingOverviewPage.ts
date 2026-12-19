@@ -32,6 +32,14 @@ export class TrainingOverviewPage extends BasePage {
     await this.startAsChecklistButton.click({ timeout: 15000 });
   }
 
+  /** Presses the back button in the overview header. */
+  async goBack() {
+    await this.page
+      .getByRole("button", { name: "Back", exact: true })
+      .filter({ visible: true })
+      .click({ timeout: 15000 });
+  }
+
   async shareWorkout() {
     await this.page
       .getByRole("button", { name: "Share the workout as text" })

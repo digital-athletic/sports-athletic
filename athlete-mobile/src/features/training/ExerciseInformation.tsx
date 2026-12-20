@@ -1,7 +1,7 @@
 import { TallLandscapeColumns } from "@/common/TallLandscapeColumns";
 import { TagGroups } from "@/constants/tagGroups";
 import { WorkoutConstants } from "@/constants/workoutConstants";
-import { MusclesList } from "@/features/training/MusclesList";
+import { getActiveMuscles, MusclesList } from "@/features/training/MusclesList";
 import { type ExerciseType } from "@/schemas/exercise.schema";
 import { Box } from "@/theme/Box";
 import { Text } from "@/theme/Text";
@@ -42,6 +42,41 @@ export const ExerciseInformation: FC<ExerciseInformationProps> = ({
   );
 };
 
+// The video stacks above the lists: next to them on a wide screen, the
+// landscape video would get a portrait frame.
+export const StackedExerciseInformation: FC<{
+  exercise: ExerciseType | undefined;
+  isVideoDisabled: boolean;
+}> = ({ exercise, isVideoDisabled }) => (
+  <>
+    {exercise?.video ? (
+      <VideoPlayer source={exercise.video} disabled={isVideoDisabled} />
+    ) : null}
+    {exercise && <ExerciseInformationLists exercise={exercise} />}
+  </>
+);
+
+// Filter out non-equipment tags (legacy naming issues)
+const getEquipment = (tags: string[]) =>
+  getTagValues(tags, TagGroups.EQUIPMENT).filter(
+    // KG - Exercise with body weight (Körpergewicht)
+    // MED_BALL - Exercise with equipment (naming deluxe)
+    // weightS - Exercise with weights (naming broke)
+    (entry) => !["KG", "MED_BALL", "weightS"].includes(entry),
+  );
+
+const getDescriptions = (description: string | null) =>
+  description?.split("\n").filter((line) => line.trim() !== "") ?? [];
+
+export const hasExerciseInformation = (
+  exercise: ExerciseType | undefined,
+): exercise is ExerciseType =>
+  !!exercise &&
+  (!!exercise.video ||
+    getEquipment(exercise.tags).length > 0 ||
+    getDescriptions(exercise.description).length > 0 ||
+    getActiveMuscles(exercise.tags).length > 0);
+
 export const ExerciseInformationLists: FC<{ exercise: ExerciseType }> = ({
   exercise,
 }) => (
@@ -59,13 +94,7 @@ type EquipmentListProps = {
 const EquipmentList: FC<EquipmentListProps> = ({ tags }) => {
   const { t } = useTranslation();
 
-  // Filter out non-equipment tags (legacy naming issues)
-  const equipment = getTagValues(tags, TagGroups.EQUIPMENT).filter(
-    // KG - Exercise with body weight (Körpergewicht)
-    // MED_BALL - Exercise with equipment (naming deluxe)
-    // weightS - Exercise with weights (naming broke)
-    (entry) => !["KG", "MED_BALL", "weightS"].includes(entry),
-  );
+  const equipment = getEquipment(tags);
 
   if (equipment.length === 0) return null;
 
@@ -101,11 +130,9 @@ type DescriptionsListProps = {
 const DescriptionsList: FC<DescriptionsListProps> = ({ description }) => {
   const { t } = useTranslation();
 
-  const descriptions = description
-    ?.split("\n")
-    .filter((line) => line.trim() !== "");
+  const descriptions = getDescriptions(description);
 
-  if (!descriptions || descriptions.length === 0) return null;
+  if (descriptions.length === 0) return null;
 
   return (
     <Box padding="l" borderTopWidth={1} borderTopColor="surfaceContainerLow">

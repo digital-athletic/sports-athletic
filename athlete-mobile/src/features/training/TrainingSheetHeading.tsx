@@ -6,6 +6,7 @@ import { type FC, type PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import IconCirclePause from "@tabler/icons-react-native/IconCirclePause";
 import IconCirclePlay from "@tabler/icons-react-native/IconCirclePlay";
+import { type InfoControl, InfoTitle } from "./TrainingSheetInfoToggle";
 
 export type PauseControl = { isPaused: boolean; onToggle: () => void };
 type Props = PropsWithChildren<{
@@ -15,6 +16,8 @@ type Props = PropsWithChildren<{
   isTimed: boolean;
   timerTestID: string;
   pause?: PauseControl;
+  /** Info button beside the title. */
+  info?: InfoControl;
 }>;
 
 // alignSelf keeps the stretched column from widening the tap area.
@@ -46,13 +49,12 @@ export const TrainingSheetHeading: FC<Props> = ({
   isTimed,
   timerTestID,
   pause,
+  info,
   children,
 }) => (
   <>
     <Box>
-      <Text variant="title" textAlign="center">
-        {title}
-      </Text>
+      <InfoTitle title={title} info={info} />
       {subtitle && (
         <Text variant="small" color="onSurfaceVariant" textAlign="center">
           {subtitle}

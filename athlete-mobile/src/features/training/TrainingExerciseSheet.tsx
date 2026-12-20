@@ -8,7 +8,6 @@ import { Box } from "@/theme/Box";
 import { useTheme } from "@/theme/theme";
 import { BottomSheet, RNHostView } from "@expo/ui";
 import { type FC } from "react";
-import { useWindowDimensions } from "react-native";
 import { TrainingExerciseStats } from "./TrainingExerciseStats";
 import { TrainingRestStep } from "./TrainingRestStep";
 import {
@@ -16,10 +15,6 @@ import {
   TrainingSheetHeading,
 } from "./TrainingSheetHeading";
 import { SheetSetActions } from "./TrainingSheetSetActions";
-
-// The set step needs about 450pt without the picture, so short phones such as
-// a 667pt iPhone SE and phones in landscape skip it.
-const SHEET_PICTURE_MIN_WINDOW_HEIGHT = 700;
 
 export type TrainingExerciseSheetProps = {
   row: ListRow | null;
@@ -52,32 +47,23 @@ const SheetSetHeading: FC<{
   seconds: number;
   isTimed: boolean;
   pause?: PauseControl;
-}> = ({ row, seconds, isTimed, pause }) => {
-  const { height } = useWindowDimensions();
-
-  return (
-    <TrainingSheetHeading
-      title={row.displayName}
-      subtitle={row.setLabel}
-      picture={
-        height >= SHEET_PICTURE_MIN_WINDOW_HEIGHT
-          ? { url: row.pictureUrl, valueKind: row.valueKind }
-          : undefined
-      }
-      seconds={seconds}
-      isTimed={isTimed}
-      timerTestID="training-list-sheet-timer"
-      pause={pause}
-    >
-      <TrainingExerciseStats
-        targetReps={row.targetReps}
-        targetWeight={row.targetWeight}
-        targetDuration={row.targetDuration}
-        heartRateBand={row.heartRateBand}
-      />
-    </TrainingSheetHeading>
-  );
-};
+}> = ({ row, seconds, isTimed, pause }) => (
+  <TrainingSheetHeading
+    title={row.displayName}
+    subtitle={row.setLabel}
+    seconds={seconds}
+    isTimed={isTimed}
+    timerTestID="training-list-sheet-timer"
+    pause={pause}
+  >
+    <TrainingExerciseStats
+      targetReps={row.targetReps}
+      targetWeight={row.targetWeight}
+      targetDuration={row.targetDuration}
+      heartRateBand={row.heartRateBand}
+    />
+  </TrainingSheetHeading>
+);
 
 const TrainingExerciseSheetContent: FC<ContentProps> = ({
   row,

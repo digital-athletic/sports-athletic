@@ -7,7 +7,7 @@ import { FC, PropsWithChildren } from "react";
 import "../i18n";
 import { theme } from "../theme/theme";
 
-const RootProvider: FC<PropsWithChildren> = ({ children }) => {
+export const RootProvider: FC<PropsWithChildren> = ({ children }) => {
   return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
 };
 

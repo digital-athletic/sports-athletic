@@ -2,11 +2,15 @@ import IconMail from "@tabler/icons-react-native/IconMail";
 import { Alert } from "@/common/Alert";
 import { SUPPORT_EMAIL } from "@/constants/AppConstants";
 import { Linking } from "react-native";
+import IconHeartbeat from "@tabler/icons-react-native/IconHeartbeat";
+import { type RoutePath } from "expo-router";
 import { fireEvent, render, waitFor } from "../../utils/testUtils";
-import { ListItem } from "./ListItem";
+import { ListItem, ProfileSidebarContext } from "./ListItem";
+
+const mockRouter = { navigate: jest.fn() };
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ navigate: jest.fn() }),
+  useRouter: () => mockRouter,
 }));
 
 jest.mock("@/constants/AppConstants", () => ({
@@ -60,6 +64,59 @@ describe("ListItem: external link", () => {
     expect(Alert.alert).toHaveBeenCalledWith(
       expect.any(String),
       expect.stringContaining(SUPPORT_EMAIL),
+    );
+  });
+});
+
+describe("ListItem: sidebar", () => {
+  const openDetailScreen = jest.fn();
+
+  const renderInSidebar = (navPath: RoutePath, detailScreenName?: string) =>
+    render(
+      <ProfileSidebarContext value={{ detailScreenName, openDetailScreen }}>
+        <ListItem
+          title="Equipment"
+          navPath={navPath}
+          icon={IconHeartbeat}
+          iconBackground="primary"
+        />
+      </ProfileSidebarContext>,
+    );
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("marks the entry open beside the sidebar as selected", async () => {
+    const { getByRole } = await renderInSidebar(
+      "/(tabs)/(more)/equipment",
+      "equipment",
+    );
+    expect(getByRole("button", { selected: true })).toBeOnTheScreen();
+  });
+
+  it("replaces the open screen beside the sidebar with the entry", async () => {
+    const { getByRole } = await renderInSidebar("/(tabs)/(more)/equipment");
+    await fireEvent.press(getByRole("button"));
+    expect(openDetailScreen).toHaveBeenCalledWith("equipment", {
+      originPath: "/(tabs)/more",
+    });
+  });
+
+  it("keeps the open entry when it is tapped again", async () => {
+    const { getByRole } = await renderInSidebar(
+      "/(tabs)/(more)/equipment",
+      "equipment",
+    );
+    await fireEvent.press(getByRole("button"));
+    expect(openDetailScreen).not.toHaveBeenCalled();
+  });
+
+  it("opens an entry outside the profile stack over the sidebar", async () => {
+    const { getByRole } = await renderInSidebar("/(more)/anamnesis/sport");
+    await fireEvent.press(getByRole("button"));
+    expect(mockRouter.navigate).toHaveBeenCalledWith(
+      expect.objectContaining({ pathname: "/(more)/anamnesis/sport" }),
     );
   });
 });

@@ -318,7 +318,7 @@ describe("PerformanceTestsScreen: open the detail", () => {
 
     expect(mockNavigate).toHaveBeenCalledWith(
       expect.objectContaining({
-        pathname: "/(tabs)/(more)/performance-test/[testCode]",
+        pathname: "./performance-test/[testCode]",
         params: expect.objectContaining({ testCode: "SPRINT_5M" }),
       }),
     );

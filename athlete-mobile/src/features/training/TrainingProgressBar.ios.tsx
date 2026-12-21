@@ -24,7 +24,7 @@ export const TrainingProgressBar: FC<TrainingProgressBarProps> = ({
     >
       <ProgressView
         value={clampProgress(progress)}
-        modifiers={[progressViewStyle("linear"), tint(colors.primary)]}
+        modifiers={[progressViewStyle("linear"), tint(colors.brandContainer)]}
       />
     </Host>
   );

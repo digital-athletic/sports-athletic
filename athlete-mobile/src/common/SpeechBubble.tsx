@@ -23,7 +23,7 @@ export const SpeechBubble: FC<SpeechBubbleProps> = ({ text, centered }) => {
     ? {
         borderRightWidth: triangleHeight,
         borderTopWidth: triangleWidth,
-        borderTopColor: theme.colors.primary,
+        borderTopColor: theme.colors.brandContainer,
       }
     : {
         position: "absolute",
@@ -31,7 +31,7 @@ export const SpeechBubble: FC<SpeechBubbleProps> = ({ text, centered }) => {
         left: -1 * triangleWidth,
         borderLeftWidth: triangleWidth,
         borderBottomWidth: triangleHeight,
-        borderBottomColor: theme.colors.primary,
+        borderBottomColor: theme.colors.brandContainer,
       };
 
   return (
@@ -42,13 +42,13 @@ export const SpeechBubble: FC<SpeechBubbleProps> = ({ text, centered }) => {
     >
       <Box
         width="100%"
-        backgroundColor="primary"
+        backgroundColor="brandContainer"
         justifyContent="center"
         padding="l"
       >
         <Text
           variant={centered ? "title" : "sectionTitle"}
-          color="onPrimary"
+          color="onBrandContainer"
           style={{ fontSize }}
         >
           {text}

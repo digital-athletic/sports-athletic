@@ -25,7 +25,7 @@ describe("ListItem: external link", () => {
         title="Kontakt"
         externalUrl={externalUrl}
         icon={IconMail}
-        iconBackground="primary"
+        iconBackground="brandContainer"
       />,
     );
 
@@ -78,7 +78,7 @@ describe("ListItem: sidebar", () => {
           title="Equipment"
           navPath={navPath}
           icon={IconHeartbeat}
-          iconBackground="primary"
+          iconBackground="brandContainer"
         />
       </ProfileSidebarContext>,
     );

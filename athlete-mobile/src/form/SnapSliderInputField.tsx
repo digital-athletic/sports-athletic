@@ -74,11 +74,11 @@ export const SnapSliderInputField: FC<Props> = ({
           accessibilityLabel={accessibilityLabel}
           maximumTrackTintColor={colors.surfaceContainerHigh}
           maximumValue={Math.max(0, sliderOptions.length - 1)}
-          minimumTrackTintColor={colors.primary}
+          minimumTrackTintColor={colors.brandContainer}
           minimumValue={0}
           onValueChange={handleValueChange}
           step={step}
-          thumbTintColor={colors.primary}
+          thumbTintColor={colors.brandContainer}
           value={selectedIndex}
         />
         <Box

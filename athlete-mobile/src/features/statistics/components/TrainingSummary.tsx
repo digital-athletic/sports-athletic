@@ -68,7 +68,7 @@ const SummaryCard: FC<SummaryCardProps> = ({ type, value, testID }) => {
         <AppIcon
           icon={SUMMARY_ICONS[type]}
           size={ICON_SIZE}
-          color={colors.primary}
+          color={colors.brandContainer}
           decorative
         />
       </Box>

@@ -26,7 +26,7 @@ export const DataExportSection: FC = () => {
         <ListItem
           title={t("more.account.dataExport.download")}
           icon={IconDownload}
-          iconBackground="primary"
+          iconBackground="brandContainer"
           onPress={() => void exportData()}
           disabled={isExporting}
           isLast

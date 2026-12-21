@@ -29,7 +29,7 @@ export default function TutorialsScreen() {
               navPath="/(tabs)/(more)/tutorial/[tutorialId]"
               navParams={{ tutorialId: tutorial.id }}
               icon={IconVideo}
-              iconBackground="primary"
+              iconBackground="brandContainer"
               isLast={index === tutorials.length - 1}
             />
           ))}

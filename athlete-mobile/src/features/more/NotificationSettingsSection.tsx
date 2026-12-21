@@ -60,7 +60,7 @@ const SystemNotificationsBlocked: FC<{ onOpenSettings: () => void }> = ({
         {t("more.notifications.systemSettingsText")}
       </Text>
       <Button variant="primary" onPress={onOpenSettings}>
-        <Text variant="button" color="onPrimary">
+        <Text variant="button" color="onBrandContainer">
           {t("more.notifications.systemSettingsButtonText")}
         </Text>
       </Button>

@@ -62,6 +62,11 @@ type ColorRole =
   | "onMutedRed"
   | "mutedRedContainer"
   | "onMutedRedContainer"
+  // Brand red for fills, borders and icons; the container is #C71B1B in both schemes
+  | "brand"
+  | "onBrand"
+  | "brandContainer"
+  | "onBrandContainer"
   // Chart series in order, generic so any chart can use them
   | "chart1"
   | "onChart1"
@@ -160,6 +165,12 @@ const lightRoles: ColorRoles = {
   mutedRedContainer: "#E38D8D",
   onMutedRedContainer: "#642629",
 
+  // Theme Builder custom color (source #C71B1B, color match, harmonize off)
+  brand: "#9F000A",
+  onBrand: "#FFFFFF",
+  brandContainer: "#C71B1B",
+  onBrandContainer: "#FFDBD7",
+
   // Theme Builder custom colors (sources #E6B800, #9B59B6, #6DC33F, #4791DE,
   // #F46E70, color match, harmonize off)
   chart1: "#745B00",
@@ -256,6 +267,12 @@ const darkRoles: ColorRoles = {
   onMutedRed: "#571D1F",
   mutedRedContainer: "#E38D8D",
   onMutedRedContainer: "#642629",
+
+  // Theme Builder custom color (source #C71B1B, color match, harmonize off)
+  brand: "#FFB4AA",
+  onBrand: "#690004",
+  brandContainer: "#C71B1B",
+  onBrandContainer: "#FFDBD7",
 
   // Theme Builder custom colors (sources #E6B800, #9B59B6, #6DC33F, #4791DE,
   // #F46E70, color match, harmonize off)

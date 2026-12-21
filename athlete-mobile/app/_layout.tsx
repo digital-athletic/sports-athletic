@@ -36,7 +36,10 @@ function FullscreenSpinner({ activeTheme }: { activeTheme: Theme }) {
           backgroundColor: activeTheme.colors.surface,
         }}
       >
-        <ActivityIndicator size="large" color={activeTheme.colors.primary} />
+        <ActivityIndicator
+          size="large"
+          color={activeTheme.colors.brandContainer}
+        />
       </View>
     </ThemeProvider>
   );

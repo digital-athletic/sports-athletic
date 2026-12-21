@@ -69,7 +69,7 @@ export const ExerciseMuscleSilhouettePair: FC<
             highlights={[
               {
                 regions: resolveExerciseRegions(primaryTags, side),
-                color: "primary",
+                color: "brandContainer",
               },
               {
                 regions: resolveExerciseRegions(secondaryTags, side),

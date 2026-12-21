@@ -161,7 +161,7 @@ const ValueLine: FC<
       <Polyline
         points={geometry.line.map(({ x, y }) => `${x},${y}`).join(" ")}
         fill="none"
-        stroke={colors.primary}
+        stroke={colors.brandContainer}
         strokeWidth={lineWidth}
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -172,7 +172,7 @@ const ValueLine: FC<
           cx={x}
           cy={y}
           r={dotRadius}
-          fill={colors.primary}
+          fill={colors.brandContainer}
           stroke={colors.surfaceContainerLowest}
           strokeWidth={2}
         />

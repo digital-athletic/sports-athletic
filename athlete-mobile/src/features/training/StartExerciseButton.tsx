@@ -38,18 +38,18 @@ const FilledFace: FC<ButtonFaceProps> = ({ resumeTime, testId }) => {
       flexDirection="row"
       alignItems="center"
       gap="xs"
-      backgroundColor="primary"
+      backgroundColor="brandContainer"
       borderRadius="round"
     >
       <AppIcon
         icon={IconPlayerPlayFilled}
         size={16}
-        color={colors.onPrimary}
+        color={colors.onBrandContainer}
         decorative
       />
       <Text
         variant="body"
-        color="onPrimary"
+        color="onBrandContainer"
         fontWeight="600"
         testID={resumeTime ? `${testId}-resume-time` : undefined}
       >

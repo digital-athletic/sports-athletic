@@ -1,6 +1,7 @@
 import { WorkoutConstants } from "@/constants/workoutConstants";
 import { DEFAULT_MAX_VALUES } from "@/features/training/models/MaxValues";
 import { useExerciseProgressStore } from "@/store/exerciseProgressStore";
+import { useUserProfileStore } from "@/store/userProfileStore";
 import { act, fireEvent, render, within } from "@/utils/testUtils";
 import { PowerTest } from "./PowerTest";
 
@@ -12,6 +13,11 @@ jest.mock("@/features/anamnesis/useAgeGroup", () => ({
 
 jest.mock("@/charts/PowerTest", () => ({
   PowerTest: () => null,
+}));
+
+const mockAlert = jest.fn();
+jest.mock("@/common/Alert", () => ({
+  Alert: { alert: (...args: unknown[]) => mockAlert(...args) },
 }));
 
 const mockPush = jest.fn();
@@ -39,12 +45,14 @@ const FIVE_WEIGHTS = ["100 kg", "90 kg", "70 kg", "60 kg", "40 kg"];
 
 beforeEach(() => {
   mockPush.mockClear();
+  mockAlert.mockClear();
   mockAgeGroup.mockReturnValue(WorkoutConstants.AGE_GROUPS.ADULT);
 });
 
 afterEach(async () => {
   await act(() => {
     useExerciseProgressStore.setState({ testHistory: [] });
+    useUserProfileStore.setState({ anamnesisCompleted: false });
   });
 });
 
@@ -76,6 +84,77 @@ describe("PowerTest statistics: strength test entries", () => {
 
     expect(queryByTestId("power-test-start-button")).toBeNull();
     expect(queryByTestId("power-test-manual-input-button")).toBeNull();
+  });
+});
+
+describe("PowerTest statistics: add menu after the first result", () => {
+  beforeEach(async () => {
+    await act(() => {
+      useExerciseProgressStore.setState({
+        testHistory: [generateStrengthTestResult(Date.now() - 30 * DAY)],
+      });
+    });
+  });
+
+  it("replaces the big buttons with the menu", async () => {
+    const { getByTestId, queryByTestId } = await render(<PowerTest />);
+
+    expect(getByTestId("power-test-add-menu")).toBeTruthy();
+    expect(queryByTestId("power-test-start-button")).toBeNull();
+  });
+
+  it("keeps the menu when the range hides the older results", async () => {
+    const { getByTestId, queryByTestId } = await render(
+      <PowerTest scale="week" />,
+    );
+
+    expect(getByTestId("power-test-add-menu")).toBeTruthy();
+    expect(queryByTestId("power-test-start-button")).toBeNull();
+  });
+
+  it("says the range holds no result when the range hides the older results", async () => {
+    const { getByText } = await render(<PowerTest scale="week" />);
+
+    expect(getByText("No test results in this time range.")).toBeTruthy();
+  });
+
+  it("asks for the profile before the menu starts a test", async () => {
+    const { getByRole } = await render(<PowerTest />);
+
+    await fireEvent.press(getByRole("radio", { name: "Start Strength Test" }));
+
+    expect(mockAlert).toHaveBeenCalledWith(
+      "Power test not possible",
+      expect.any(String),
+      expect.any(Array),
+    );
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("opens the manual entry from the menu", async () => {
+    await act(() => {
+      useUserProfileStore.setState({ anamnesisCompleted: true });
+    });
+    const { getByRole } = await render(<PowerTest />);
+
+    await fireEvent.press(
+      getByRole("radio", { name: "Enter Strength Test Results" }),
+    );
+
+    expect(mockPush).toHaveBeenCalledWith("/training/manual-strength-test");
+  });
+
+  it("offers no menu to a child", async () => {
+    mockAgeGroup.mockReturnValue(WorkoutConstants.AGE_GROUPS.CHILD);
+    const { queryByTestId } = await render(<PowerTest />);
+
+    expect(queryByTestId("power-test-add-menu")).toBeNull();
+  });
+
+  it("offers no menu on the results screen after a strength test", async () => {
+    const { queryByTestId } = await render(<PowerTest isSuccessScreen />);
+
+    expect(queryByTestId("power-test-add-menu")).toBeNull();
   });
 });
 

@@ -169,7 +169,8 @@ const lightRoles: ColorRoles = {
   brand: "#9F000A",
   onBrand: "#FFFFFF",
   brandContainer: "#C71B1B",
-  onBrandContainer: "#FFDBD7",
+  // White instead of the builder's #FFDBD7: 5.8:1 on #C71B1B instead of 4.5:1
+  onBrandContainer: "#FFFFFF",
 
   // Theme Builder custom colors (sources #E6B800, #9B59B6, #6DC33F, #4791DE,
   // #F46E70, color match, harmonize off)
@@ -272,7 +273,8 @@ const darkRoles: ColorRoles = {
   brand: "#FFB4AA",
   onBrand: "#690004",
   brandContainer: "#C71B1B",
-  onBrandContainer: "#FFDBD7",
+  // White instead of the builder's #FFDBD7: 5.8:1 on #C71B1B instead of 4.5:1
+  onBrandContainer: "#FFFFFF",
 
   // Theme Builder custom colors (sources #E6B800, #9B59B6, #6DC33F, #4791DE,
   // #F46E70, color match, harmonize off)

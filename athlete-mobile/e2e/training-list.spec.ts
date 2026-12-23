@@ -657,7 +657,7 @@ test.describe("Training list: checklist session", () => {
       await trainingListPage.startRow("training-list-row-0");
       await trainingListPage.completeSheet();
 
-      // Home replaces itself with the checklist, so no screen lies below it.
+      // Home opens the resumed checklist on top of itself.
       await page.goto("/");
       await trainingListPage.expectVisible();
       await trainingListPage.abort();
@@ -673,6 +673,40 @@ test.describe("Training list: checklist session", () => {
       await expect(trainingListPage.entry("training-list-row-0")).toHaveCount(
         0,
       );
+    });
+
+    test("athlete reopens the app during a checklist session, discards the resumed training and returns from the overview to Home", async ({
+      page,
+    }) => {
+      test.setTimeout(60000);
+      await mockSupabaseAuth(page);
+      await mockWakeLock(page);
+      await page.clock.install();
+
+      const workoutPage = new WorkoutPage(page);
+      const trainingOverviewPage = new TrainingOverviewPage(page);
+      const trainingListPage = new TrainingListPage(page);
+
+      await page.goto("/");
+      await workoutPage.expectLoggedIn();
+      await workoutPage.startWorkout("Tuesday");
+      await trainingOverviewPage.startAsChecklist();
+      await trainingListPage.expectVisible();
+
+      await page.goto("/");
+      await trainingListPage.expectVisible();
+      await trainingListPage.discard();
+
+      await trainingOverviewPage.expectVisible();
+      await trainingOverviewPage.goBack();
+
+      await workoutPage.expectLoggedIn();
+      await expect(
+        page.getByRole("button", { name: "Start Training" }),
+      ).toBeVisible();
+      await expect
+        .poll(async () => (await getTrainingStorageState(page))?.time?.start)
+        .toBeUndefined();
     });
 
     test("athlete finishes early without a completed set and the training is not saved", async ({

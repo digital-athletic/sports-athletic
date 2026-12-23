@@ -6,7 +6,7 @@ export const SELECTION_ROUTE_NAME = "new";
 /**
  * Picks where an aborted workout returns to: the selection screen when the
  * training stack contains it, else the screen below the whole training stack,
- * else Home (a resumed session has nothing below it).
+ * else Home (e.g. a training opened by a deep link has nothing below it).
  */
 export function resolveAbortExit(
   trainingRouteNames: string[],

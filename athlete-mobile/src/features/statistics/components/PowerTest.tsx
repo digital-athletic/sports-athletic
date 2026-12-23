@@ -7,6 +7,7 @@ import { canTakeStrengthTest } from "@/features/training/utils/strengthTestUtils
 import { Box } from "@/theme/Box";
 import { Button } from "@/theme/Button";
 import { Text } from "@/theme/Text";
+import { useTheme } from "@/theme/theme";
 import IconPlus from "@tabler/icons-react-native/IconPlus";
 import { useRouter } from "expo-router";
 import { type FC } from "react";
@@ -81,11 +82,13 @@ const AddStrengthTestMenu: FC = () => {
 const PerformanceTestsLink: FC = () => {
   const { t } = useTranslation();
   const router = useRouter();
+  const { borderRadii } = useTheme();
 
   return (
     <Button
       variant="secondary"
       onPress={() => router.push("/(tabs)/statistics/performance-tests")}
+      style={{ borderRadius: borderRadii.xl }}
       testID="power-test-performance-tests-link"
     >
       {t("statistics.powerTest.showPerformanceTests")}
@@ -94,15 +97,18 @@ const PerformanceTestsLink: FC = () => {
 };
 
 /** Power test view, top part: the chart and "Show performance tests". */
-export const PowerTestOverview: FC<PowerTestProps> = ({
-  isSuccessScreen = false,
-  scale,
-}) => {
+export const PowerTestOverview: FC<
+  PowerTestProps & { fillHeight?: boolean }
+> = ({ isSuccessScreen = false, scale, fillHeight }) => {
   const { hasChartData } = usePowerTestData({ scale });
 
   return (
-    <Box gap="m">
-      <PowerTestChartCard hasChartData={hasChartData} scale={scale} />
+    <Box flexGrow={1} gap="m">
+      <PowerTestChartCard
+        hasChartData={hasChartData}
+        scale={scale}
+        fillHeight={fillHeight}
+      />
       {!isSuccessScreen && featureFlags.performanceTestsEnabled && (
         <PerformanceTestsLink />
       )}

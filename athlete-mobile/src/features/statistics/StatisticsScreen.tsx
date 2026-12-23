@@ -1,47 +1,130 @@
-import { ColumnScrollBox } from "@/common/ColumnScrollBox";
-import { PowerTest } from "@/features/statistics/components/PowerTest";
+import { RADAR_CHART_SIZING } from "@/charts/radarChartConfig";
+import { CONTENT_MAX_WIDTH, contentColumnStyle } from "@/common/ContentColumn";
+import {
+  PowerTest,
+  PowerTestOverview,
+  PowerTestResults,
+} from "@/features/statistics/components/PowerTest";
 import { StatisticsHeader } from "@/features/statistics/components/StatisticsHeader";
-import { Workouts } from "@/features/statistics/components/Workouts";
+import {
+  RecentWorkouts,
+  Workouts,
+  WorkoutsOverview,
+} from "@/features/statistics/components/Workouts";
 import type { ExportKind } from "@/features/statistics/models/statisticsCsv";
 import type { ScaleType } from "@/features/statistics/models/WorkoutsData";
 import { Box } from "@/theme/Box";
-import { useState, type FC } from "react";
+import { ScrollBox } from "@/theme/ScrollBox";
+import { Text } from "@/theme/Text";
+import { useTheme } from "@/theme/theme";
+import { type FC, type PropsWithChildren, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+/** Training and Power test each need the radar chart card plus its padding, more with larger text. */
+const useFitsSideBySide = (): boolean => {
+  const { spacing, cardVariants } = useTheme();
+  const { width, fontScale } = useWindowDimensions();
+  const { left, right } = useSafeAreaInsets();
+  const viewMinWidth =
+    RADAR_CHART_SIZING.containerWidth +
+    2 * (spacing.m + cardVariants.outlined.borderWidth);
+
+  return width - left - right >= 2 * viewMinWidth * Math.max(1, fontScale);
+};
+
+const SideBySideColumn: FC<PropsWithChildren> = ({ children }) => (
+  <Box flex={1} paddingHorizontal="m" gap="s">
+    {children}
+  </Box>
+);
+
 /**
- * Statistics Screen
- * User statistics and progress tracking. The toggle, the range chips and the
- * CSV export in the header apply to both views.
+ * Training left, Power test right. The charts share the first row and the lists the second,
+ * so "Recent workouts" and "Your test results" start at the same height.
+ */
+const SideBySide: FC<{ scale: ScaleType }> = ({ scale }) => {
+  const { t } = useTranslation();
+
+  return (
+    <Box gap="m" paddingBottom="l">
+      <Box flexDirection="row">
+        <SideBySideColumn>
+          <Text variant="sectionTitle" accessibilityRole="header">
+            {t("statistics.tabs.workouts")}
+          </Text>
+          <WorkoutsOverview scale={scale} />
+        </SideBySideColumn>
+        <SideBySideColumn>
+          <Text variant="sectionTitle" accessibilityRole="header">
+            {t("statistics.tabs.powerTest")}
+          </Text>
+          <PowerTestOverview scale={scale} fillHeight />
+        </SideBySideColumn>
+      </Box>
+      <Box flexDirection="row">
+        <SideBySideColumn>
+          <RecentWorkouts scale={scale} />
+        </SideBySideColumn>
+        <SideBySideColumn>
+          <PowerTestResults scale={scale} />
+        </SideBySideColumn>
+      </Box>
+    </Box>
+  );
+};
+
+/**
+ * Statistics tab. The range chips apply to Training and Power test. A wide window
+ * shows both side by side, a narrow one shows one of them behind the toggle.
  */
 export const StatisticsScreen: FC = () => {
   const [kind, setKind] = useState<ExportKind>("workouts");
   const [scale, setScale] = useState<ScaleType>("total");
-  const { top } = useSafeAreaInsets();
+  const { top, left, right } = useSafeAreaInsets();
+  const sideInsets = { paddingLeft: left, paddingRight: right };
+  // A camera island in landscape blocks both sides alike. An inset on one side
+  // only marks the status icons beside the camera, which the header keeps clear of.
+  const viewInsets = left > 0 && right > 0 ? sideInsets : undefined;
+  const sideBySide = useFitsSideBySide();
 
   return (
-    <ColumnScrollBox
+    <ScrollBox
       flex={1}
       backgroundColor="surface"
-      contentContainerStyle={{ paddingTop: top }}
+      contentContainerStyle={[
+        { paddingTop: top },
+        contentColumnStyle,
+        { maxWidth: 2 * CONTENT_MAX_WIDTH },
+      ]}
     >
-      <StatisticsHeader
-        kind={kind}
-        onKindChange={setKind}
-        scale={scale}
-        setScale={setScale}
-      />
+      {/* The folded iPhone Duo shows the time and network icons on the right, next to the camera. */}
+      <Box style={sideInsets} testID="statistics-header-area">
+        <StatisticsHeader
+          kind={kind}
+          onKindChange={setKind}
+          scale={scale}
+          setScale={setScale}
+          sideBySide={sideBySide}
+        />
+      </Box>
       <Box
         flex={4}
         flexDirection="column"
         justifyContent="center"
         alignItems="stretch"
+        style={viewInsets}
+        testID="statistics-views"
       >
-        {kind === "workouts" ? (
+        {sideBySide ? (
+          <SideBySide scale={scale} />
+        ) : kind === "workouts" ? (
           <Workouts scale={scale} />
         ) : (
           <PowerTest scale={scale} />
         )}
       </Box>
-    </ColumnScrollBox>
+    </ScrollBox>
   );
 };

@@ -31,14 +31,14 @@ export const SectionWeekBars: FC<SectionWeekBarsProps> = ({
   ): ThemeColor => {
     // Active week
     if (weekIndex === activeWeek) {
-      return "brandContainer";
+      return "primary";
     }
 
     // First week of first section
     if (weekIndex === 0 && sectionIndex === 0) {
       if (activeWeek === -1) {
         // Before first week (new training plan)
-        return "brandContainer";
+        return "primary";
       } else if (activeWeek > -1 && activeWeek < sectionWeeksCount) {
         // Passed week
         return "onSurfaceVariant";

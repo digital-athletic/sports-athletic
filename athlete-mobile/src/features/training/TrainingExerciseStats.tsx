@@ -40,7 +40,7 @@ const StatTile: FC<StatTileProps> = ({ icon, value, caption, testID }) => {
         <AppIcon
           icon={icon}
           size={ICON_SIZE}
-          color={colors.primary}
+          color={colors.brandContainer}
           decorative
         />
       </RNHostView>

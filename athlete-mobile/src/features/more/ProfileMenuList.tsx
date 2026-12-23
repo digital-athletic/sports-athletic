@@ -29,25 +29,25 @@ const MainMenuItems: FC = () => {
         title={t("more.myProfile")}
         navPath="/(more)/anamnesis/userprofile"
         icon={IconUser}
-        iconBackground="primary"
+        iconBackground="brandContainer"
       />
       <ListItem
         title={t("more.mySport")}
         navPath="/(more)/anamnesis/sport"
         icon={IconBallBasketball}
-        iconBackground="primary"
+        iconBackground="brandContainer"
       />
       <ListItem
         title={t("more.myEquipment")}
         navPath="/(tabs)/(more)/equipment"
         icon={IconHeartbeat}
-        iconBackground="primary"
+        iconBackground="brandContainer"
       />
       <ListItem
         title={t("more.myTrainingData")}
         navPath="/(more)/anamnesis/season-phase"
         icon={IconChartBar}
-        iconBackground="primary"
+        iconBackground="brandContainer"
       />
       <StrengthTestMenuItems />
       {featureFlags.performanceTestsEnabled && (
@@ -55,32 +55,32 @@ const MainMenuItems: FC = () => {
           title={t("more.performanceTests.menuItem")}
           navPath="/(tabs)/(more)/performance-tests"
           icon={IconStopwatch}
-          iconBackground="primary"
+          iconBackground="brandContainer"
         />
       )}
       <ListItem
         title={t("more.introductionVideos")}
         navPath="/(tabs)/(more)/tutorials"
         icon={IconChalkboardTeacher}
-        iconBackground="primary"
+        iconBackground="brandContainer"
       />
       <ListItem
         title={t("more.glossary.menuItem")}
         navPath="/(tabs)/(more)/glossary"
         icon={IconBook}
-        iconBackground="primary"
+        iconBackground="brandContainer"
       />
       <ListItem
         title={t("more.joinTeam.menuItem")}
         navPath="/(tabs)/(more)/join-team"
         icon={IconUsersGroup}
-        iconBackground="primary"
+        iconBackground="brandContainer"
       />
       <ListItem
         title={t("more.account.menuItem")}
         navPath="/(tabs)/(more)/account"
         icon={IconUserCog}
-        iconBackground="primary"
+        iconBackground="brandContainer"
         isLast
       />
     </>
@@ -107,7 +107,7 @@ export const ProfileMenuList: FC = () => {
             title={t("more.testPersonas")}
             navPath="/test"
             icon={IconHelpCircle}
-            iconBackground="primary"
+            iconBackground="brandContainer"
             isLast
           />
         </Box>

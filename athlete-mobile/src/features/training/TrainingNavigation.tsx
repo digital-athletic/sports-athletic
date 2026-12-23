@@ -136,7 +136,7 @@ export const TrainingNavigation: FC<TrainingNavigationProps> = ({
           <AppIcon
             icon={IconCheck}
             size={75}
-            color={theme.colors.primary}
+            color={theme.colors.brandContainer}
             decorative
           />
         </TouchableBox>

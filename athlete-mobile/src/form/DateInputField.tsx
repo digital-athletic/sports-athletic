@@ -171,7 +171,7 @@ export const DateInputField: FC<DateInputFieldProps> = ({
         {Platform.select({
           ios: (
             <DateTimePicker
-              accentColor={colors.primary}
+              accentColor={colors.brandContainer}
               value={getCurrentDate()}
               mode={type}
               onChange={handleChange}

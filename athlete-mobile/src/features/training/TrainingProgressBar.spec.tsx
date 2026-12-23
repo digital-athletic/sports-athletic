@@ -62,11 +62,11 @@ describe("TrainingProgressBar: iOS", () => {
     expect(screen.getByTestId("native-progress").props.value).toBe(expected);
   });
 
-  it("draws a linear bar tinted in the primary color", async () => {
+  it("draws a linear bar tinted in the brand red", async () => {
     await render(<IosTrainingProgressBar progress={0.5} />);
     expect(screen.getByTestId("native-progress").props.modifiers).toEqual([
       { progressViewStyle: "linear" },
-      { tint: theme.colors.primary },
+      { tint: theme.colors.brandContainer },
     ]);
   });
 
@@ -95,10 +95,10 @@ describe("TrainingProgressBar: Android", () => {
     expect(screen.getByTestId("native-progress").props.progress).toBe(expected);
   });
 
-  it("uses the primary color on a light grey track", async () => {
+  it("uses the brand red on a light grey track", async () => {
     await render(<AndroidTrainingProgressBar progress={0.5} />);
     const indicator = screen.getByTestId("native-progress");
-    expect(indicator.props.color).toBe(theme.colors.primary);
+    expect(indicator.props.color).toBe(theme.colors.brandContainer);
     expect(indicator.props.trackColor).toBe(theme.colors.outlineVariant);
   });
 

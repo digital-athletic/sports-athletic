@@ -676,6 +676,12 @@
       "message": "The app could not open the link. Check that your device has a browser and try again.",
       "mailMessage": "The app could not open an email app. Write to us at {{email}}."
     },
+    "appearance": {
+      "label": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
     "myProfile": "My Profile",
     "mySport": "My Sport",
     "myEquipment": "My Equipment",
@@ -690,9 +696,8 @@
     "survey": "Survey",
     "agb": "Terms and Conditions",
     "privacy": "Privacy",
-    "notificationsSettings": "Notification Settings",
+    "appSettings": "App settings",
     "notifications": {
-      "settings": "Notification settings",
       "settingsTitle": "Turn on notifications",
       "settingsText": "I want to receive notifications as reminders to Workout on my selected training days.",
       "systemSettingsTitle": "Notifications currently not allowed",

@@ -24,7 +24,7 @@ export const ProfileSidebarContext = createContext<ProfileSidebarState | null>(
 
 // Icon color per circle background, so the icon stays readable in both schemes.
 const ICON_COLORS = {
-  primary: "onPrimary",
+  brandContainer: "onBrandContainer",
   onSurfaceVariant: "surface",
 } as const satisfies Record<string, ThemeColor>;
 

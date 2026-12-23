@@ -42,7 +42,12 @@ export const AddTileCard: FC<AddTileCardProps> = ({
       accessibilityLabel={label}
       testID={testID}
     >
-      <AppIcon icon={IconPlus} size={40} color={colors.primary} decorative />
+      <AppIcon
+        icon={IconPlus}
+        size={40}
+        color={colors.brandContainer}
+        decorative
+      />
       <Text variant="body" fontSize={15} fontWeight="700" textAlign="center">
         {label}
       </Text>

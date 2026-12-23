@@ -102,7 +102,7 @@ const ChartCard: FC<{
       <Box flexDirection="row" flexWrap="wrap" gap="xs">
         <LegendPill
           label={t("more.performanceTests.legendValues")}
-          color={colors.primary}
+          color={colors.brandContainer}
         />
         {bands.length > 0 && (
           <LegendPill

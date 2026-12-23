@@ -34,7 +34,7 @@ export const IntroVideoLinks: FC = () => {
           title={link.title}
           externalUrl={link.url}
           icon={IconPlayerPlay}
-          iconBackground="primary"
+          iconBackground="brandContainer"
           isLast={index === links.length - 1}
         />
       ))}

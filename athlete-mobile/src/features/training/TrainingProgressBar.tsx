@@ -19,7 +19,7 @@ export const TrainingProgressBar: FC<TrainingProgressBarProps> = ({
       <Box
         testID="training-progress-bar-fill"
         height="100%"
-        backgroundColor="primary"
+        backgroundColor="brandContainer"
         width={`${clampProgress(progress) * 100}%`}
       />
     </Box>

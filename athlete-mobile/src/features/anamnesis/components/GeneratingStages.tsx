@@ -21,13 +21,13 @@ const StageMark: FC<{ done: boolean; active: boolean }> = ({
   const { colors } = useTheme();
 
   if (active) {
-    return <ActivityIndicator size="small" color={colors.primary} />;
+    return <ActivityIndicator size="small" color={colors.brandContainer} />;
   }
   return (
     <AppIcon
       icon={done ? IconCircleCheckFilled : IconCircle}
       size={24}
-      color={done ? colors.primary : colors.outline}
+      color={done ? colors.brandContainer : colors.outline}
       decorative
     />
   );

@@ -52,11 +52,16 @@ const SelectedBadge: FC = () => {
       width={28}
       height={28}
       borderRadius="round"
-      backgroundColor="primary"
+      backgroundColor="brandContainer"
       alignItems="center"
       justifyContent="center"
     >
-      <AppIcon icon={IconCheck} size={18} color={colors.onPrimary} decorative />
+      <AppIcon
+        icon={IconCheck}
+        size={18}
+        color={colors.onBrandContainer}
+        decorative
+      />
     </Box>
   );
 };
@@ -85,7 +90,9 @@ export const SportTile: FC<SportTileProps> = ({
         tileWidth !== null && {
           minHeight: Math.round(tileWidth / ASPECT_RATIO),
         },
-        { borderColor: isSelected ? colors.primary : colors.transparent },
+        {
+          borderColor: isSelected ? colors.brandContainer : colors.transparent,
+        },
       ]}
       accessibilityLabel={sportName}
       accessibilityRole="button"

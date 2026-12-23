@@ -55,7 +55,7 @@ export const TrainingFooter: FC<Props> = ({
             <AppIcon
               icon={IconPlayerTrackNextFilled}
               size={24}
-              color={colors.primary}
+              color={colors.brandContainer}
               decorative
             />
           </TouchableBox>

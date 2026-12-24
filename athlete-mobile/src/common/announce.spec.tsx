@@ -1,6 +1,6 @@
 import { renderHook } from "@testing-library/react-native";
 import { AccessibilityInfo, Platform } from "react-native";
-import { announce, useAnnounce } from "./announce";
+import { announce, announceRemoval, useAnnounce } from "./announce";
 
 describe("announce: spoken status messages", () => {
   const originalOS = Platform.OS;
@@ -45,5 +45,33 @@ describe("announce: spoken status messages", () => {
     await rerender({ message: "Fehler" });
     await rerender({ message: null });
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("announceRemoval: spoken when an element disappears", () => {
+  let speak: jest.SpyInstance;
+
+  beforeEach(() => {
+    speak = jest
+      .spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions")
+      .mockReset();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it.each(["ios", "android"] as const)("speaks on %s", (os) => {
+    jest.replaceProperty(Platform, "OS", os);
+    announceRemoval("Nacken abgewählt");
+    expect(speak).toHaveBeenCalledWith("Nacken abgewählt", {
+      priority: "high",
+    });
+  });
+
+  it("does nothing on web, which has no such API", () => {
+    jest.replaceProperty(Platform, "OS", "web");
+    announceRemoval("Nacken abgewählt");
+    expect(speak).not.toHaveBeenCalled();
   });
 });

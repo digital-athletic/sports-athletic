@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@/utils/testUtils";
 import { type ComponentProps } from "react";
 import { BodySilhouette } from "./BodySilhouette";
 import { BACK_REGION_IDS, FRONT_REGION_IDS } from "./regionMapping";
+import { SILHOUETTES } from "./silhouetteData";
 import {
   distinctFills,
   regionPathHosts,
@@ -29,10 +30,7 @@ type BaseOverrides = Partial<
 type HandlerOverrides =
   | {
       onRegionPress: (region: SilhouetteRegionId) => void;
-      getRegionLabel: (
-        region: SilhouetteRegionId,
-        highlighted: boolean,
-      ) => string;
+      getRegionLabel: (region: SilhouetteRegionId) => string;
     }
   | { onRegionPress?: never; getRegionLabel?: never };
 
@@ -123,14 +121,34 @@ describe("BodySilhouette: accessibility surface", () => {
     expect(unlabelled).toEqual([]);
   });
 
-  it("calls back with the id of the pressed region", async () => {
+  it("calls back with the id of the touched shape", async () => {
     const onRegionPress = jest.fn();
     await renderSilhouette({ onRegionPress, getRegionLabel: identityLabel });
 
-    await fireEvent.press(screen.getByLabelText("CHEST"));
+    await fireEvent.press(screen.getByTestId("body-region-CHEST"));
 
-    expect(onRegionPress).toHaveBeenCalledTimes(1);
-    expect(onRegionPress).toHaveBeenCalledWith("CHEST");
+    expect(onRegionPress.mock.calls).toEqual([["CHEST"]]);
+  });
+
+  it.each([
+    ["VoiceOver", "accessibilityTap"],
+    ["TalkBack", "click"],
+  ])("calls back once when %s activates a region", async (_, event) => {
+    const onRegionPress = jest.fn();
+    await renderSilhouette({ onRegionPress, getRegionLabel: identityLabel });
+
+    await fireEvent(screen.getByRole("checkbox", { name: "CHEST" }), event);
+
+    expect(onRegionPress.mock.calls).toEqual([["CHEST"]]);
+  });
+
+  it("lets touches through the screen reader targets", async () => {
+    const onRegionPress = jest.fn();
+    await renderSilhouette({ onRegionPress, getRegionLabel: identityLabel });
+
+    await fireEvent.press(screen.getByRole("checkbox", { name: "CHEST" }));
+
+    expect(onRegionPress).not.toHaveBeenCalled();
   });
 });
 
@@ -207,6 +225,28 @@ describe("BodySilhouette: asset coverage", () => {
           }).length === 0,
       );
       expect(missing).toEqual([]);
+    },
+  );
+
+  it.each(combos)(
+    "fits the region bounds to the paths of the %s %s asset",
+    (gender, side) => {
+      const outside = SILHOUETTES[gender][side].regions.filter(
+        ({ bounds: [left, top, width, height], paths }) =>
+          paths.some((d) => {
+            const [x, y] = d
+              .slice(1)
+              .split(/[,a-z]/i)
+              .map(Number);
+            return (
+              x < left - 1 ||
+              x > left + width + 1 ||
+              y < top - 1 ||
+              y > top + height + 1
+            );
+          }),
+      );
+      expect(outside).toEqual([]);
     },
   );
 });

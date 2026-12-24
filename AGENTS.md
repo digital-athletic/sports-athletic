@@ -53,6 +53,15 @@ cd trainer-web && pnpm dev
 - **`// @ts-expect-error` is only permitted when suppressing a known incompatibility in a third-party library** where the types are wrong and no workaround exists. It must always be accompanied by a comment explaining exactly why it is needed and why fixing it properly is not possible.
 - All new code must use strict TypeScript types. Avoid `any` — use `unknown` and narrow safely, or introduce a proper type.
 
+## Pull Requests
+
+Create and update pull requests with your PR skill if you have one. Then check that the PR has the label of each app it changes. CI skips the end-to-end tests of an app without its label.
+
+| Changed folder | Label |
+|----------------|-------|
+| `athlete-mobile/` | `app-athlete-mobile` |
+| `trainer-web/` | `web-trainer-dashboard` |
+
 ## Dependency Security (`pnpm audit`)
 
 When `pnpm audit` reports vulnerabilities, fix them in this order:

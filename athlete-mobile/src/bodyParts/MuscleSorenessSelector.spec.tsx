@@ -9,7 +9,7 @@ import {
   UNSELECTED_FILL,
 } from "./silhouette/svgTestUtils";
 import { type MuscleType } from "./types";
-import { Dimensions } from "react-native";
+import { AccessibilityInfo, Dimensions } from "react-native";
 
 const portrait = { width: 750, height: 1334, scale: 2, fontScale: 1 };
 const largeText = { ...portrait, fontScale: 2 };
@@ -29,7 +29,9 @@ describe("MuscleSorenessSelector: region selection", () => {
   it("emits the lateralized tag when a region is tapped", async () => {
     const onChange = jest.fn();
     await render(<MuscleSorenessSelector tags={[]} onChange={onChange} />);
-    await fireEvent.press(screen.getByLabelText("left front thigh"));
+    await fireEvent.press(
+      screen.getByTestId("silhouette-front-region-QUADRICEPS_LEFT"),
+    );
     expect(onChange).toHaveBeenCalledWith(["QUADRICEPS_LEFT"]);
   });
 
@@ -38,15 +40,18 @@ describe("MuscleSorenessSelector: region selection", () => {
     await render(
       <MuscleSorenessSelector tags={["QUADRICEPS_LEFT"]} onChange={onChange} />,
     );
-    await fireEvent.press(screen.getByLabelText("left front thigh, selected"));
+    await fireEvent.press(
+      screen.getByTestId("silhouette-front-region-QUADRICEPS_LEFT"),
+    );
     expect(onChange).toHaveBeenCalledWith([]);
   });
 
-  it("exposes the selected state in the native accessible name", async () => {
+  it("exposes the selected state to screen readers", async () => {
     await render(<MuscleSorenessSelector tags={["QUADRICEPS_LEFT"]} />);
-    expect(screen.getByLabelText("left front thigh, selected")).toBeTruthy();
-    expect(screen.getByLabelText("right front thigh")).toBeTruthy();
-    expect(screen.queryByLabelText("right front thigh, selected")).toBeNull();
+    const checked = screen
+      .getAllByRole("checkbox", { checked: true })
+      .map((button) => button.props.accessibilityLabel);
+    expect(checked).toEqual(["left front thigh"]);
   });
 
   it("highlights only the tapped side, not its lateral counterpart", async () => {
@@ -64,8 +69,7 @@ describe("MuscleSorenessSelector: region selection", () => {
     await render(
       <MuscleSorenessSelector tags={["SPINE"]} onChange={onChange} />,
     );
-    const front = within(screen.getByTestId("muscle-silhouette-front"));
-    await fireEvent.press(front.getByLabelText("neck"));
+    await fireEvent.press(screen.getByTestId("silhouette-front-region-NECK"));
     expect(onChange).toHaveBeenCalledWith(["SPINE", "NECK"]);
   });
 });
@@ -84,7 +88,9 @@ describe("MuscleSorenessSelector: front and back views", () => {
   it("emits orientation precise shoulder tags per view", async () => {
     const onChange = jest.fn();
     await render(<MuscleSorenessSelector tags={[]} onChange={onChange} />);
-    await fireEvent.press(screen.getByLabelText("left front shoulder"));
+    await fireEvent.press(
+      screen.getByTestId("silhouette-front-region-SHOULDER_LEFT"),
+    );
     expect(onChange).toHaveBeenLastCalledWith(["SHOULDER_FRONT_LEFT"]);
   });
 
@@ -121,6 +127,19 @@ describe("MuscleSorenessSelector: chips summary", () => {
 
     await fireEvent.press(chips.getByLabelText("neck"));
     expect(onChange).toHaveBeenCalledWith(["GLUTES_LEFT"]);
+  });
+
+  it("tells screen readers which muscle a chip press deselected", async () => {
+    const speak = jest
+      .spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions")
+      .mockImplementation(() => {});
+    await render(<MuscleSorenessSelector tags={["NECK"]} />);
+
+    const chips = within(screen.getByTestId("selected-muscles"));
+    await fireEvent.press(chips.getByLabelText("neck"));
+
+    expect(speak).toHaveBeenCalledWith("neck deselected", { priority: "high" });
+    speak.mockRestore();
   });
 });
 

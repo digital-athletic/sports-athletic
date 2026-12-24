@@ -12,7 +12,7 @@
     },
     "back": "Zurück",
     "bodyParts": {
-      "selected": "ausgewählt",
+      "deselected": "{{muscle}} abgewählt",
       "selectHurtingParts": "Wähle die Bereiche, die dir weh tun",
       "side": "Körperseite",
       "front": "Vorne",

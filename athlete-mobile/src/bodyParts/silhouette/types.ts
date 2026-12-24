@@ -42,6 +42,8 @@ export type SilhouetteGender = "MALE" | "FEMALE";
 
 export type SilhouetteRegion = {
   id: SilhouetteRegionId;
+  /** Box around the paths in viewBox units: left, top, width, height. */
+  bounds: [number, number, number, number];
   paths: string[];
 };
 

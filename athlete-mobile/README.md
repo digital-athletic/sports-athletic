@@ -34,7 +34,7 @@ For more control of individual tool versions or if you prefer developing without
 
 - [Node.js](https://nodejs.org/en/download) - v24.22.1. v22 is the technical minimum, 24.22.1 is what CI runs.
 - [pnpm](https://pnpm.io/installation) - for managing third-party node modules
-- [watchman](https://facebook.github.io/watchman/docs/install) - file watcher to support development server hot reloads
+- [watchman](https://facebook.github.io/watchman/docs/install) (optional) - file watcher. Expo turns it off by default. To use it, set `config.resolver.useWatchman = true` in `metro.config.js`.
 
 **Steps:**
 

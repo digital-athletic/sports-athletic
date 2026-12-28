@@ -18,12 +18,23 @@ To run the full application locally, you need to start all three services.
 
 **Prerequisites:**
 
-- [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) - on macOS via Homebrew:
+- [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) v3+ - on macOS via Homebrew:
   ```bash
   brew install supabase/tap/supabase
   ```
 
   On Linux, use the packages from the [releases page](https://github.com/supabase/cli/releases). See the [Supabase README](supabase/README.md) for details.
+- [Docker](https://www.docker.com/get-started). On Linux, Docker must run without `sudo`. If you get a `permission denied` error on `/var/run/docker.sock`, run:
+  ```bash
+  sudo usermod -aG docker $USER && newgrp docker
+  ```
+
+  `newgrp` applies to the current shell only. Log out and back in for all others. Members of the `docker` group have [root-level access](https://docs.docker.com/engine/install/linux-postinstall/) to the machine.
+
+**CLI v3 changes:**
+
+- If `supabase start` says `[inbucket] ... is no longer supported`, rename `[inbucket]` to `[local_smtp]` in `supabase/config.toml`. If your scripts use `INBUCKET_URL`, change it to `MAILPIT_URL`.
+- Database commands (`db push`, `db pull`, `gen types`, etc.) target the local stack by default. Add `--remote` to target the linked hosted project.
 
 **Start the backend:**
 
@@ -54,7 +65,7 @@ supabase stop --no-backup
 
 - [Node.js](https://nodejs.org/) v24.22.1. v22 is the technical minimum, 24.22.1 is what CI runs.
 - [pnpm](https://pnpm.io/installation)
-- [watchman](https://facebook.github.io/watchman/docs/install)
+- [watchman](https://facebook.github.io/watchman/docs/install) (optional). Expo turns it off by default. To use it, set `config.resolver.useWatchman = true` in `athlete-mobile/metro.config.js`.
 
 **Start the app:**
 
@@ -102,6 +113,8 @@ pnpm run start:docker
 open -a Simulator
 # From terminal:
 xcrun simctl openurl booted "exp://127.0.0.1:8081"
+# If Metro runs in a VM, use the IP address of the VM instead:
+xcrun simctl openurl booted "exp://<vm-ip>:8081"
 # See container for choice how to proceed with code signing (login to expo vs. anonymous use)
 ```
 

@@ -1,5 +1,6 @@
 /**
- * The manifest records, per exercise, which Zenodo record holds its files.
+ * The manifest records, per exercise and per tutorial, which Zenodo record
+ * holds its files.
  * It is the mirror's memory: the script saves it right after creating a
  * Zenodo draft record and after publishing it, so an interrupted run
  * resumes where it stopped instead of creating duplicates.
@@ -31,6 +32,11 @@ export type Manifest = {
   /** Zenodo instance the Zenodo records live on, e.g. https://zenodo.org. */
   zenodoUrl: string;
   exercises: Record<string, ManifestEntry>;
+  /**
+   * Keyed by the tutorial's file stem. A tutorial whose files an exercise
+   * already has points to that exercise's Zenodo record.
+   */
+  tutorials: Record<string, ManifestEntry>;
 };
 
 /** One manifest per Zenodo instance, named after its host. */
@@ -38,27 +44,39 @@ export const manifestPath = (dir: string, zenodoHost: string): string =>
   `${dir}/manifest.${zenodoHost}.json`;
 
 export function loadManifest(path: string, zenodoUrl: string): Manifest {
-  if (!existsSync(path)) return { zenodoUrl, exercises: {} };
-  const manifest = JSON.parse(readFileSync(path, "utf8")) as Manifest;
+  if (!existsSync(path)) return { zenodoUrl, exercises: {}, tutorials: {} };
+  const manifest = JSON.parse(readFileSync(path, "utf8")) as Partial<Manifest>;
   if (manifest.zenodoUrl !== zenodoUrl) {
     throw new Error(
       `${path} belongs to ${manifest.zenodoUrl}, not ${zenodoUrl}`,
     );
   }
-  return manifest;
+  return {
+    zenodoUrl,
+    exercises: manifest.exercises ?? {},
+    tutorials: manifest.tutorials ?? {},
+  };
 }
 
-/** Writes atomically, exercises sorted by numeric id for stable diffs. */
+/**
+ * Writes atomically, exercises sorted by numeric id and tutorials by stem
+ * for stable diffs.
+ */
 export function saveManifest(path: string, manifest: Manifest): void {
   const exercises = Object.fromEntries(
     Object.entries(manifest.exercises).sort(
       ([a], [b]) => Number(a) - Number(b),
     ),
   );
+  const tutorials = Object.fromEntries(
+    Object.entries(manifest.tutorials).sort(([a], [b]) =>
+      a.localeCompare(b, "en"),
+    ),
+  );
   const tmp = `${path}.tmp`;
   writeFileSync(
     tmp,
-    `${JSON.stringify({ ...manifest, exercises }, null, 2)}\n`,
+    `${JSON.stringify({ zenodoUrl: manifest.zenodoUrl, exercises, tutorials }, null, 2)}\n`,
   );
   renameSync(tmp, path);
 }

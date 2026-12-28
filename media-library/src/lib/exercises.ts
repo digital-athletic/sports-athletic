@@ -59,7 +59,7 @@ export function parseExercises(raw: unknown): Exercise[] {
   return exercises.sort((a, b) => Number(a.id) - Number(b.id));
 }
 
-const escapeHtml = (text: string): string =>
+export const escapeHtml = (text: string): string =>
   text
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")

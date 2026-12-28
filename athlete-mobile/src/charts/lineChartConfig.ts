@@ -4,10 +4,18 @@ import { type Theme } from "@/theme/theme";
 export const LINE_CHART_SIZING = {
   /** Default chart height */
   chartHeight: 200,
-  /** Y-axis label width */
-  yAxisLabelWidth: 40,
+  /** Smallest chart height when the chart fills the height its parent offers */
+  minFillHeight: 140,
+  /** Gap between the y axis labels and the axis */
+  yAxisLabelGap: 6,
+  /** Smallest distance between two y axis labels */
+  minSectionHeight: 20,
   /** Y-axis offset from left edge (initial spacing for first data point) */
   yAxisOffset: 5,
+  /** Room above the plot for the top y axis label */
+  yAxisExtraHeight: 10,
+  /** Room below the plot for the x axis labels, added to the library's own band */
+  labelsExtraHeight: 30,
 } as const;
 
 /** Chart data configuration */
@@ -16,8 +24,8 @@ export const LINE_CHART_DATA = {
   defaultMaxValue: 120,
   /** Padding added above highest value (percentage) */
   maxValuePadding: 1.1,
-  /** Step size for Y-axis labels */
-  stepValue: 20,
+  /** Step sizes for Y-axis labels, the chart takes the smallest that fits its height */
+  stepValues: [20, 50, 100, 200, 500, 1000],
 } as const;
 
 /** Chart colors for the active theme */

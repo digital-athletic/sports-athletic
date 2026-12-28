@@ -3,6 +3,7 @@ import type { ScaleType } from "@/features/statistics/models/WorkoutsData";
 import { Box } from "@/theme/Box";
 import { Button } from "@/theme/Button";
 import { Text } from "@/theme/Text";
+import { useTheme } from "@/theme/theme";
 import { useRouter } from "expo-router";
 import { type FC } from "react";
 import { useTranslation } from "react-i18next";
@@ -24,6 +25,7 @@ interface PowerTestProps {
 const StrengthTestButtons: FC = () => {
   const { t } = useTranslation();
   const { startTest, enterResults } = useStrengthTestActions();
+  const rounded = { borderRadius: useTheme().borderRadii.xl };
 
   return (
     <Box flexDirection="row" gap="s">
@@ -31,6 +33,7 @@ const StrengthTestButtons: FC = () => {
         <Button
           variant="secondary"
           onPress={startTest}
+          style={rounded}
           testID="power-test-start-button"
         >
           {t("statistics.powerTest.startTest")}
@@ -40,6 +43,7 @@ const StrengthTestButtons: FC = () => {
         <Button
           variant="secondary"
           onPress={enterResults}
+          style={rounded}
           testID="power-test-manual-input-button"
         >
           {t("statistics.powerTest.enterResults")}
@@ -53,11 +57,13 @@ const StrengthTestButtons: FC = () => {
 const PerformanceTestsLink: FC = () => {
   const { t } = useTranslation();
   const router = useRouter();
+  const { borderRadii } = useTheme();
 
   return (
     <Button
       variant="secondary"
       onPress={() => router.push("/(tabs)/statistics/performance-tests")}
+      style={{ borderRadius: borderRadii.xl }}
       testID="power-test-performance-tests-link"
     >
       {t("statistics.powerTest.showPerformanceTests")}
@@ -66,15 +72,14 @@ const PerformanceTestsLink: FC = () => {
 };
 
 /** Power test view, top part: the chart, then "Show performance tests" with the strength test actions. */
-export const PowerTestOverview: FC<PowerTestProps> = ({
-  isSuccessScreen = false,
-  scale,
-}) => {
+export const PowerTestOverview: FC<
+  PowerTestProps & { fillHeight?: boolean }
+> = ({ isSuccessScreen = false, scale, fillHeight }) => {
   const offersStrengthTest = useOffersStrengthTest();
 
   return (
-    <Box gap="m">
-      <PowerTestChartCard scale={scale} />
+    <Box flexGrow={1} gap="m">
+      <PowerTestChartCard scale={scale} fillHeight={fillHeight} />
       {!isSuccessScreen && (
         <Box gap="s">
           {featureFlags.performanceTestsEnabled && <PerformanceTestsLink />}

@@ -37,7 +37,16 @@ export type Deposition = {
   submitted: boolean;
   links: { bucket?: string; html?: string; record_html?: string };
   files?: { filename: string; checksum: string }[];
+  metadata?: { keywords?: string[] };
 };
+
+/**
+ * A draft in the records API. Only `metadata.subjects` (the keywords) is
+ * read; everything else is sent back as Zenodo returned it.
+ */
+type RecordDraft = {
+  metadata: { subjects?: { subject: string }[] } & Record<string, unknown>;
+} & Record<string, unknown>;
 
 export type DepositionMetadata = {
   upload_type: "video";
@@ -59,6 +68,9 @@ const isLive = (request: CommunityRequest): boolean =>
 
 export type ZenodoClient = ReturnType<typeof createZenodoClient>;
 
+/** JSON format of the records API (InvenioRDM), with keywords as `subjects`. */
+export const RECORD_MEDIA_TYPE = "application/vnd.inveniordm.v1+json";
+
 /** Zenodo reports checksums either as `md5:<hex>` or as plain hex. */
 export const normalizeChecksum = (checksum: string): string =>
   checksum.replace(/^md5:/, "");
@@ -74,6 +86,26 @@ export function createZenodoClient(http: HttpClient, apiUrl: string) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       }),
+    });
+  /**
+   * A request to the records API in its own JSON format. Without this
+   * Accept header, Zenodo answers in the deposit API's format, and a PUT
+   * of that format fails with 500.
+   */
+  const sendRecord = <T>(
+    method: string,
+    url: string,
+    body?: unknown,
+    retryServerErrors?: boolean,
+  ) =>
+    http.json<T>(url, {
+      method,
+      headers: {
+        Accept: RECORD_MEDIA_TYPE,
+        ...(body !== undefined && { "Content-Type": "application/json" }),
+      },
+      ...(body !== undefined && { body: JSON.stringify(body) }),
+      ...(retryServerErrors !== undefined && { retryServerErrors }),
     });
   const message = (content: string) => ({
     payload: { content, format: "html" },
@@ -110,6 +142,28 @@ export function createZenodoClient(http: HttpClient, apiUrl: string) {
     );
   }
 
+  /**
+   * The edit draft of a published Zenodo record, created if none is open.
+   * Zenodo answers the create request with 500 when an edit draft exists
+   * already, and sometimes even when it created one, so the open draft is
+   * read first and read again after a server error.
+   */
+  async function editDraft(id: number): Promise<RecordDraft> {
+    const url = `${records}/${id}/draft`;
+    const read = () => sendRecord<RecordDraft>("GET", url, undefined, false);
+    try {
+      return await read();
+    } catch (error: unknown) {
+      if (!(error instanceof HttpError) || error.status !== 404) throw error;
+    }
+    try {
+      return await sendRecord<RecordDraft>("POST", url);
+    } catch (error: unknown) {
+      if (!(error instanceof HttpError) || error.status < 500) throw error;
+      return read();
+    }
+  }
+
   return {
     get,
 
@@ -129,6 +183,26 @@ export function createZenodoClient(http: HttpClient, apiUrl: string) {
         // Safe to send twice: the upload replaces a file of the same name.
         retryServerErrors: true,
       });
+    },
+
+    /**
+     * Adds a keyword to a published Zenodo record that lacks it, and returns
+     * whether it did. Edits the metadata only: Zenodo keeps the version, the
+     * DOI and the files.
+     */
+    async addKeyword(id: number, keyword: string): Promise<boolean> {
+      if ((await get(id)).metadata?.keywords?.includes(keyword)) return false;
+      const draft = await editDraft(id);
+      const subjects = draft.metadata.subjects ?? [];
+      if (!subjects.some((s) => s.subject === keyword)) {
+        subjects.push({ subject: keyword });
+      }
+      await sendRecord("PUT", `${records}/${id}/draft`, {
+        ...draft,
+        metadata: { ...draft.metadata, subjects },
+      });
+      await sendRecord("POST", `${records}/${id}/draft/actions/publish`);
+      return true;
     },
 
     /** UUID of the Zenodo community with a slug such as `sports-athletic`. */

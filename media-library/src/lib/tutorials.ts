@@ -17,6 +17,13 @@ export const TUTORIAL_VIDEO_BUCKET = "tutorial_videos";
 export const TUTORIAL_PICTURE_BUCKET = "tutorial_pictures";
 
 /**
+ * Keyword of every Zenodo record that holds a tutorial, including the
+ * exercise records that tutorials link to, so it lists all tutorials in
+ * the Zenodo community.
+ */
+export const TUTORIAL_KEYWORD = "tutorial video";
+
+/**
  * Which exercise's Zenodo record holds each tutorial's files, keyed by the
  * tutorial's file stem; null means the tutorial gets its own Zenodo record.
  * Several exercises share files (Kniebeuge also matches exercises 25 and
@@ -182,6 +189,6 @@ export function buildTutorialMetadata(
     access_right: "open",
     license: config.license,
     language: config.language,
-    keywords: ["Sports Athletic", "tutorial video"],
+    keywords: ["Sports Athletic", TUTORIAL_KEYWORD],
   };
 }

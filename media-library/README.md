@@ -183,6 +183,12 @@ table names the technique or info exercise.
 | Own Zenodo record (`null` in the table) | Published like an exercise, with the German title and the keyword `tutorial video`                                                                     |
 | Already in the manifest                | Nothing                                                                                                                                                  |
 
+A linked tutorial's exercise record also gets the keyword `tutorial video`
+next to `exercise video`, so the keyword lists all tutorials in the Zenodo
+community. This edits the metadata only: Zenodo keeps the version, the DOI
+and the files. Every run checks the keyword on all linked tutorials and
+adds it where it is missing.
+
 The run handles tutorials after the exercises. It checks every linked
 tutorial before it records any of them: if one file differs from the
 exercise's, or the exercise is not published on Zenodo, the run stops

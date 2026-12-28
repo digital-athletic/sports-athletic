@@ -3,7 +3,8 @@
  * public Supabase buckets to Zenodo, one Zenodo record per exercise, and
  * tracks the Zenodo records in media-library/manifest.<zenodo host>.json.
  * Tutorials whose files an exercise already has point to that exercise's
- * Zenodo record (see TUTORIAL_RECORDS); the others get their own. A
+ * Zenodo record (see TUTORIAL_RECORDS), which gets the keyword "tutorial
+ * video"; the others get their own. A
  * one-time copy: entries already published on Zenodo are skipped. Safe to
  * stop and rerun at any time.
  *
@@ -64,6 +65,7 @@ import {
   checkTutorialRecords,
   linkToExercise,
   parseTutorials,
+  TUTORIAL_KEYWORD,
   TUTORIAL_PICTURE_BUCKET,
   TUTORIAL_RECORDS,
   TUTORIAL_VIDEO_BUCKET,
@@ -331,6 +333,32 @@ async function linkTutorials(
   if (entries.length) save();
 }
 
+/**
+ * Adds the tutorial keyword to the exercise records that linked tutorials
+ * point to. Checks every linked tutorial in the manifest, not only those
+ * linked in this run, so a rerun finishes an interrupted run. Returns how
+ * many Zenodo records got the keyword.
+ */
+async function tagExerciseRecords(
+  zenodo: ZenodoClient,
+  manifest: Manifest,
+  linked: Tutorial[],
+): Promise<number> {
+  let tagged = 0;
+  for (const tutorial of linked) {
+    const entry = manifest.tutorials[tutorial.stem];
+    if (entry?.state !== "published") continue;
+    if (await zenodo.addKeyword(entry.depositionId, TUTORIAL_KEYWORD)) {
+      tagged++;
+      console.log(
+        `tutorial ${tutorial.stem}: added the keyword "${TUTORIAL_KEYWORD}" ` +
+          `to Zenodo record ${entry.depositionId} (exercise ${exerciseOf(tutorial)})`,
+      );
+    }
+  }
+  return tagged;
+}
+
 /** The exercise whose Zenodo record holds a linked tutorial's files. */
 function exerciseOf(tutorial: Tutorial): string {
   const exerciseId = TUTORIAL_RECORDS[tutorial.stem];
@@ -421,6 +449,10 @@ async function dryRun(
     () => {},
     "files match, would link",
   );
+  console.log(
+    `the real run adds the keyword "${TUTORIAL_KEYWORD}" to the Zenodo ` +
+      "record of each linked tutorial that lacks it",
+  );
   printSummary("would publish", toPublish, pending.linked.length, skipped);
 }
 
@@ -471,6 +503,9 @@ async function main(): Promise<void> {
   const pendingTutorials = tutorials.filter(
     (tutorial) => manifest.tutorials[tutorial.stem]?.state !== "published",
   );
+  const linkedTutorials = tutorials.filter(
+    (tutorial) => TUTORIAL_RECORDS[tutorial.stem] !== null,
+  );
   const pending: Pending = {
     exercises: exercises.filter(
       (exercise) => manifest.exercises[exercise.id]?.state !== "published",
@@ -507,12 +542,6 @@ async function main(): Promise<void> {
   const save = () => saveManifest(path, manifest);
   const download = (bucket: string, name: string, dir: string) =>
     downloadFile(downloadHttp, supabaseUrl, bucket, name, dir);
-  if (target === 0) {
-    await linkTutorials(manifest, pending.linked, download, save);
-    printSummary("published", 0, pending.linked.length, []);
-    return;
-  }
-
   const zenodo = createZenodoClient(
     createHttpClient({
       minIntervalMs: ZENODO_MIN_INTERVAL_MS,
@@ -533,6 +562,7 @@ async function main(): Promise<void> {
   const skipped: string[] = [];
   let published = 0;
   let linked = 0;
+  let tagged = 0;
   const runJobs = async (
     jobs: { label: string; job: RecordJob }[],
   ): Promise<void> => {
@@ -565,6 +595,7 @@ async function main(): Promise<void> {
     );
     await linkTutorials(manifest, pending.linked, download, save);
     linked = pending.linked.length;
+    tagged = await tagExerciseRecords(zenodo, manifest, linkedTutorials);
     await runJobs(
       pending.own.map((tutorial) => ({
         label: `tutorial ${tutorial.stem}`,
@@ -573,6 +604,9 @@ async function main(): Promise<void> {
     );
   } finally {
     printSummary("published", published, linked, skipped);
+    console.log(
+      `added the keyword "${TUTORIAL_KEYWORD}" to ${tagged} exercise records`,
+    );
   }
 }
 

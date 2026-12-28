@@ -6,6 +6,8 @@ export type Call = {
   method: string;
   /** Header names in lower case. */
   headers: Record<string, string>;
+  /** The request body, if it was a string such as JSON. */
+  body?: string;
 };
 
 export function stubFetch(): {
@@ -24,6 +26,7 @@ export function stubFetch(): {
         url: String(input),
         method: init?.method ?? "GET",
         headers: Object.fromEntries(new Headers(init?.headers)),
+        body: typeof init?.body === "string" ? init.body : undefined,
       });
       const next = queue.shift();
       if (!next) throw new Error(`Unexpected request to ${String(input)}`);

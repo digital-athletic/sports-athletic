@@ -27801,5 +27801,357 @@
         }
       ]
     }
+  },
+  "tutorials": {
+    "Bankdruecken": {
+      "depositionId": 25282350,
+      "state": "published",
+      "conceptRecId": "25282349",
+      "doi": "10.5281/zenodo.25282350",
+      "conceptDoi": "10.5281/zenodo.25282349",
+      "recordUrl": "https://zenodo.org/record/25282350",
+      "publishedAt": "2026-12-16T09:54:11.362Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "Bankdruecken.mp4",
+          "size": 8082511,
+          "md5": "d6b7a3f6aa4184bb63721ae7f727f1ee",
+          "sha256": "14714a0eab6c46ce3b3241272e626c789cd162965d544b8d7b55deb64f7c125a"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "Bankdruecken.jpg",
+          "size": 278701,
+          "md5": "16b5fe9d9569125fd5e561c481f82ce0",
+          "sha256": "2d35988f03ee5556e8ee888a022afa4b17a6b24b36d0135817b9b8bbe12a06dd"
+        }
+      ]
+    },
+    "Beinachse": {
+      "depositionId": 25748361,
+      "state": "published",
+      "conceptRecId": "25748360",
+      "doi": "10.5281/zenodo.25748361",
+      "conceptDoi": "10.5281/zenodo.25748360",
+      "recordUrl": "https://zenodo.org/record/25748361",
+      "publishedAt": "2026-12-29T09:39:32.568Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "Beinachse.mp4",
+          "size": 11911785,
+          "md5": "bf9223d763244d8d2358e2ba890df16a",
+          "sha256": "534a22393c64bb83d12b84eed6dafda1913e63d6cd8349a3e989f2eb54d58aaa"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "Beinachse.jpg",
+          "size": 381483,
+          "md5": "54071230a921548c045dc4aec5b8e53c",
+          "sha256": "113d8393ed6679c85f4ffcde29cfb87f429e0ddeb7d2cc9054aa0109022425e2"
+        }
+      ]
+    },
+    "ErklaerungMaxKraft": {
+      "depositionId": 25428371,
+      "state": "published",
+      "conceptRecId": "25428370",
+      "doi": "10.5281/zenodo.25428371",
+      "conceptDoi": "10.5281/zenodo.25428370",
+      "recordUrl": "https://zenodo.org/record/25428371",
+      "publishedAt": "2026-12-19T20:10:23.517Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "ErklaerungMaxKraft.mp4",
+          "size": 7937035,
+          "md5": "0f94624c9dd28eeb2c0ac684c6c777c1",
+          "sha256": "8a3ab3129bea3d509739622942474ffc16b22c85200f5cfd9b59959064df5fd4"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "ErklaerungMaxKraft.jpg",
+          "size": 287024,
+          "md5": "7a58f99a833c9e87b483ed3f10d2fc1f",
+          "sha256": "33ab290c06be5825866cd93023c892373a9783d6dce8a6bf2b1e421d683693a9"
+        }
+      ]
+    },
+    "ErklaerungSA": {
+      "depositionId": 25428448,
+      "state": "published",
+      "conceptRecId": "25428447",
+      "doi": "10.5281/zenodo.25428448",
+      "conceptDoi": "10.5281/zenodo.25428447",
+      "recordUrl": "https://zenodo.org/record/25428448",
+      "publishedAt": "2026-12-19T20:12:39.929Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "ErklaerungSA.mp4",
+          "size": 9332776,
+          "md5": "d9718ff4b15ebd6707b9f24438ad0532",
+          "sha256": "2caa578f9c05b03fd632599cceec65e3670e2c88d150fb99d06002b95649a2da"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "ErklaerungSA.jpg",
+          "size": 297345,
+          "md5": "a61997ba9ab731bf60d240aef6efbae8",
+          "sha256": "7839b57f1027812915706b0c4561c814af2f80b0b84affdc0574cf3d243445ec"
+        }
+      ]
+    },
+    "ErklaerungSK": {
+      "depositionId": 25428389,
+      "state": "published",
+      "conceptRecId": "25428388",
+      "doi": "10.5281/zenodo.25428389",
+      "conceptDoi": "10.5281/zenodo.25428388",
+      "recordUrl": "https://zenodo.org/record/25428389",
+      "publishedAt": "2026-12-19T20:11:46.735Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "ErklaerungSK.mp4",
+          "size": 7439292,
+          "md5": "2c58470cda028fd56980c4b2a95a6403",
+          "sha256": "5d4b20bb21694d3b1fe3902ecc0ff566d242c1704cf7c34bd6dd6ae213c35890"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "ErklaerungSK.jpg",
+          "size": 201441,
+          "md5": "1e193bb50a9be7d13b7f02648f72827a",
+          "sha256": "dfd8b925a7b4b1f23b4508afd691c93d3fd8767ee9568b58ec4fe5294a337da3"
+        }
+      ]
+    },
+    "ErklaerungSWR2": {
+      "depositionId": 25428353,
+      "state": "published",
+      "conceptRecId": "25428352",
+      "doi": "10.5281/zenodo.25428353",
+      "conceptDoi": "10.5281/zenodo.25428352",
+      "recordUrl": "https://zenodo.org/record/25428353",
+      "publishedAt": "2026-12-19T20:09:42.427Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "ErklaerungSWR2.mp4",
+          "size": 7380944,
+          "md5": "917a3616efc46514db7c7f45214415f3",
+          "sha256": "f222759db894a1d937eb6e2d890759388683c16c831a31d247899031a84d0fdf"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "ErklaerungSWR2.jpg",
+          "size": 189130,
+          "md5": "ea3d1224dde6344e9f6845807c0ebb1f",
+          "sha256": "a23ed48b3aa242147a14b0b109daa0687dca37af6b514e242b97321a39f194a0"
+        }
+      ]
+    },
+    "KH-Anheben_liegen": {
+      "depositionId": 25282408,
+      "state": "published",
+      "conceptRecId": "25282407",
+      "doi": "10.5281/zenodo.25282408",
+      "conceptDoi": "10.5281/zenodo.25282407",
+      "recordUrl": "https://zenodo.org/record/25282408",
+      "publishedAt": "2026-12-16T09:55:02.677Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "KH-Anheben_liegen.mp4",
+          "size": 7138098,
+          "md5": "0cd241c8a464f71c6c1d2dc5c6a4fd29",
+          "sha256": "7af62f3696df381fdfae9579898ece6c3f1a48138cb23eb9557211a1d543cf37"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "KH-Anheben_liegen.jpg",
+          "size": 331161,
+          "md5": "bdc4e27b204b968d43bbdcb022713897",
+          "sha256": "cd7d060e29fe129353fa1e205f0c697e09bb43c73222c34e5d56fa0cef3901d9"
+        }
+      ]
+    },
+    "KH-Anheben_sitzen": {
+      "depositionId": 25282389,
+      "state": "published",
+      "conceptRecId": "25282388",
+      "doi": "10.5281/zenodo.25282389",
+      "conceptDoi": "10.5281/zenodo.25282388",
+      "recordUrl": "https://zenodo.org/record/25282389",
+      "publishedAt": "2026-12-16T09:54:48.769Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "KH-Anheben_sitzen.mp4",
+          "size": 6722933,
+          "md5": "91c38a37752dda732f9a2e789782e7ab",
+          "sha256": "1b5abb1989933b7db14c6519608da899665e8f9eddcfaf50a7bc180197732b3c"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "KH-Anheben_sitzen.jpg",
+          "size": 201439,
+          "md5": "14b926d5b1d7df0d6411c41c5d229a87",
+          "sha256": "a2bb1807647fe3eb3262c0563409c69bcda93c86b0f593ffeefad3d9dea7e4e4"
+        }
+      ]
+    },
+    "KH-Anheben_stehen": {
+      "depositionId": 25282418,
+      "state": "published",
+      "conceptRecId": "25282417",
+      "doi": "10.5281/zenodo.25282418",
+      "conceptDoi": "10.5281/zenodo.25282417",
+      "recordUrl": "https://zenodo.org/record/25282418",
+      "publishedAt": "2026-12-16T09:55:14.895Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "KH-Anheben_stehen.mp4",
+          "size": 6718408,
+          "md5": "dd12351b3f942ebcc18def9729d388b2",
+          "sha256": "0fb7a5f0a1d5f3b71df250dc48d5351f3a7f87e235007667cd274c098e986cc0"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "KH-Anheben_stehen.jpg",
+          "size": 313078,
+          "md5": "5ff8f56206c1ad2ff096e2d357ea8178",
+          "sha256": "f5d111d94d8748d083294ab638dcfe47567c0f54c30cc29e4ac7d476bc54bb3c"
+        }
+      ]
+    },
+    "Kniebeuge": {
+      "depositionId": 25223598,
+      "state": "published",
+      "conceptRecId": "25223597",
+      "doi": "10.5281/zenodo.25223598",
+      "conceptDoi": "10.5281/zenodo.25223597",
+      "recordUrl": "https://zenodo.org/record/25223598",
+      "publishedAt": "2026-12-15T05:31:16.547Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "Kniebeuge.mp4",
+          "size": 8134137,
+          "md5": "77a424c50f9b864664e26828566aac39",
+          "sha256": "37080e8ea894967eb6846aff56a3c5d05bf0eab495c5e8c6a5905c04681e0d37"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "Kniebeuge.jpg",
+          "size": 287024,
+          "md5": "7a58f99a833c9e87b483ed3f10d2fc1f",
+          "sha256": "33ab290c06be5825866cd93023c892373a9783d6dce8a6bf2b1e421d683693a9"
+        }
+      ]
+    },
+    "Kreuzheben": {
+      "depositionId": 25223595,
+      "state": "published",
+      "conceptRecId": "25223593",
+      "doi": "10.5281/zenodo.25223595",
+      "conceptDoi": "10.5281/zenodo.25223593",
+      "recordUrl": "https://zenodo.org/record/25223595",
+      "publishedAt": "2026-12-15T05:31:05.079Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "Kreuzheben.mp4",
+          "size": 7058463,
+          "md5": "dbf9d51ef48297cc30f4ad704aded3c2",
+          "sha256": "9a7f449eef843100aa3aaf3d73f1189e21dd1ab19e45589f09cb575510708485"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "Kreuzheben.jpg",
+          "size": 300290,
+          "md5": "842c06c2917897f97e358fb086fceb11",
+          "sha256": "c67693d4fed061b53fc2d775a841eec08de422195187d36f1f5d75b05b499949"
+        }
+      ]
+    },
+    "Liegestuetz": {
+      "depositionId": 25748186,
+      "state": "published",
+      "conceptRecId": "25748185",
+      "doi": "10.5281/zenodo.25748186",
+      "conceptDoi": "10.5281/zenodo.25748185",
+      "recordUrl": "https://zenodo.org/record/25748186",
+      "publishedAt": "2026-12-29T09:34:18.189Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "Liegestuetz.mp4",
+          "size": 6852055,
+          "md5": "a6bb07b44aafc5445d3834da00eaf4d2",
+          "sha256": "a1507173f8bc6c4ba473e8621230f4942eee37999337b73fe3d55a287b7ee319"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "Liegestuetz.jpg",
+          "size": 338714,
+          "md5": "f768cbca4a487e5e28ccb79c0d489aca",
+          "sha256": "8e7f2ffeaa89cbe44a6094997979018356901f42b4e20c3247a6959cb99d84ca"
+        }
+      ]
+    },
+    "Schulterfrontdruecken": {
+      "depositionId": 25282372,
+      "state": "published",
+      "conceptRecId": "25282371",
+      "doi": "10.5281/zenodo.25282372",
+      "conceptDoi": "10.5281/zenodo.25282371",
+      "recordUrl": "https://zenodo.org/record/25282372",
+      "publishedAt": "2026-12-16T09:54:35.239Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "Schulterfrontdruecken.mp4",
+          "size": 6606125,
+          "md5": "13f5fad8265df0e1144556ca79da43c3",
+          "sha256": "ede0be92475de2e285a3b2f369a969b8581b44b825e964ac757a383bec8e8a69"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "Schulterfrontdruecken.jpg",
+          "size": 277050,
+          "md5": "212f25a3acb96030797d510489d297d5",
+          "sha256": "4dd82455036cb3bdb9cf8a5e5d69ee61b157acf9dc33b34dd68a797464d04f04"
+        }
+      ]
+    },
+    "VorgebeugtesRudern": {
+      "depositionId": 25282365,
+      "state": "published",
+      "conceptRecId": "25282364",
+      "doi": "10.5281/zenodo.25282365",
+      "conceptDoi": "10.5281/zenodo.25282364",
+      "recordUrl": "https://zenodo.org/record/25282365",
+      "publishedAt": "2026-12-16T09:54:23.327Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "VorgebeugtesRudern.mp4",
+          "size": 6457258,
+          "md5": "b968642c5ee15aaa38491f184d26160e",
+          "sha256": "116eebcd73b0e9acfbc129e3c14987f16963868112fc6da7febbecd144f1fcb3"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "VorgebeugtesRudern.jpg",
+          "size": 295397,
+          "md5": "46de7a6f8d2239177d25321a5df2b212",
+          "sha256": "4511fdbdc7fe5465eb520cf13cdbf6e64c16560c2d0d9e6c3e24adf4d6a7e79b"
+        }
+      ]
+    }
   }
 }

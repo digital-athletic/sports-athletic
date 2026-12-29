@@ -16,6 +16,5 @@ node_modules/
 .DS_Store
 *.pem
 
-# Zenodo sandbox mirror state (sandbox data is wiped regularly)
-media-library/manifest.sandbox.zenodo.org.json
+# Zenodo mirror: temp file written while saving a manifest
 media-library/*.tmp

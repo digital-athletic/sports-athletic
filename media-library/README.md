@@ -11,7 +11,7 @@ and the manifest that tracks where each file is published.
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/`                             | The mirror from Supabase Storage to Zenodo (`pnpm mirror:supabase-to-zenodo`).                                                                                            |
 | `manifest.zenodo.org.json`         | Which Zenodo record on zenodo.org holds which exercise's and tutorial's files, with DOI, MD5 and SHA-256. Created by the first run against zenodo.org.                   |
-| `manifest.sandbox.zenodo.org.json` | The same for the Zenodo sandbox (sandbox.zenodo.org). Git-ignored.                                                                                                        |
+| `manifest.sandbox.zenodo.org.json` | The same for the Zenodo sandbox (sandbox.zenodo.org). The sandbox deletes its data from time to time; then delete this file too.                                          |
 | `zenodo.config.json`               | Creators, license, language and the description footer for every Zenodo record.                                                                                           |
 | `.env.default`                     | Template for one env file per Zenodo instance (`.env.sandbox.zenodo.org`, `.env.zenodo.org`, both git-ignored).                                                           |
 | `Dockerfile`                       | Runtime for the script (`node:24`, the latest Node 24 release).                                                                                                           |

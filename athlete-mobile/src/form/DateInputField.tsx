@@ -194,14 +194,8 @@ export const DateInputField: FC<DateInputFieldProps> = ({
       >
         {Platform.select({
           ios: (
-            <Box justifyContent="center">
-              {!dateTime && (
-                <Box position="absolute" pointerEvents="none">
-                  {displayValue}
-                </Box>
-              )}
+            <Box>
               <DateTimePicker
-                style={!dateTime && styles.emptyIosPicker}
                 accentColor={colors.primary}
                 value={getCurrentDate()}
                 mode={type}
@@ -211,6 +205,17 @@ export const DateInputField: FC<DateInputFieldProps> = ({
                 minimumDate={effectiveMinimumDate}
                 accessibilityLabel={accessibilityLabel}
               />
+              {/* The iOS picker always draws a date, so "Choose" covers it. */}
+              {!dateTime && (
+                <Box
+                  style={StyleSheet.absoluteFill}
+                  justifyContent="center"
+                  backgroundColor="surfaceContainerLowest"
+                  pointerEvents="none"
+                >
+                  {displayValue}
+                </Box>
+              )}
             </Box>
           ),
           android: (
@@ -251,10 +256,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: 52,
     paddingHorizontal: 5,
-  },
-  // The iOS picker always draws a date. Nearly transparent, it still takes the
-  // tap on "Choose"; iOS ignores touches below an opacity of 0.01.
-  emptyIosPicker: {
-    opacity: 0.02,
   },
 });

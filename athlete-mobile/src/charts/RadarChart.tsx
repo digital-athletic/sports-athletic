@@ -4,19 +4,19 @@ import { Box } from "@/theme/Box";
 import { useTheme } from "@/theme/theme";
 import { getHexagonPoints } from "@/utils/geometry";
 import { Image } from "expo-image";
-import { type FC } from "react";
+import { type FC, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { RadarChart as GiftedRadarChart } from "react-native-gifted-charts";
 import Svg, { Polygon } from "react-native-svg";
 import {
   radarChartColors,
   RADAR_CHART_DATA,
   RADAR_CHART_LABEL_CONFIG,
-  RADAR_CHART_LAYOUT,
   RADAR_CHART_SIZING,
 } from "./radarChartConfig";
 import { calculatePercentages, SKILL_ORDER } from "./radarChartUtils";
+import { useChartScale } from "./useChartScale";
 
 type RadarChartProps = {
   userSkills: UserSkills;
@@ -25,10 +25,22 @@ type RadarChartProps = {
 /**
  * RadarChart component displays user skill distribution in a circular radar chart.
  * Shows 6 skill axes: Mobility, Prevention, Cardio, Stability, Warmup, and SWR (Strength).
+ * It grows with the text size as far as its labels fit the width.
  */
 export const RadarChart: FC<RadarChartProps> = ({ userSkills }) => {
   const { t } = useTranslation();
-  const chartColors = radarChartColors(useTheme().colors);
+  const { colors, spacing } = useTheme();
+  const chartColors = radarChartColors(colors);
+  const window = useWindowDimensions();
+  const [width, setWidth] = useState(window.width - 2 * spacing.m);
+  const scale = Math.min(
+    useChartScale(),
+    width / RADAR_CHART_SIZING.contentWidth,
+  );
+  const chartSize = RADAR_CHART_SIZING.chartSize * scale;
+  const containerHeight = RADAR_CHART_SIZING.containerHeight * scale;
+  const logoBorderSize = RADAR_CHART_SIZING.logoBorderSize * scale;
+  const logoSize = RADAR_CHART_SIZING.logoSize * scale;
 
   const percentages = calculatePercentages(userSkills);
 
@@ -50,7 +62,7 @@ export const RadarChart: FC<RadarChartProps> = ({ userSkills }) => {
 
   // Label config - all centered at their positions with dark text
   const labelConfigArray = SKILL_ORDER.map(() => ({
-    fontSize: RADAR_CHART_LABEL_CONFIG.fontSize,
+    fontSize: RADAR_CHART_LABEL_CONFIG.fontSize * scale,
     stroke: chartColors.labelText,
     textAnchor: RADAR_CHART_LABEL_CONFIG.textAnchor,
   }));
@@ -64,6 +76,7 @@ export const RadarChart: FC<RadarChartProps> = ({ userSkills }) => {
       testID="radar-chart-container"
       alignItems="center"
       width="100%"
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       accessible
       accessibilityRole="image"
       accessibilityLabel={summary}
@@ -72,7 +85,7 @@ export const RadarChart: FC<RadarChartProps> = ({ userSkills }) => {
         <GiftedRadarChart
           data={chartData}
           maxValue={RADAR_CHART_DATA.maxValue}
-          chartSize={RADAR_CHART_SIZING.chartSize}
+          chartSize={chartSize}
           noOfSections={RADAR_CHART_DATA.sections}
           labels={labels}
           labelConfigArray={labelConfigArray}
@@ -101,72 +114,41 @@ export const RadarChart: FC<RadarChartProps> = ({ userSkills }) => {
           startAngle={90}
           isClockWise={true}
           chartContainerProps={{
-            width: RADAR_CHART_SIZING.containerWidth,
-            height: RADAR_CHART_SIZING.containerHeight,
-            shiftX: RADAR_CHART_LAYOUT.shiftX,
-            shiftY: RADAR_CHART_LAYOUT.shiftY,
+            width,
+            height: containerHeight,
+            shiftX: (width - chartSize) / 2,
+            shiftY: (containerHeight - chartSize) / 2,
           }}
         />
         <View style={styles.logoContainer}>
-          <Svg
-            width={RADAR_CHART_SIZING.logoBorderSize}
-            height={RADAR_CHART_SIZING.logoBorderSize}
-          >
+          <Svg width={logoBorderSize} height={logoBorderSize}>
             <Polygon
-              points={getHexagonPoints(RADAR_CHART_SIZING.logoBorderSize)}
+              points={getHexagonPoints(logoBorderSize)}
               fill={chartColors.logoBackground}
               stroke={chartColors.primary}
               strokeWidth={2}
             />
           </Svg>
-          <View style={styles.logoWrapper}>
-            <Image
-              source={require("../../assets/img/logos/SA_dark.png")}
-              style={styles.logo}
-              contentFit="contain"
-              accessible={false}
-            />
-          </View>
+          <Image
+            source={require("../../assets/img/logos/SA_dark.png")}
+            style={{ position: "absolute", width: logoSize, height: logoSize }}
+            contentFit="contain"
+            accessible={false}
+          />
         </View>
       </View>
     </Box>
   );
 };
 
-// Calculate logo center position based on chart center
-// Chart center = shiftX + chartSize/2, shiftY + chartSize/2
-// Logo position = chartCenter - logoBorderSize/2
-const LOGO_CENTER_X =
-  RADAR_CHART_LAYOUT.shiftX +
-  RADAR_CHART_SIZING.chartSize / 2 -
-  RADAR_CHART_SIZING.logoBorderSize / 2;
-const LOGO_CENTER_Y =
-  RADAR_CHART_LAYOUT.shiftY +
-  RADAR_CHART_SIZING.chartSize / 2 -
-  RADAR_CHART_SIZING.logoBorderSize / 2;
-
 const styles = StyleSheet.create({
   chartWrapper: {
     position: "relative",
   },
+  // The chart is centered in its container, so the logo is too.
   logoContainer: {
-    position: "absolute",
-    top: LOGO_CENTER_Y,
-    left: LOGO_CENTER_X,
-    width: RADAR_CHART_SIZING.logoBorderSize,
-    height: RADAR_CHART_SIZING.logoBorderSize,
-  },
-  logoWrapper: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    width: RADAR_CHART_SIZING.logoBorderSize,
-    height: RADAR_CHART_SIZING.logoBorderSize,
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
-  },
-  logo: {
-    width: RADAR_CHART_SIZING.logoSize,
-    height: RADAR_CHART_SIZING.logoSize,
   },
 });

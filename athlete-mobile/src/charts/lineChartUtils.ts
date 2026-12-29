@@ -62,14 +62,16 @@ export const shouldShowLabel = (
  * Transforms PowerTestChartData into the format required by react-native-gifted-charts.
  * X-axis labels are embedded in the primary series (squad) using label and showXAxisIndex.
  * When there are many data points, only up to 6 labels are shown (controlled by showXAxisIndex).
+ * A larger minLabelStep shows fewer, e.g. 3 shows every third label.
  */
 export const transformToLineData = (
   chartData: PowerTestChartData,
+  minLabelStep: number = 1,
 ): TransformedLineData => {
   const { dates, kneeDominant, deadlift, rowing, benchPress, shoulderPress } =
     chartData;
 
-  const labelStep = calculateLabelStep(dates.length);
+  const labelStep = Math.max(calculateLabelStep(dates.length), minLabelStep);
 
   // Primary series with inline labels (library reads labels from data prop)
   const squadData: LineDataItem[] = kneeDominant.map((value, index) => {

@@ -18,6 +18,7 @@ import { Box } from "@/theme/Box";
 import { ScrollBox } from "@/theme/ScrollBox";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
+import { useTextScale } from "@/theme/useTextScale";
 import { type FC, type PropsWithChildren, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, useWindowDimensions } from "react-native";
@@ -26,13 +27,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 /** Training and Power test each need the radar chart card plus its padding, more with larger text. */
 const useFitsSideBySide = (): boolean => {
   const { spacing, cardVariants } = useTheme();
-  const { width, fontScale } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const { left, right } = useSafeAreaInsets();
+  const chartMinWidth = Math.max(
+    RADAR_CHART_SIZING.containerWidth,
+    RADAR_CHART_SIZING.contentWidth * useTextScale(),
+  );
   const viewMinWidth =
-    RADAR_CHART_SIZING.containerWidth +
-    2 * (spacing.m + cardVariants.outlined.borderWidth);
+    chartMinWidth + 2 * (spacing.m + cardVariants.outlined.borderWidth);
 
-  return width - left - right >= 2 * viewMinWidth * Math.max(1, fontScale);
+  return width - left - right >= 2 * viewMinWidth;
 };
 
 const SideBySideColumn: FC<PropsWithChildren> = ({ children }) => (

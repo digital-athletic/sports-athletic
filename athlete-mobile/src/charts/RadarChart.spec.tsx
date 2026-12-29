@@ -1,5 +1,6 @@
 import type { UserSkills } from "@/features/statistics/models/WorkoutsData";
-import { render } from "@/utils/testUtils";
+import { fireEvent, render } from "@/utils/testUtils";
+import { Dimensions } from "react-native";
 import { RadarChart } from "./RadarChart";
 
 // Capture props passed to the chart library
@@ -115,6 +116,46 @@ describe("RadarChart", () => {
         "Skill profile: Mobility 30%, Prevention 25%, Endurance 15%, Stability 12%, Warm-up 10%, Strength 8%",
       );
     });
+  });
+
+  describe("size", () => {
+    const DEFAULT_WINDOW = Dimensions.get("window");
+    const NO_SKILLS: UserSkills = {
+      MOBILITY: 0,
+      PREVENTION: 0,
+      CARDIO: 0,
+      STABILITY: 0,
+      WARMUP: 0,
+      SWR: 0,
+    };
+
+    afterEach(() => {
+      Dimensions.set({ window: DEFAULT_WINDOW, screen: DEFAULT_WINDOW });
+    });
+
+    it.each([
+      { name: "the default text size", fontScale: 1, width: 660, size: 220 },
+      { name: "twice the text size", fontScale: 2, width: 660, size: 440 },
+      { name: "the largest text size", fontScale: 3, width: 900, size: 440 },
+      { name: "large text on a phone", fontScale: 2, width: 330, size: 275 },
+    ])(
+      "draws the chart $size points wide at $name",
+      async ({ fontScale, width, size }) => {
+        const window = { ...DEFAULT_WINDOW, fontScale };
+        Dimensions.set({ window, screen: window });
+        const { getByTestId } = await render(
+          <RadarChart userSkills={NO_SKILLS} />,
+        );
+        await fireEvent(getByTestId("radar-chart-container"), "layout", {
+          nativeEvent: { layout: { width, height: 270 } },
+        });
+
+        expect(capturedProps).toMatchObject({
+          chartSize: size,
+          chartContainerProps: { width, shiftX: (width - size) / 2 },
+        });
+      },
+    );
   });
 
   describe("chart configuration", () => {

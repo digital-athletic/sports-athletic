@@ -86,4 +86,6 @@ export const LINE_CHART_LABELS = {
   labelShiftX: 0,
   /** End spacing to prevent last label from being cut off (accounts for label width) */
   endSpacing: 35,
+  /** Width of a date label such as "30.06." */
+  labelWidth: 33,
 } as const;

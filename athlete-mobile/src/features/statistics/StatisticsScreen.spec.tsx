@@ -311,6 +311,14 @@ describe("StatisticsScreen: side by side", () => {
     expect(getByRole("tab", { name: "Training" })).toBeSelected();
   });
 
+  it("stays side by side on the unfolded Duo while larger text still fits", async () => {
+    setWindow({ ...UNFOLDED_DUO, fontScale: 1.353 });
+    mockInsets = { ...NO_INSETS, right: DUO_STATUS_ICONS_INSET };
+    const { queryByRole } = await render(<StatisticsScreen />);
+
+    expect(queryByRole("tab")).toBeNull();
+  });
+
   it("keeps one view behind the toggle when the side insets leave too little room", async () => {
     setWindow(WIDE_LANDSCAPE_PHONE);
     mockInsets = {

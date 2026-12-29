@@ -74,7 +74,6 @@ const TrainingList: FC<TrainingListProps> = () => {
             <Button
               onPress={handleFinish}
               disabled={isFinishing}
-              style={{ opacity: isFinishing ? 0.5 : 1 }}
               testID="training-list-finish-button"
             >
               {t("training.list.finishTraining")}

@@ -1,8 +1,12 @@
 /**
- * Copies the exercise videos (and their pictures) from the public Supabase
- * buckets to Zenodo, one Zenodo record per exercise, and tracks the Zenodo
- * records in media-library/manifest.<zenodo host>.json. A one-time copy: exercises
- * already published on Zenodo are skipped. Safe to stop and rerun at any time.
+ * Copies the exercise and tutorial videos (and their pictures) from the
+ * public Supabase buckets to Zenodo, one Zenodo record per exercise, and
+ * tracks the Zenodo records in media-library/manifest.<zenodo host>.json.
+ * Tutorials whose files an exercise already has point to that exercise's
+ * Zenodo record (see TUTORIAL_RECORDS), which gets the keyword "tutorial
+ * video"; the others get their own. A
+ * one-time copy: entries already published on Zenodo are skipped. Safe to
+ * stop and rerun at any time.
  *
  * Usage (in the media-library container or package, see media-library/README.md):
  *   pnpm mirror:supabase-to-zenodo --env .env.sandbox.zenodo.org --dry-run
@@ -11,10 +15,12 @@
  *
  * Options:
  *   --env <path>         Env file to load, relative to media-library/ (default .env)
- *   --dry-run            Only print what would happen; no downloads, no Zenodo calls
- *   --limit <n>          Publish at most n exercises on Zenodo. Exercises whose
- *                        video is missing in Supabase are skipped and do not count
- *   --only <id,id,...>   Handle only these exercise ids
+ *   --dry-run            Only print what would happen; no Zenodo calls. Downloads
+ *                        only the tutorials that link to an exercise, to check them
+ *   --limit <n>          Create at most n new Zenodo records. Entries whose
+ *                        video is missing in Supabase are skipped and do not
+ *                        count, nor do tutorials linked to an exercise
+ *   --only <key,key,...> Handle only these exercise ids and tutorial stems
  *   --yes                Required to write to a Zenodo instance that is not a sandbox
  *
  * Environment:
@@ -46,6 +52,8 @@ import {
   manifestPath,
   saveManifest,
   type Manifest,
+  type ManifestEntry,
+  type ManifestFile,
 } from "./lib/manifest.ts";
 import {
   downloadFile,
@@ -53,19 +61,31 @@ import {
   type DownloadedFile,
 } from "./lib/supabase.ts";
 import {
+  buildTutorialMetadata,
+  checkTutorialRecords,
+  linkToExercise,
+  parseTutorials,
+  TUTORIAL_KEYWORD,
+  TUTORIAL_PICTURE_BUCKET,
+  TUTORIAL_RECORDS,
+  TUTORIAL_VIDEO_BUCKET,
+  type Tutorial,
+} from "./lib/tutorials.ts";
+import {
   createZenodoClient,
   isSandbox,
   normalizeChecksum,
   parseZenodoUrl,
+  type DepositionMetadata,
   type ZenodoClient,
 } from "./lib/zenodo.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const MEDIA_LIBRARY_DIR = join(ROOT, "media-library");
-const EXERCISES_JSON = join(
-  ROOT,
-  "athlete-mobile/assets/data/generator/Exercises.json",
-);
+const APP_DATA = join(ROOT, "athlete-mobile/assets/data");
+const EXERCISES_JSON = join(APP_DATA, "generator/Exercises.json");
+const TUTORIALS_JSON = join(APP_DATA, "tutorials.json");
+const SECTIONS_JSON = join(APP_DATA, "sections.json");
 
 /** About 80 requests per minute and 4,800 per hour, below Zenodo's limits. */
 const ZENODO_MIN_INTERVAL_MS = 750;
@@ -75,6 +95,9 @@ function requireEnv(name: string): string {
   if (!value) throw new Error(`Environment variable ${name} is not set`);
   return value;
 }
+
+const readJson = (path: string): unknown =>
+  JSON.parse(readFileSync(path, "utf8"));
 
 function parseCli() {
   const { values } = parseArgs({
@@ -97,51 +120,102 @@ function parseCli() {
   };
 }
 
+type Download = (
+  bucket: string,
+  name: string,
+) => Promise<DownloadedFile | undefined>;
+
+/** Downloads into the given temp dir. */
+type DownloadTo = (
+  bucket: string,
+  name: string,
+  dir: string,
+) => Promise<DownloadedFile | undefined>;
+
 type Context = {
   zenodo: ZenodoClient;
-  manifest: Manifest;
   save: () => void;
-  config: MirrorConfig;
   communityId?: string;
-  download: (
-    bucket: string,
-    name: string,
-  ) => Promise<DownloadedFile | undefined>;
+  download: Download;
   log: (message: string) => void;
 };
 
-/** What happened to one exercise in a run. */
+/** A file in a Supabase bucket. */
+type BucketFile = { bucket: string; name: string };
+
+/** One Zenodo record to create: an exercise or a tutorial of its own. */
+type RecordJob = {
+  /** The manifest section the entry goes into, and its key there. */
+  entries: Record<string, ManifestEntry>;
+  key: string;
+  video: BucketFile;
+  picture: BucketFile | null;
+  metadata: DepositionMetadata;
+};
+
+/** What happened to one entry in a run. */
 type Outcome = { status: "published" | "skipped"; message: string };
 
-/**
- * Publishes one exercise on Zenodo, or skips it if its video is missing
- * in Supabase. Every step is safe to repeat: the
- * manifest is saved right after creating the Zenodo draft record, files
- * already in it with the right MD5 are not uploaded again, and a Zenodo
- * draft record that a stopped run already published is only recorded.
- */
-async function mirrorExercise(
-  ctx: Context,
+const exerciseJob = (
+  manifest: Manifest,
   exercise: Exercise,
-): Promise<Outcome> {
-  const video = await ctx.download(VIDEO_BUCKET, exercise.video);
+  config: MirrorConfig,
+): RecordJob => ({
+  entries: manifest.exercises,
+  key: exercise.id,
+  video: { bucket: VIDEO_BUCKET, name: exercise.video },
+  picture: exercise.picture
+    ? { bucket: PICTURE_BUCKET, name: exercise.picture }
+    : null,
+  metadata: buildMetadata(exercise, config),
+});
+
+const tutorialFiles = (
+  tutorial: Tutorial,
+): { video: BucketFile; picture: BucketFile | null } => ({
+  video: { bucket: TUTORIAL_VIDEO_BUCKET, name: tutorial.video },
+  picture: tutorial.picture
+    ? { bucket: TUTORIAL_PICTURE_BUCKET, name: tutorial.picture }
+    : null,
+});
+
+const tutorialJob = (
+  manifest: Manifest,
+  tutorial: Tutorial,
+  config: MirrorConfig,
+): RecordJob => ({
+  entries: manifest.tutorials,
+  key: tutorial.stem,
+  ...tutorialFiles(tutorial),
+  metadata: buildTutorialMetadata(tutorial, config),
+});
+
+/**
+ * Publishes one Zenodo record, or skips it if its video is missing in
+ * Supabase. Every step is safe to repeat: the manifest is saved right
+ * after creating the Zenodo draft record, files already in it with the
+ * right MD5 are not uploaded again, and a Zenodo draft record that a
+ * stopped run already published is only recorded.
+ */
+async function mirrorRecord(ctx: Context, job: RecordJob): Promise<Outcome> {
+  const video = await ctx.download(job.video.bucket, job.video.name);
   if (!video) {
     return {
       status: "skipped",
-      message: `video ${exercise.video} not in Supabase, skipped`,
+      message: `video ${job.video.name} not in Supabase, skipped`,
     };
   }
   const files = [video];
-  if (exercise.picture) {
-    const picture = await ctx.download(PICTURE_BUCKET, exercise.picture);
+  if (job.picture) {
+    const picture = await ctx.download(job.picture.bucket, job.picture.name);
     if (picture) files.push(picture);
-    else ctx.log(`picture ${exercise.picture} not in Supabase, video only`);
+    else ctx.log(`picture ${job.picture.name} not in Supabase, video only`);
   }
 
-  let entry = ctx.manifest.exercises[exercise.id];
+  let entry = job.entries[job.key];
   if (!entry) {
     const created = await ctx.zenodo
-      .create(buildMetadata(exercise, ctx.config))
+      .create(job.metadata)
       .catch((error: unknown) => {
         // Not retried: Zenodo may have created the draft record anyway.
         throw new Error(
@@ -151,7 +225,7 @@ async function mirrorExercise(
         );
       });
     entry = { depositionId: created.id, state: "draft", files: [] };
-    ctx.manifest.exercises[exercise.id] = entry;
+    job.entries[job.key] = entry;
     ctx.save();
     ctx.log(`created Zenodo draft record ${created.id}`);
   }
@@ -177,7 +251,7 @@ async function mirrorExercise(
     record = await ctx.zenodo.publish(record.id, ctx.communityId);
   }
 
-  ctx.manifest.exercises[exercise.id] = {
+  job.entries[job.key] = {
     depositionId: record.id,
     state: "published",
     conceptRecId: record.conceptrecid,
@@ -185,7 +259,7 @@ async function mirrorExercise(
     conceptDoi: record.conceptdoi,
     recordUrl: record.links.record_html ?? record.links.html,
     publishedAt: new Date().toISOString(),
-    files: files.map(({ path: _path, ...file }) => file),
+    files: files.map(withoutPath),
   };
   ctx.save();
   return {
@@ -194,15 +268,126 @@ async function mirrorExercise(
   };
 }
 
+const withoutPath = ({ path: _path, ...file }: DownloadedFile): ManifestFile =>
+  file;
+
 /**
- * Prints what a run would do, checking only that the Supabase files exist.
- * Like a real run, it stops after `limit` exercises that have a video.
+ * Downloads a linked tutorial's files and builds its manifest entry from
+ * the exercise's Zenodo record. Throws if a file is missing in Supabase
+ * or differs from the exercise's, so nothing is linked unchecked.
+ */
+async function linkTutorial(
+  manifest: Manifest,
+  tutorial: Tutorial,
+  exerciseId: string,
+  download: Download,
+): Promise<ManifestEntry> {
+  const { video, picture } = tutorialFiles(tutorial);
+  const files: ManifestFile[] = [];
+  for (const file of picture ? [video, picture] : [video]) {
+    const downloaded = await download(file.bucket, file.name);
+    if (!downloaded) {
+      throw new Error(
+        `Tutorial ${tutorial.stem}: ${file.bucket}/${file.name} not in Supabase`,
+      );
+    }
+    files.push(withoutPath(downloaded));
+  }
+  return linkToExercise(
+    tutorial.stem,
+    exerciseId,
+    manifest.exercises[exerciseId],
+    files,
+  );
+}
+
+/**
+ * Checks every pending linked tutorial, then writes them all to the
+ * manifest. One mismatch stops the run before any tutorial is recorded.
+ * Needs no Zenodo calls: the exercise's Zenodo record is already published.
+ */
+async function linkTutorials(
+  manifest: Manifest,
+  linked: Tutorial[],
+  download: DownloadTo,
+  save: () => void,
+  verb = "linked",
+): Promise<void> {
+  const entries: [Tutorial, string, ManifestEntry][] = [];
+  for (const tutorial of linked) {
+    const exerciseId = exerciseOf(tutorial);
+    const entry = await withTempDir((dir) =>
+      linkTutorial(manifest, tutorial, exerciseId, (bucket, name) =>
+        download(bucket, name, dir),
+      ),
+    );
+    entries.push([tutorial, exerciseId, entry]);
+  }
+  for (const [tutorial, exerciseId, entry] of entries) {
+    manifest.tutorials[tutorial.stem] = entry;
+    console.log(
+      `tutorial ${tutorial.stem}: ${verb} to exercise ${exerciseId}: ` +
+        `${entry.doi ?? entry.depositionId}`,
+    );
+  }
+  if (entries.length) save();
+}
+
+/**
+ * Adds the tutorial keyword to the exercise records that linked tutorials
+ * point to. Checks every linked tutorial in the manifest, not only those
+ * linked in this run, so a rerun finishes an interrupted run. Returns how
+ * many Zenodo records got the keyword.
+ */
+async function tagExerciseRecords(
+  zenodo: ZenodoClient,
+  manifest: Manifest,
+  linked: Tutorial[],
+): Promise<number> {
+  let tagged = 0;
+  for (const tutorial of linked) {
+    const entry = manifest.tutorials[tutorial.stem];
+    if (entry?.state !== "published") continue;
+    if (await zenodo.addKeyword(entry.depositionId, TUTORIAL_KEYWORD)) {
+      tagged++;
+      console.log(
+        `tutorial ${tutorial.stem}: added the keyword "${TUTORIAL_KEYWORD}" ` +
+          `to Zenodo record ${entry.depositionId} (exercise ${exerciseOf(tutorial)})`,
+      );
+    }
+  }
+  return tagged;
+}
+
+/** The exercise whose Zenodo record holds a linked tutorial's files. */
+function exerciseOf(tutorial: Tutorial): string {
+  const exerciseId = TUTORIAL_RECORDS[tutorial.stem];
+  if (!exerciseId) throw new Error(`Tutorial ${tutorial.stem} is not linked`);
+  return exerciseId;
+}
+
+function partition<T>(items: T[], test: (item: T) => boolean): [T[], T[]] {
+  return [items.filter(test), items.filter((item) => !test(item))];
+}
+
+type Pending = {
+  exercises: Exercise[];
+  linked: Tutorial[];
+  own: Tutorial[];
+};
+
+/**
+ * Prints what a run would do. Checks only that the Supabase files exist,
+ * except for linked tutorials, whose files are downloaded and compared
+ * with the exercise's. Like a real run, it stops creating Zenodo records
+ * after `limit` entries that have a video.
  */
 async function dryRun(
   http: HttpClient,
   supabaseUrl: string,
   manifest: Manifest,
-  pending: Exercise[],
+  config: MirrorConfig,
+  pending: Pending,
   limit: number,
 ): Promise<void> {
   const exists = (bucket: string, name: string): Promise<boolean> =>
@@ -210,22 +395,32 @@ async function dryRun(
       () => true,
       () => false,
     );
+  const jobs = [
+    ...pending.exercises.map((exercise) => ({
+      label: `exercise ${exercise.id}`,
+      job: exerciseJob(manifest, exercise, config),
+    })),
+    ...pending.own.map((tutorial) => ({
+      label: `tutorial ${tutorial.stem}`,
+      job: tutorialJob(manifest, tutorial, config),
+    })),
+  ];
   const skipped: string[] = [];
   let toPublish = 0;
-  for (const exercise of pending) {
+  for (const { label, job } of jobs) {
     if (toPublish >= limit) break;
-    const entry = manifest.exercises[exercise.id];
-    const videoExists = await exists(VIDEO_BUCKET, exercise.video);
+    const entry = job.entries[job.key];
+    const videoExists = await exists(job.video.bucket, job.video.name);
     if (videoExists) toPublish++;
-    else skipped.push(exercise.id);
+    else skipped.push(job.key);
     const missing = [
       !videoExists && "video",
-      exercise.picture &&
-        !(await exists(PICTURE_BUCKET, exercise.picture)) &&
+      job.picture &&
+        !(await exists(job.picture.bucket, job.picture.name)) &&
         "picture",
     ].filter(Boolean);
     console.log(
-      `exercise ${exercise.id}: ` +
+      `${label}: ` +
         (!videoExists
           ? "skip"
           : entry
@@ -234,17 +429,43 @@ async function dryRun(
         (missing.length ? ` (missing in Supabase: ${missing.join(", ")})` : ""),
     );
   }
-  printSummary("would publish", toPublish, skipped);
+  // A real run publishes the exercises first; their links can only be
+  // checked after that.
+  const exerciseIds = new Set(pending.exercises.map((exercise) => exercise.id));
+  const [later, checkable] = partition(pending.linked, (tutorial) =>
+    exerciseIds.has(exerciseOf(tutorial)),
+  );
+  for (const tutorial of later) {
+    console.log(
+      `tutorial ${tutorial.stem}: link to exercise ${exerciseOf(tutorial)} ` +
+        "once it is published (checked in the real run)",
+    );
+  }
+  // Checks the links on a copy: a dry run never writes the manifest.
+  await linkTutorials(
+    { ...manifest, tutorials: { ...manifest.tutorials } },
+    checkable,
+    (bucket, name, dir) => downloadFile(http, supabaseUrl, bucket, name, dir),
+    () => {},
+    "files match, would link",
+  );
+  console.log(
+    `the real run adds the keyword "${TUTORIAL_KEYWORD}" to the Zenodo ` +
+      "record of each linked tutorial that lacks it",
+  );
+  printSummary("would publish", toPublish, pending.linked.length, skipped);
 }
 
-/** Lists the skipped exercises, so missing videos show up on every run. */
+/** Lists the skipped entries, so missing videos show up on every run. */
 function printSummary(
   verb: string,
   published: number,
+  linked: number,
   skipped: string[],
 ): void {
   console.log(
-    `${verb} ${published}, skipped ${skipped.length}` +
+    `${verb} ${published}, linked ${linked} tutorials, ` +
+      `skipped ${skipped.length}` +
       (skipped.length
         ? ` (video missing in Supabase): ${skipped.join(", ")}`
         : ""),
@@ -256,8 +477,8 @@ async function main(): Promise<void> {
   const envFile = join(MEDIA_LIBRARY_DIR, cli.envFile ?? ".env");
   if (existsSync(envFile)) process.loadEnvFile(envFile);
   else if (cli.envFile) throw new Error(`Env file ${envFile} not found`);
-  const config = JSON.parse(
-    readFileSync(join(MEDIA_LIBRARY_DIR, "zenodo.config.json"), "utf8"),
+  const config = readJson(
+    join(MEDIA_LIBRARY_DIR, "zenodo.config.json"),
   ) as MirrorConfig;
   const supabaseUrl = requireEnv("SUPABASE_URL");
   const instance = parseZenodoUrl(requireEnv("ZENODO_URL"));
@@ -269,25 +490,58 @@ async function main(): Promise<void> {
 
   const path = manifestPath(MEDIA_LIBRARY_DIR, instance.host);
   const manifest = loadManifest(path, instance.url);
-  const exercises = parseExercises(
-    JSON.parse(readFileSync(EXERCISES_JSON, "utf8")),
-  ).filter((exercise) => !cli.only || cli.only.has(exercise.id));
-  const pending = exercises.filter(
-    (exercise) => manifest.exercises[exercise.id]?.state !== "published",
+  const selected = (key: string) => !cli.only || cli.only.has(key);
+  const exercises = parseExercises(readJson(EXERCISES_JSON)).filter(
+    (exercise) => selected(exercise.id),
   );
-  const target = Math.min(cli.limit, pending.length);
+  const allTutorials = parseTutorials(
+    readJson(TUTORIALS_JSON),
+    readJson(SECTIONS_JSON),
+  );
+  checkTutorialRecords(allTutorials);
+  const tutorials = allTutorials.filter((tutorial) => selected(tutorial.stem));
+  const pendingTutorials = tutorials.filter(
+    (tutorial) => manifest.tutorials[tutorial.stem]?.state !== "published",
+  );
+  const linkedTutorials = tutorials.filter(
+    (tutorial) => TUTORIAL_RECORDS[tutorial.stem] !== null,
+  );
+  const pending: Pending = {
+    exercises: exercises.filter(
+      (exercise) => manifest.exercises[exercise.id]?.state !== "published",
+    ),
+    linked: pendingTutorials.filter((t) => TUTORIAL_RECORDS[t.stem] !== null),
+    own: pendingTutorials.filter((t) => TUTORIAL_RECORDS[t.stem] === null),
+  };
+  const toCreate = pending.exercises.length + pending.own.length;
+  const target = Math.min(cli.limit, toCreate);
   console.log(
     `${exercises.length} exercises with a video, ` +
-      `${exercises.length - pending.length} already published on Zenodo, ` +
-      `${pending.length} to do, this run: up to ${target}`,
+      `${exercises.length - pending.exercises.length} already published on Zenodo, ` +
+      `${pending.exercises.length} to do`,
   );
+  console.log(
+    `${tutorials.length} tutorials, ` +
+      `${tutorials.length - pendingTutorials.length} already in the manifest, ` +
+      `${pending.linked.length} to link to an exercise, ` +
+      `${pending.own.length} to publish`,
+  );
+  console.log(`New Zenodo records this run: up to ${target}`);
 
   const downloadHttp = createHttpClient({ minIntervalMs: 0, maxRetries: 4 });
   if (cli.dryRun) {
-    return dryRun(downloadHttp, supabaseUrl, manifest, pending, cli.limit);
+    return dryRun(
+      downloadHttp,
+      supabaseUrl,
+      manifest,
+      config,
+      pending,
+      cli.limit,
+    );
   }
-  if (target === 0) return;
-
+  const save = () => saveManifest(path, manifest);
+  const download = (bucket: string, name: string, dir: string) =>
+    downloadFile(downloadHttp, supabaseUrl, bucket, name, dir);
   const zenodo = createZenodoClient(
     createHttpClient({
       minIntervalMs: ZENODO_MIN_INTERVAL_MS,
@@ -304,39 +558,63 @@ async function main(): Promise<void> {
 
   // Stop at the first error: rerunning resumes, and continuing after an auth
   // or quota error would only repeat it. The summary prints either way.
+  // Exercises come first, so a linked tutorial finds its exercise published.
   const skipped: string[] = [];
   let published = 0;
-  try {
-    for (const exercise of pending) {
+  let linked = 0;
+  let tagged = 0;
+  const runJobs = async (
+    jobs: { label: string; job: RecordJob }[],
+  ): Promise<void> => {
+    for (const { label, job } of jobs) {
       if (published >= target) break;
-      const prefix = `[${published + 1}/${target}] exercise ${exercise.id}:`;
-      const outcome = await mirrorInTempDir(exercise, (dir) => ({
-        zenodo,
-        manifest,
-        save: () => saveManifest(path, manifest),
-        config,
-        communityId,
-        download: (bucket, name) =>
-          downloadFile(downloadHttp, supabaseUrl, bucket, name, dir),
-        log: (message) => console.log(`${prefix} ${message}`),
-      }));
+      const prefix = `[${published + 1}/${target}] ${label}:`;
+      const outcome = await withTempDir((dir) =>
+        mirrorRecord(
+          {
+            zenodo,
+            save,
+            communityId,
+            download: (bucket, name) => download(bucket, name, dir),
+            log: (message) => console.log(`${prefix} ${message}`),
+          },
+          job,
+        ),
+      );
       console.log(`${prefix} ${outcome.message}`);
       if (outcome.status === "published") published++;
-      else skipped.push(exercise.id);
+      else skipped.push(job.key);
     }
+  };
+  try {
+    await runJobs(
+      pending.exercises.map((exercise) => ({
+        label: `exercise ${exercise.id}`,
+        job: exerciseJob(manifest, exercise, config),
+      })),
+    );
+    await linkTutorials(manifest, pending.linked, download, save);
+    linked = pending.linked.length;
+    tagged = await tagExerciseRecords(zenodo, manifest, linkedTutorials);
+    await runJobs(
+      pending.own.map((tutorial) => ({
+        label: `tutorial ${tutorial.stem}`,
+        job: tutorialJob(manifest, tutorial, config),
+      })),
+    );
   } finally {
-    printSummary("published", published, skipped);
+    printSummary("published", published, linked, skipped);
+    console.log(
+      `added the keyword "${TUTORIAL_KEYWORD}" to ${tagged} exercise records`,
+    );
   }
 }
 
-/** Runs mirrorExercise with a temp dir for the downloads, removed after. */
-async function mirrorInTempDir(
-  exercise: Exercise,
-  context: (dir: string) => Context,
-): Promise<Outcome> {
+/** Runs `fn` with a temp dir for downloads, removed after. */
+async function withTempDir<T>(fn: (dir: string) => Promise<T>): Promise<T> {
   const dir = await mkdtemp(join(tmpdir(), "mirror-supabase-to-zenodo-"));
   try {
-    return await mirrorExercise(context(dir), exercise);
+    return await fn(dir);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

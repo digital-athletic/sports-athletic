@@ -27803,6 +27803,31 @@
     }
   },
   "tutorials": {
+    "Beinachse": {
+      "depositionId": 25748361,
+      "state": "published",
+      "conceptRecId": "25748360",
+      "doi": "10.5281/zenodo.25748361",
+      "conceptDoi": "10.5281/zenodo.25748360",
+      "recordUrl": "https://zenodo.org/record/25748361",
+      "publishedAt": "2026-12-29T09:39:32.568Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "Beinachse.mp4",
+          "size": 11911785,
+          "md5": "bf9223d763244d8d2358e2ba890df16a",
+          "sha256": "534a22393c64bb83d12b84eed6dafda1913e63d6cd8349a3e989f2eb54d58aaa"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "Beinachse.jpg",
+          "size": 381483,
+          "md5": "54071230a921548c045dc4aec5b8e53c",
+          "sha256": "113d8393ed6679c85f4ffcde29cfb87f429e0ddeb7d2cc9054aa0109022425e2"
+        }
+      ]
+    },
     "Liegestuetz": {
       "depositionId": 25748186,
       "state": "published",

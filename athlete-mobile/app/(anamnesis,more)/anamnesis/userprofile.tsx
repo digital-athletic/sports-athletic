@@ -46,8 +46,8 @@ export default function UserProfileScreen() {
   const gender = personalData.gender;
   const birthday = personalData.birthday;
   const today = new Date();
-  const birthdayOfAge25 = new Date(
-    today.getFullYear() - 25,
+  const birthdayOfAge18 = new Date(
+    today.getFullYear() - 18,
     today.getMonth(),
     today.getDate(),
   );
@@ -154,7 +154,7 @@ export default function UserProfileScreen() {
           type="date"
           dateTime={birthday}
           onChange={handleBirthdayChange}
-          openAt={birthdayOfAge25}
+          openAt={birthdayOfAge18}
           maximumDate={today}
           accessibilityLabel={t("screens.userProfile.birthdayTitle")}
         />

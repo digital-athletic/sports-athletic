@@ -27801,5 +27801,32 @@
         }
       ]
     }
+  },
+  "tutorials": {
+    "Liegestuetz": {
+      "depositionId": 25748186,
+      "state": "published",
+      "conceptRecId": "25748185",
+      "doi": "10.5281/zenodo.25748186",
+      "conceptDoi": "10.5281/zenodo.25748185",
+      "recordUrl": "https://zenodo.org/record/25748186",
+      "publishedAt": "2026-12-29T09:34:18.189Z",
+      "files": [
+        {
+          "bucket": "tutorial_videos",
+          "name": "Liegestuetz.mp4",
+          "size": 6852055,
+          "md5": "a6bb07b44aafc5445d3834da00eaf4d2",
+          "sha256": "a1507173f8bc6c4ba473e8621230f4942eee37999337b73fe3d55a287b7ee319"
+        },
+        {
+          "bucket": "tutorial_pictures",
+          "name": "Liegestuetz.jpg",
+          "size": 338714,
+          "md5": "f768cbca4a487e5e28ccb79c0d489aca",
+          "sha256": "8e7f2ffeaa89cbe44a6094997979018356901f42b4e20c3247a6959cb99d84ca"
+        }
+      ]
+    }
   }
 }

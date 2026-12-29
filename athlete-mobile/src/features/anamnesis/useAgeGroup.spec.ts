@@ -19,22 +19,7 @@ describe("useAgeGroup", () => {
   });
 
   describe("default behavior", () => {
-    it("returns CHILD for deafult store state", async () => {
-      useUserProfileStore.setState(DEFAULT_STATE);
-
-      const { result } = await renderHook(() => useAgeGroup());
-
-      expect(result.current).toBe(WorkoutConstants.AGE_GROUPS.CHILD);
-    });
-
-    it("returns ADULT if birthday is falsy", async () => {
-      useUserProfileStore.setState({
-        personalData: {
-          ...DEFAULT_STATE.personalData,
-          birthday: "",
-        },
-      });
-
+    it("returns ADULT without a birthday, as in the default store state", async () => {
       const { result } = await renderHook(() => useAgeGroup());
 
       expect(result.current).toBe(WorkoutConstants.AGE_GROUPS.ADULT);

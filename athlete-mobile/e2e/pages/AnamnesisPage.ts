@@ -76,6 +76,11 @@ export class AnamnesisPage extends BasePage {
     await this.goOnButton.click();
   }
 
+  async expectBirthdayRequired() {
+    await expect(this.birthdayInput).toHaveValue("");
+    await expect(this.goOnButton).toBeDisabled();
+  }
+
   async completeAnamnesis(params: AnamnesisParams) {
     await this.fillPersonalData(params);
     await this.fillHeightAndWeight(params);

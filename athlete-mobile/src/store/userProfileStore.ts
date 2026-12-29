@@ -1,4 +1,4 @@
-import { calculateAgeFromBirthday, formatDateToISO } from "@/utils/date";
+import { calculateAgeFromBirthday } from "@/utils/date";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
@@ -10,7 +10,7 @@ import { STORE_VERSIONS } from "./storeVersions";
 export interface UserPersonalDataType {
   username: string;
   gender: "MALE" | "FEMALE";
-  birthday: string; // Date of birth in ISO 8601 format (YYYY-MM-DD)
+  birthday: string; // Date of birth in ISO 8601 format (YYYY-MM-DD), empty until the athlete picks one
   height?: number; // Height in cm (50-250)
   weight?: number; // Weight in kg (20-300)
 }
@@ -35,7 +35,7 @@ export const createInitialWarnings = (): WarningsType => ({
 const createInitialPersonalData = (): UserPersonalDataType => ({
   username: "",
   gender: "MALE",
-  birthday: formatDateToISO(new Date()),
+  birthday: "",
 });
 
 const createInitialState = (): State => ({

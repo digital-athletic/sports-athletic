@@ -127,6 +127,49 @@ describe("DateInputField: web input", () => {
   });
 });
 
+describe("DateInputField: iOS picker without a date", () => {
+  it("shows Choose until a date is set", async () => {
+    const { getByText, queryByText, rerender } = await render(
+      <DateInputField type="date" onChange={jest.fn()} />,
+    );
+    expect(getByText("Choose")).toBeTruthy();
+
+    await rerender(
+      <DateInputField type="date" dateTime="2000-01-31" onChange={jest.fn()} />,
+    );
+    expect(queryByText("Choose")).toBeNull();
+  });
+
+  it("opens at the given date while none is set", async () => {
+    const openAt = new Date(2010, 0, 31);
+    const { getByLabelText } = await render(
+      <DateInputField
+        type="date"
+        openAt={openAt}
+        onChange={jest.fn()}
+        accessibilityLabel="Birthday"
+      />,
+    );
+
+    expect(getByLabelText("Birthday").props.date).toBe(openAt.getTime());
+  });
+
+  it("keeps the date empty when the athlete closes the picker", async () => {
+    const onChange = jest.fn();
+    const { getByLabelText } = await render(
+      <DateInputField
+        type="date"
+        onChange={onChange}
+        accessibilityLabel="Birthday"
+      />,
+    );
+
+    await fireEvent(getByLabelText("Birthday"), "pickerDismiss");
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
 describe("DateInputField: screen reader labels", () => {
   afterEach(() => {
     jest.restoreAllMocks();

@@ -22,6 +22,7 @@ import { FieldShell } from "./FieldShell";
 interface DateInputFieldProps {
   type: "date" | "time";
   dateTime?: string;
+  openAt?: Date;
   onChange: (value: string) => void;
   maximumDate?: Date;
   minimumDate?: Date;
@@ -96,6 +97,7 @@ const WebDateInput: FC<WebDateInputProps> = ({
 export const DateInputField: FC<DateInputFieldProps> = ({
   type,
   dateTime,
+  openAt = new Date(),
   onChange,
   maximumDate,
   minimumDate,
@@ -114,9 +116,8 @@ export const DateInputField: FC<DateInputFieldProps> = ({
   const effectiveMinimumDate =
     minimumDate ?? (type === "date" ? DEFAULT_MIN_DATE : undefined);
 
-  // Parse existing dateTime or use current date
   const getCurrentDate = (): Date => {
-    if (!dateTime) return new Date();
+    if (!dateTime) return openAt;
 
     if (type === "date") {
       return ISODateToDate(dateTime);
@@ -124,8 +125,8 @@ export const DateInputField: FC<DateInputFieldProps> = ({
     return HHMMToDate(dateTime);
   };
 
-  const handleChange = (_: DateTimePickerEvent, selectedDate?: Date) => {
-    if (selectedDate) {
+  const handleChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
+    if (event.type === "set" && selectedDate) {
       if (type === "date") {
         onChange(formatDateToISO(selectedDate));
       } else {
@@ -170,16 +171,24 @@ export const DateInputField: FC<DateInputFieldProps> = ({
       >
         {Platform.select({
           ios: (
-            <DateTimePicker
-              accentColor={colors.primary}
-              value={getCurrentDate()}
-              mode={type}
-              onChange={handleChange}
-              locale={i18n.language}
-              maximumDate={maximumDate}
-              minimumDate={effectiveMinimumDate}
-              accessibilityLabel={accessibilityLabel}
-            />
+            <Box justifyContent="center">
+              {!dateTime && (
+                <Box position="absolute" pointerEvents="none">
+                  {displayValue}
+                </Box>
+              )}
+              <DateTimePicker
+                style={!dateTime && styles.emptyIosPicker}
+                accentColor={colors.primary}
+                value={getCurrentDate()}
+                mode={type}
+                onChange={handleChange}
+                locale={i18n.language}
+                maximumDate={maximumDate}
+                minimumDate={effectiveMinimumDate}
+                accessibilityLabel={accessibilityLabel}
+              />
+            </Box>
           ),
           android: (
             <TouchableOpacity
@@ -217,5 +226,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: 52,
     paddingHorizontal: 5,
+  },
+  // The iOS picker always draws a date. Nearly transparent, it still takes the
+  // tap on "Choose"; iOS ignores touches below an opacity of 0.01.
+  emptyIosPicker: {
+    opacity: 0.02,
   },
 });

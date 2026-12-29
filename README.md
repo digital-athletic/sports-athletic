@@ -33,7 +33,7 @@ To run the full application locally, you need to start all three services.
 
 **CLI v3 changes:**
 
-- If `supabase start` says `[inbucket] ... is no longer supported`, rename `[inbucket]` to `[local_smtp]` in `supabase/config.toml`. If your scripts use `INBUCKET_URL`, change it to `MAILPIT_URL`.
+- If your scripts use `INBUCKET_URL`, change it to `MAILPIT_URL`.
 - Database commands (`db push`, `db pull`, `gen types`, etc.) target the local stack by default. Add `--remote` to target the linked hosted project.
 
 **Start the backend:**

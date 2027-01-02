@@ -5,6 +5,8 @@ import { withOpacity } from "@/theme/withOpacity";
 export const RADAR_CHART_SIZING = {
   /** Main chart diameter */
   chartSize: 220,
+  /** Share of the chart size that the outer grid circle takes, the rest is for the labels */
+  gridShare: 0.8,
   /** Center logo diameter */
   logoSize: 40,
   /** Hexagon border around logo */

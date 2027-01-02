@@ -7,15 +7,16 @@ import { Image } from "expo-image";
 import { type FC, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { RadarChart as GiftedRadarChart } from "react-native-gifted-charts";
-import Svg, { Polygon } from "react-native-svg";
+import Svg, { Circle, G, Line, Polygon, Text, TSpan } from "react-native-svg";
 import {
   radarChartColors,
   RADAR_CHART_DATA,
   RADAR_CHART_LABEL_CONFIG,
   RADAR_CHART_SIZING,
 } from "./radarChartConfig";
+import { buildRadarGeometry } from "./radarChartGeometry";
 import { calculatePercentages, SKILL_ORDER } from "./radarChartUtils";
+import { SVG_FONT_FAMILY, toSvgPoints } from "./svgChart";
 import { useChartScale } from "./useChartScale";
 
 type RadarChartProps = {
@@ -23,9 +24,9 @@ type RadarChartProps = {
 };
 
 /**
- * RadarChart component displays user skill distribution in a circular radar chart.
- * Shows 6 skill axes: Mobility, Prevention, Cardio, Stability, Warmup, and SWR (Strength).
- * It grows with the text size as far as its labels fit the width.
+ * The athlete's skill distribution on 6 axes: Mobility, Prevention, Cardio,
+ * Stability, Warmup and SWR (strength). It grows with the text size as far as its
+ * labels fit the width.
  */
 export const RadarChart: FC<RadarChartProps> = ({ userSkills }) => {
   const { t } = useTranslation();
@@ -37,15 +38,16 @@ export const RadarChart: FC<RadarChartProps> = ({ userSkills }) => {
     useChartScale(),
     width / RADAR_CHART_SIZING.contentWidth,
   );
-  const chartSize = RADAR_CHART_SIZING.chartSize * scale;
+  const gridSize =
+    RADAR_CHART_SIZING.chartSize * RADAR_CHART_SIZING.gridShare * scale;
   const containerHeight = RADAR_CHART_SIZING.containerHeight * scale;
   const logoBorderSize = RADAR_CHART_SIZING.logoBorderSize * scale;
   const logoSize = RADAR_CHART_SIZING.logoSize * scale;
+  const fontSize = RADAR_CHART_LABEL_CONFIG.fontSize * scale;
 
   const percentages = calculatePercentages(userSkills);
 
-  // Transform percentages to data array in SKILL_ORDER
-  // Add centerOffset so polygon doesn't collapse to center, cap at maxValue
+  // The center offset moves a zero skill away from the center point.
   const chartData = SKILL_ORDER.map((skill) =>
     Math.min(
       percentages[skill] + RADAR_CHART_DATA.centerOffset,
@@ -53,22 +55,26 @@ export const RadarChart: FC<RadarChartProps> = ({ userSkills }) => {
     ),
   );
 
-  // Create labels with skill name and percentage on separate lines
-  const labels = SKILL_ORDER.map((skill: FocusArea) => {
-    const skillName = t(`statistics.workouts.radarChart.${skill}`) as string;
-    const percentage = `${Math.round(percentages[skill])}%`;
-    return `${skillName}\n${percentage}`;
+  const geometry = buildRadarGeometry({
+    values: chartData,
+    maxValue: RADAR_CHART_DATA.maxValue,
+    sections: RADAR_CHART_DATA.sections,
+    size: gridSize,
+    // labelsPositionOffset is in chart values: the labels are 15 of 50 beyond the grid.
+    labelOffset:
+      (gridSize / 2) *
+      (RADAR_CHART_DATA.labelsPositionOffset / RADAR_CHART_DATA.maxValue),
   });
 
-  // Label config - all centered at their positions with dark text
-  const labelConfigArray = SKILL_ORDER.map(() => ({
-    fontSize: RADAR_CHART_LABEL_CONFIG.fontSize * scale,
-    stroke: chartColors.labelText,
-    textAnchor: RADAR_CHART_LABEL_CONFIG.textAnchor,
+  const labels = SKILL_ORDER.map((skill: FocusArea) => ({
+    name: t(`statistics.workouts.radarChart.${skill}`) as string,
+    percentage: `${Math.round(percentages[skill])}%`,
   }));
 
   const summary = t("statistics.workouts.radarChart.summary", {
-    values: labels.map((label) => label.replace("\n", " ")).join(", "),
+    values: labels
+      .map((label) => `${label.name} ${label.percentage}`)
+      .join(", "),
   });
 
   return (
@@ -82,44 +88,59 @@ export const RadarChart: FC<RadarChartProps> = ({ userSkills }) => {
       accessibilityLabel={summary}
     >
       <View style={styles.chartWrapper}>
-        <GiftedRadarChart
-          data={chartData}
-          maxValue={RADAR_CHART_DATA.maxValue}
-          chartSize={chartSize}
-          noOfSections={RADAR_CHART_DATA.sections}
-          labels={labels}
-          labelConfigArray={labelConfigArray}
-          labelsPositionOffset={RADAR_CHART_DATA.labelsPositionOffset}
-          circular={true}
-          polygonConfig={{
-            stroke: chartColors.primary,
-            strokeWidth: 3,
-            fill: chartColors.polygonFill,
-          }}
-          gridConfig={{
-            stroke: chartColors.grid,
-            strokeWidth: 1,
-            strokeDashArray: [4, 4],
-            fill: "transparent",
-            showGradient: false,
-          }}
-          asterLinesConfig={{
-            stroke: chartColors.grid,
-            strokeWidth: 1,
-            strokeDashArray: [4, 4],
-          }}
-          hideGrid={false}
-          hideLabels={false}
-          hideAsterLines={false}
-          startAngle={90}
-          isClockWise={true}
-          chartContainerProps={{
-            width,
-            height: containerHeight,
-            shiftX: (width - chartSize) / 2,
-            shiftY: (containerHeight - chartSize) / 2,
-          }}
-        />
+        <Svg width={width} height={containerHeight}>
+          <G
+            transform={`translate(${(width - gridSize) / 2}, ${(containerHeight - gridSize) / 2})`}
+          >
+            {geometry.gridRadii.map((radius) => (
+              <Circle
+                key={radius}
+                cx={geometry.center.x}
+                cy={geometry.center.y}
+                r={radius}
+                stroke={chartColors.grid}
+                strokeWidth={1}
+                strokeDasharray="4 4"
+                fill="transparent"
+              />
+            ))}
+            {geometry.axisEnds.map((end, index) => (
+              <Line
+                key={SKILL_ORDER[index]}
+                x1={geometry.center.x}
+                y1={geometry.center.y}
+                x2={end.x}
+                y2={end.y}
+                stroke={chartColors.grid}
+                strokeWidth={1}
+                strokeDasharray="4 4"
+              />
+            ))}
+            <Polygon
+              testID="radar-chart-polygon"
+              points={toSvgPoints(geometry.polygon)}
+              stroke={chartColors.primary}
+              strokeWidth={3}
+              fill={chartColors.polygonFill}
+            />
+            {geometry.labelAnchors.map((anchor, index) => (
+              <Text
+                key={SKILL_ORDER[index]}
+                x={anchor.x}
+                y={anchor.y}
+                fontSize={fontSize}
+                fontFamily={SVG_FONT_FAMILY}
+                fill={chartColors.labelText}
+                textAnchor={RADAR_CHART_LABEL_CONFIG.textAnchor}
+              >
+                <TSpan x={anchor.x}>{labels[index].name}</TSpan>
+                <TSpan x={anchor.x} dy={fontSize * 1.2}>
+                  {labels[index].percentage}
+                </TSpan>
+              </Text>
+            ))}
+          </G>
+        </Svg>
         <View style={styles.logoContainer}>
           <Svg width={logoBorderSize} height={logoBorderSize}>
             <Polygon

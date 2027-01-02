@@ -14,8 +14,8 @@ export const LINE_CHART_SIZING = {
   yAxisOffset: 5,
   /** Room above the plot for the top y axis label */
   yAxisExtraHeight: 10,
-  /** Room below the plot for the x axis labels, added to the library's own band */
-  labelsExtraHeight: 30,
+  /** Room below the plot for the x axis labels */
+  xAxisHeight: 43,
 } as const;
 
 /** Chart data configuration */
@@ -50,12 +50,6 @@ export const lineChartColors = (colors: Theme["colors"]) => ({
 export const LINE_CHART_STYLE = {
   /** Line thickness */
   thickness: 2,
-  /** Data point radius (0 = no visible points, matching design) */
-  dataPointRadius: 0,
-  /** Whether to curve the lines */
-  curved: false,
-  /** Whether to show area fill under lines */
-  areaChart: false,
 } as const;
 
 /** Axis styling configuration */
@@ -64,12 +58,6 @@ export const LINE_CHART_AXIS = {
   fontSize: 11,
   /** Y-axis label suffix (unit displayed after each Y-axis value) */
   yAxisSuffix: " kg",
-  /** Whether to show vertical grid lines */
-  showVerticalLines: false,
-  /** Whether to show horizontal grid lines (rules) */
-  showRules: true,
-  /** Rules line dash array [dashLength, gapLength] */
-  rulesDashArray: [0, 0],
   /** Rules line thickness */
   rulesThickness: 1,
 } as const;
@@ -78,12 +66,6 @@ export const LINE_CHART_AXIS = {
 export const LINE_CHART_LABELS = {
   /** Maximum number of x-axis labels to display (prevents crowding) */
   maxVisibleLabels: 6,
-  /** Vertical shift to position labels below the x-axis line (positive = down) */
-  verticalShift: 10,
-  /** Height of x-axis labels container */
-  labelsHeight: 50,
-  /** Horizontal shift for x-axis labels (negative = left, aligns label start with data point) */
-  labelShiftX: 0,
   /** End spacing to prevent last label from being cut off (accounts for label width) */
   endSpacing: 35,
   /** Width of a date label such as "30.06." */

@@ -2,9 +2,10 @@ import { type Side } from "@/bodyParts/types";
 import { type ThemeColor, useTheme } from "@/theme/theme";
 import { type FC } from "react";
 import { Platform, View } from "react-native";
-import { G, Path, Svg } from "react-native-svg";
+import { Path, Svg } from "react-native-svg";
 import { RegionButtons } from "./RegionButtons";
 import { BODY_FILL, MUSCLE_FILL, SILHOUETTES } from "./silhouetteData";
+import { SilhouetteRegionGroup } from "./SilhouetteRegionGroup";
 import {
   type SilhouetteGender,
   type SilhouetteRegion,
@@ -74,12 +75,7 @@ type RegionLayerProps = {
   regionTestIDPrefix: string;
 };
 
-/**
- * Interactive region layer. The role and `aria-*` props reach only the web DOM
- * (react-native-svg drops them natively, see RegionButtons). The role must not
- * be "button": react-native-web swaps those to real `<button>` tags, which are
- * invalid (invisible) inside `<svg>`.
- */
+/** Interactive region layer: one pressable group per muscle region. */
 const InteractiveRegions: FC<RegionLayerProps & Interactive> = ({
   regions,
   highlights,
@@ -92,13 +88,11 @@ const InteractiveRegions: FC<RegionLayerProps & Interactive> = ({
     <>
       {regions.map((region) => {
         const color = resolveHighlightColor(highlights, region.id);
-        const highlighted = color !== undefined;
         return (
-          <G
+          <SilhouetteRegionGroup
             key={region.id}
-            aria-label={getRegionLabel(region.id)}
-            role="checkbox"
-            aria-checked={highlighted ? "true" : "false"}
+            label={getRegionLabel(region.id)}
+            checked={color !== undefined}
             testID={`${regionTestIDPrefix}${region.id}`}
             onPress={() => onRegionPress(region.id)}
           >
@@ -109,7 +103,7 @@ const InteractiveRegions: FC<RegionLayerProps & Interactive> = ({
                 fill={color ? theme.colors[color] : MUSCLE_FILL}
               />
             ))}
-          </G>
+          </SilhouetteRegionGroup>
         );
       })}
     </>

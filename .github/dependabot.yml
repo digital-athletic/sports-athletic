@@ -31,6 +31,14 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    # Must match the Playwright image tag in e2e.yml and docker-compose.yml.
+    # Bump them together by hand.
+    ignore:
+      - dependency-name: "@playwright/test"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
     groups:
       trainer-web:
         applies-to: version-updates

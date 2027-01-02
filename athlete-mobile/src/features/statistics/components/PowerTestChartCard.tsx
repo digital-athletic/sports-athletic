@@ -1,5 +1,4 @@
 import { PowerTest as Chart } from "@/charts/PowerTest";
-import { Coaching } from "@/common/Coaching";
 import { LegendPill } from "@/common/LegendPill";
 import type { ScaleType } from "@/features/statistics/models/WorkoutsData";
 import { POWER_TEST_EXERCISES } from "@/features/statistics/models/powerTestExercises";
@@ -10,7 +9,6 @@ import { type FC } from "react";
 import { useTranslation } from "react-i18next";
 
 interface PowerTestChartCardProps {
-  hasChartData: boolean;
   /** Undefined shows the whole history. */
   scale?: ScaleType;
 }
@@ -38,26 +36,15 @@ const Legend: FC = () => {
   );
 };
 
-/** The strength test chart and its legend pills in one card, or the gym hint without data. */
-export const PowerTestChartCard: FC<PowerTestChartCardProps> = ({
-  hasChartData,
-  scale,
-}) => {
-  const { t } = useTranslation();
-
-  if (!hasChartData) {
-    return <Coaching text={t("statistics.powerTest.gymOnly")} />;
-  }
-
-  return (
-    <Card
-      variant="outlined"
-      paddingBottom="m"
-      overflow="hidden"
-      testID="power-test-chart-card"
-    >
-      <Chart scale={scale} />
-      <Legend />
-    </Card>
-  );
-};
+/** The strength test chart and its legend pills in one card, with empty axes before the first result. */
+export const PowerTestChartCard: FC<PowerTestChartCardProps> = ({ scale }) => (
+  <Card
+    variant="outlined"
+    paddingBottom="m"
+    overflow="hidden"
+    testID="power-test-chart-card"
+  >
+    <Chart scale={scale} />
+    <Legend />
+  </Card>
+);

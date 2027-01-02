@@ -35,10 +35,7 @@ jest.mock("react-native-gifted-charts", () => ({
 describe("PowerTest LineChart", () => {
   beforeEach(() => {
     capturedProps = null;
-    mockUsePowerTestData.mockReturnValue({
-      chartData: mockChartData,
-      hasChartData: true,
-    });
+    mockUsePowerTestData.mockReturnValue({ chartData: mockChartData });
   });
 
   describe("data transformation", () => {
@@ -193,8 +190,8 @@ describe("PowerTest LineChart", () => {
     });
   });
 
-  describe("empty data handling", () => {
-    it("returns null when chart data is empty", async () => {
+  describe("before the first result", () => {
+    beforeEach(() => {
       mockUsePowerTestData.mockReturnValue({
         chartData: {
           dates: [],
@@ -204,30 +201,46 @@ describe("PowerTest LineChart", () => {
           benchPress: [],
           shoulderPress: [],
         },
-        hasChartData: false,
       });
-
-      const { queryByTestId } = await render(<PowerTest />);
-
-      expect(queryByTestId("power-test-line-chart")).toBeNull();
     });
 
-    it("does not render chart component when data is empty", async () => {
-      mockUsePowerTestData.mockReturnValue({
-        chartData: {
-          dates: [],
-          kneeDominant: [],
-          deadlift: [],
-          rowing: [],
-          benchPress: [],
-          shoulderPress: [],
-        },
-        hasChartData: false,
-      });
+    it("draws the axes up to the default maximum", async () => {
+      const { getByTestId } = await render(<PowerTest />);
+      await fireEvent(
+        getByTestId("power-test-line-chart"),
+        "layout",
+        LAYOUT_EVENT,
+      );
 
-      await render(<PowerTest />);
+      expect(capturedProps?.maxValue).toBe(120);
+    });
 
-      expect(capturedProps).toBeNull();
+    it("writes the weights without decimals", async () => {
+      const { getByTestId } = await render(<PowerTest />);
+      await fireEvent(
+        getByTestId("power-test-line-chart"),
+        "layout",
+        LAYOUT_EVENT,
+      );
+
+      expect(capturedProps?.showFractionalValues).toBe(false);
+    });
+
+    it("draws no visible line", async () => {
+      const { getByTestId } = await render(<PowerTest />);
+      await fireEvent(
+        getByTestId("power-test-line-chart"),
+        "layout",
+        LAYOUT_EVENT,
+      );
+
+      expect([
+        capturedProps?.color,
+        capturedProps?.color2,
+        capturedProps?.color3,
+        capturedProps?.color4,
+        capturedProps?.color5,
+      ]).toEqual(Array(5).fill("transparent"));
     });
   });
 });

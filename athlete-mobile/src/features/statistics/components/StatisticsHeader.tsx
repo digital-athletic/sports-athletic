@@ -1,4 +1,3 @@
-import { StatisticsExportButton } from "@/features/statistics/components/StatisticsExportButton";
 import type { ExportKind } from "@/features/statistics/models/statisticsCsv";
 import type { ScaleType } from "@/features/statistics/models/WorkoutsData";
 import { ChoiceChips } from "@/form/ChoiceChips";
@@ -20,7 +19,7 @@ interface StatisticsHeaderProps {
 const isScale = (value: string): value is ScaleType =>
   SCALES.some((scale) => scale === value);
 
-/** Headline, toggle between training and power test, range chips and CSV export. */
+/** Headline, toggle between training and power test, and range chips. */
 export const StatisticsHeader: FC<StatisticsHeaderProps> = ({
   kind,
   onKindChange,
@@ -57,24 +56,19 @@ export const StatisticsHeader: FC<StatisticsHeaderProps> = ({
           },
         ]}
       />
-      <Box flexDirection="row" alignItems="center" gap="s">
-        <Box flex={1}>
-          <ChoiceChips
-            size="compact"
-            accessibilityLabel={t("statistics.workouts.scalesLabel")}
-            value={scale}
-            onChange={(value) => {
-              if (isScale(value)) setScale(value);
-            }}
-            options={SCALES.map((option) => ({
-              value: option,
-              label: t(`statistics.workouts.scalesShort.${option}`),
-              accessibilityLabel: t(`statistics.workouts.scales.${option}`),
-            }))}
-          />
-        </Box>
-        <StatisticsExportButton kind={kind} scale={scale} />
-      </Box>
+      <ChoiceChips
+        size="compact"
+        accessibilityLabel={t("statistics.workouts.scalesLabel")}
+        value={scale}
+        onChange={(value) => {
+          if (isScale(value)) setScale(value);
+        }}
+        options={SCALES.map((option) => ({
+          value: option,
+          label: t(`statistics.workouts.scalesShort.${option}`),
+          accessibilityLabel: t(`statistics.workouts.scales.${option}`),
+        }))}
+      />
     </Box>
   );
 };

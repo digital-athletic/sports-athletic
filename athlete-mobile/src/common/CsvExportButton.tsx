@@ -15,7 +15,7 @@ type CsvExportButtonProps = {
 
 /**
  * Download icon with the text "CSV", grey while disabled, with the size and tap area of
- * the header icon buttons. Shown in the Performance tests header and after the Statistics range chips.
+ * the header icon buttons. Shown in the Performance tests header and in the Statistics list titles.
  */
 export const CsvExportButton: FC<CsvExportButtonProps> = ({
   onPress,

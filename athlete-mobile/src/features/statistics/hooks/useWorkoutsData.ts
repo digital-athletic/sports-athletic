@@ -4,7 +4,6 @@ import {
   type WorkoutsSummary,
 } from "@/features/statistics/models/WorkoutsData";
 import { filterWorkoutsByRange } from "@/features/statistics/models/rangeFilter";
-import { useUserProfileStore } from "@/store/userProfileStore";
 
 const INITIAL_USER_SKILLS: UserSkills = {
   PREVENTION: 0,
@@ -23,10 +22,6 @@ export const useWorkoutsData = ({
   workouts,
   trainingPlan = null,
 }: UseWorkoutsDataParams) => {
-  const anamnesisCompleted = useUserProfileStore(
-    (state) => state.anamnesisCompleted,
-  );
-
   const filteredWorkouts = filterWorkoutsByRange(workouts, scale, trainingPlan);
 
   const summaryData: WorkoutsSummary = filteredWorkouts.reduce(
@@ -51,17 +46,5 @@ export const useWorkoutsData = ({
     { ...INITIAL_USER_SKILLS },
   );
 
-  const sortedWorkouts = [...workouts].sort(
-    (a, b) => b.timestamp - a.timestamp,
-  );
-
-  const hasWorkouts = workouts.length > 0;
-
-  return {
-    summaryData,
-    userSkills,
-    sortedWorkouts,
-    hasWorkouts,
-    anamnesisCompleted,
-  };
+  return { summaryData, userSkills };
 };

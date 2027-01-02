@@ -1,5 +1,4 @@
 import { useExerciseProgressStore } from "@/store/exerciseProgressStore";
-import { useUserProfileStore } from "@/store/userProfileStore";
 import { useState } from "react";
 import {
   PowerTestChartData,
@@ -26,10 +25,6 @@ export const usePowerTestData = (options: UsePowerTestDataOptions = {}) => {
       ? filterStrengthTestsByRange(storedHistory, scale)
       : storedHistory;
 
-  const anamnesisCompleted = useUserProfileStore(
-    (state) => state.anamnesisCompleted,
-  );
-
   // Initialize with first entry expanded if on success screen
   const [expandedEntries, setExpandedEntries] = useState<boolean[]>(
     () => testHistory?.map((_, index) => index === 0 && expandFirstEntry) ?? [],
@@ -39,8 +34,7 @@ export const usePowerTestData = (options: UsePowerTestDataOptions = {}) => {
 
   const sortedHistory = sortTestHistoryByDate(testHistory);
 
-  const hasHistory = testHistory && testHistory.length > 0;
-  const hasChartData = chartData.dates.length > 0;
+  const hasStoredResults = (storedHistory?.length ?? 0) > 0;
 
   const toggleHistoryEntry = (index: number) => {
     setExpandedEntries((prev) => {
@@ -53,12 +47,9 @@ export const usePowerTestData = (options: UsePowerTestDataOptions = {}) => {
   const isEntryExpanded = (index: number) => expandedEntries[index] ?? false;
 
   return {
-    testHistory,
     sortedHistory,
     chartData,
-    hasHistory,
-    hasChartData,
-    anamnesisCompleted,
+    hasStoredResults,
     toggleHistoryEntry,
     isEntryExpanded,
   };

@@ -1111,7 +1111,10 @@
       "label": "Statistics view"
     },
     "export": {
-      "label": "Download statistics as CSV",
+      "label": {
+        "workouts": "Download trainings as CSV",
+        "strength-tests": "Download strength test results as CSV"
+      },
       "headers": {
         "workoutId": "Workout ID",
         "date": "Date",
@@ -1148,7 +1151,6 @@
       "testNotPossible": "Power test not possible",
       "anamnesisNeeded": "Please complete your profile first.",
       "startNow": "Start Now",
-      "gymOnly": "The power test will only take place in the gym.",
       "axisWeight": "kg",
       "axisDate": "Day",
       "legendSquad": "Squat",
@@ -1156,8 +1158,8 @@
       "legendBenchPress": "Bench press",
       "legendRowing": "Rowing",
       "legendShoulderPress": "Shoulder press",
-      "startNewTest": "Start Strength Test",
-      "enterManually": "Enter Strength Test Results",
+      "startTest": "Start test",
+      "enterResults": "Enter results",
       "showPerformanceTests": "Show performance tests",
       "toggleEntry": "Toggle test entry for {{date}}",
       "squad": "Squat",
@@ -1166,6 +1168,7 @@
       "rowing": "Rowing",
       "shoulderPress": "Shoulder press",
       "noTestYet": "Your results will be listed here as soon as you have completed your first test.",
+      "noTestInRange": "No test results in this time range.",
       "yourResults": "Your test results"
     },
     "workouts": {
@@ -1183,6 +1186,7 @@
       },
       "scalesLabel": "Time range",
       "noWorkoutYet": "No trainings yet",
+      "noWorkoutInRange": "No trainings in this time range.",
       "recentWorkouts": "Recent workouts",
       "workoutTitle": "{{date}} · {{time}}",
       "workoutLine": {

@@ -150,13 +150,11 @@ export class StatisticsPage extends BasePage {
    * Verifies workouts are displayed (at least one workout completed).
    */
   async expectHasWorkouts(): Promise<void> {
-    await expect(
-      this.page.getByTestId("workouts-list-container"),
-    ).toBeVisible();
+    await expect(this.page.getByTestId("workouts-list")).toBeVisible();
   }
 
   /**
-   * Gets the screen header that holds the time scale buttons and the export button.
+   * Gets the screen header that holds the time scale buttons.
    */
   private getHeader() {
     return this.page.getByTestId("statistics-header");
@@ -194,10 +192,10 @@ export class StatisticsPage extends BasePage {
   }
 
   /**
-   * Gets the CSV export button in the screen header.
+   * Gets the CSV export button in the title of the list the view shows.
    */
   getExportButton() {
-    return this.page.getByTestId("statistics-export-button");
+    return this.page.getByTestId(/^statistics-export-button-/);
   }
 
   /**
@@ -280,7 +278,7 @@ export class StatisticsPage extends BasePage {
    */
   async expectHasTestResults(): Promise<void> {
     await expect(
-      this.page.getByTestId("power-test-results-container"),
+      this.page.getByTestId("power-test-results-list"),
     ).toBeVisible();
   }
 
@@ -299,7 +297,7 @@ export class StatisticsPage extends BasePage {
   }
 
   /**
-   * Verifies the "Start New Test" button is visible.
+   * Verifies the "Start test" button is visible.
    */
   async expectStartTestButtonVisible(): Promise<void> {
     await expect(
@@ -522,16 +520,6 @@ export class StatisticsPage extends BasePage {
       this.getPowerTestLineChart(),
       "Power test line chart should be visible",
     ).toBeVisible({ timeout: 5000 });
-  }
-
-  /**
-   * Verifies the power test line chart is NOT visible (empty state).
-   */
-  async expectPowerTestLineChartNotVisible(): Promise<void> {
-    await expect(
-      this.getPowerTestLineChart(),
-      "Power test line chart should not be visible in empty state",
-    ).not.toBeVisible();
   }
 
   /**

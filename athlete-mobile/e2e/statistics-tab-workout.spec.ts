@@ -22,7 +22,6 @@ test.describe("Statistics: athlete without workouts", () => {
     await statsPage.expectEmptyState();
     await statsPage.expectTrainingTabActive();
     await statsPage.expectSummaryValues({ duration: 0, weight: 0 });
-    await expect(page.getByText("Recent workouts")).not.toBeVisible();
     await statsPage.expectTimeScaleButtonsVisible();
 
     // The radar chart stays visible and matches the zero values of the summary

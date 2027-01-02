@@ -10,7 +10,7 @@ interface StatisticsExportButtonProps {
   scale: ScaleType;
 }
 
-/** Header button that downloads the active sub tab and range as CSV. */
+/** "CSV" in the title of "Recent workouts" or "Your test results": downloads that list for the chosen range. */
 export const StatisticsExportButton: FC<StatisticsExportButtonProps> = ({
   kind,
   scale,
@@ -22,8 +22,8 @@ export const StatisticsExportButton: FC<StatisticsExportButtonProps> = ({
     <CsvExportButton
       onPress={exportCsv}
       disabled={!canExport}
-      accessibilityLabel={t("statistics.export.label")}
-      testID="statistics-export-button"
+      accessibilityLabel={t(`statistics.export.label.${kind}`)}
+      testID={`statistics-export-button-${kind}`}
     />
   );
 };

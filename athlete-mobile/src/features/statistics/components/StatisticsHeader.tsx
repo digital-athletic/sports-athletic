@@ -14,6 +14,8 @@ interface StatisticsHeaderProps {
   onKindChange: (kind: ExportKind) => void;
   scale: ScaleType;
   setScale: (scale: ScaleType) => void;
+  /** Side by side both views show, and athletes under 16 see Training only. */
+  showsToggle: boolean;
 }
 
 const isScale = (value: string): value is ScaleType =>
@@ -25,6 +27,7 @@ export const StatisticsHeader: FC<StatisticsHeaderProps> = ({
   onKindChange,
   scale,
   setScale,
+  showsToggle,
 }) => {
   const { t } = useTranslation();
 
@@ -39,23 +42,25 @@ export const StatisticsHeader: FC<StatisticsHeaderProps> = ({
       <Text variant="display" accessibilityRole="header">
         {t("statistics.screenTitle")}
       </Text>
-      <SegmentedControl<ExportKind>
-        accessibilityLabel={t("statistics.tabs.label")}
-        value={kind}
-        onChange={onKindChange}
-        options={[
-          {
-            value: "workouts",
-            label: t("statistics.tabs.workouts"),
-            testID: "statistics-tab-workouts",
-          },
-          {
-            value: "strength-tests",
-            label: t("statistics.tabs.powerTest"),
-            testID: "statistics-tab-tests",
-          },
-        ]}
-      />
+      {showsToggle && (
+        <SegmentedControl<ExportKind>
+          accessibilityLabel={t("statistics.tabs.label")}
+          value={kind}
+          onChange={onKindChange}
+          options={[
+            {
+              value: "workouts",
+              label: t("statistics.tabs.workouts"),
+              testID: "statistics-tab-workouts",
+            },
+            {
+              value: "strength-tests",
+              label: t("statistics.tabs.powerTest"),
+              testID: "statistics-tab-tests",
+            },
+          ]}
+        />
+      )}
       <ChoiceChips
         size="compact"
         accessibilityLabel={t("statistics.workouts.scalesLabel")}

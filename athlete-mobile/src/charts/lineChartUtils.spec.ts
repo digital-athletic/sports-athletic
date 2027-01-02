@@ -2,7 +2,7 @@ import type { PowerTestChartData } from "@/features/statistics/models/ChartData"
 import {
   calculateLabelStep,
   calculateSpacing,
-  calculateYAxisMax,
+  calculateYAxis,
   shouldShowLabel,
   transformToLineData,
 } from "./lineChartUtils";
@@ -128,7 +128,7 @@ describe("lineChartUtils", () => {
     });
   });
 
-  describe("calculateYAxisMax", () => {
+  describe("calculateYAxis", () => {
     it("returns default max (120) for empty data", () => {
       const chartData: PowerTestChartData = {
         dates: [],
@@ -139,7 +139,7 @@ describe("lineChartUtils", () => {
         shoulderPress: [],
       };
 
-      expect(calculateYAxisMax(chartData)).toBe(120);
+      expect(calculateYAxis(chartData, 200).max).toBe(120);
     });
 
     it("returns default max (120) when all values are zero", () => {
@@ -152,7 +152,7 @@ describe("lineChartUtils", () => {
         shoulderPress: [0],
       };
 
-      expect(calculateYAxisMax(chartData)).toBe(120);
+      expect(calculateYAxis(chartData, 200).max).toBe(120);
     });
 
     it("rounds up to nearest 20 with padding for values under 120", () => {
@@ -166,7 +166,7 @@ describe("lineChartUtils", () => {
       };
 
       // Max is 100, with 1.1x padding = 110, rounded up to 120
-      expect(calculateYAxisMax(chartData)).toBe(120);
+      expect(calculateYAxis(chartData, 200).max).toBe(120);
     });
 
     it("expands beyond default max for high values", () => {
@@ -180,8 +180,26 @@ describe("lineChartUtils", () => {
       };
 
       // Max is 150, with 1.1x padding = 165, rounded up to 180
-      expect(calculateYAxisMax(chartData)).toBe(180);
+      expect(calculateYAxis(chartData, 200).max).toBe(180);
     });
+
+    it.each([140, 200, 400])(
+      "keeps the labels of high values apart in a chart of %i points",
+      (chartHeight) => {
+        const chartData: PowerTestChartData = {
+          dates: ["2024-07-06"],
+          kneeDominant: [500],
+          deadlift: [130],
+          rowing: [50],
+          benchPress: [60],
+          shoulderPress: [35],
+        };
+
+        const { max, step } = calculateYAxis(chartData, chartHeight);
+
+        expect(chartHeight / (max / step)).toBeGreaterThanOrEqual(20);
+      },
+    );
   });
 
   describe("calculateLabelStep", () => {

@@ -1,6 +1,10 @@
 import type { PowerTestChartData } from "@/features/statistics/models/ChartData";
 import { formatDateTick } from "@/features/statistics/models/ChartData";
-import { LINE_CHART_DATA, LINE_CHART_LABELS } from "./lineChartConfig";
+import {
+  LINE_CHART_DATA,
+  LINE_CHART_LABELS,
+  LINE_CHART_SIZING,
+} from "./lineChartConfig";
 
 /**
  * Data item format expected by react-native-gifted-charts LineChart.
@@ -123,33 +127,27 @@ export const calculateSpacing = (
 };
 
 /**
- * Calculates the optimal Y-axis maximum value based on data.
- * Rounds up to nearest step value (20) and adds padding.
+ * Calculates the Y-axis maximum with padding above the highest value, and the
+ * smallest label step whose labels fit the chart height without overlapping.
  */
-export const calculateYAxisMax = (chartData: PowerTestChartData): number => {
-  const allValues = [
+export const calculateYAxis = (
+  chartData: PowerTestChartData,
+  chartHeight: number,
+): { max: number; step: number } => {
+  const { defaultMaxValue, maxValuePadding, stepValues } = LINE_CHART_DATA;
+  const highestValue = Math.max(
+    0,
     ...chartData.kneeDominant,
     ...chartData.deadlift,
     ...chartData.rowing,
     ...chartData.benchPress,
     ...chartData.shoulderPress,
-  ];
+  );
+  const paddedMax = Math.max(highestValue * maxValuePadding, defaultMaxValue);
+  const maxSections = chartHeight / LINE_CHART_SIZING.minSectionHeight;
+  const step =
+    stepValues.find((value) => Math.ceil(paddedMax / value) <= maxSections) ??
+    Math.max(...stepValues);
 
-  if (allValues.length === 0) {
-    return LINE_CHART_DATA.defaultMaxValue;
-  }
-
-  const maxValue = Math.max(...allValues);
-
-  if (maxValue === 0) {
-    return LINE_CHART_DATA.defaultMaxValue;
-  }
-
-  // Round up to nearest step value and add padding
-  const paddedMax = maxValue * LINE_CHART_DATA.maxValuePadding;
-  const roundedMax =
-    Math.ceil(paddedMax / LINE_CHART_DATA.stepValue) *
-    LINE_CHART_DATA.stepValue;
-
-  return Math.max(roundedMax, LINE_CHART_DATA.defaultMaxValue);
+  return { max: Math.ceil(paddedMax / step) * step, step };
 };

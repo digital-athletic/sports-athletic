@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import type { AssignableTeamRole, Team, TeamMember } from "../types/team";
 import {
@@ -16,14 +16,13 @@ import {
   ApiError,
 } from "../services/teamsApi";
 import { supabase } from "../services/supabase";
+import { useLoad } from "./useLoad";
 
 export function useTeam(teamId: string | null) {
   const { t } = useTranslation();
   const [team, setTeam] = useState<Team | null>(null);
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [inviteCodes, setInviteCodes] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [currentUserDisplayName, setCurrentUserDisplayName] = useState<
     string | null
@@ -43,49 +42,44 @@ export function useTeam(teamId: string | null) {
     [t],
   );
 
+  const toLoadError = useCallback(
+    (err: unknown) => translateError(err, "common.error"),
+    [translateError],
+  );
+
   const loadTeam = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      setCurrentUserId(user?.id ?? null);
-      setCurrentUserDisplayName(
-        (user?.user_metadata?.display_name as string | undefined) ?? null,
-      );
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    setCurrentUserId(user?.id ?? null);
+    setCurrentUserDisplayName(
+      (user?.user_metadata?.display_name as string | undefined) ?? null,
+    );
 
-      if (!teamId) {
-        setTeam(null);
-        setMembers([]);
-        setInviteCodes([]);
-        return;
-      }
-
-      const currentTeam = await getTeamById(teamId);
-      setTeam(currentTeam);
-
-      if (currentTeam) {
-        const [teamMembers, codes] = await Promise.all([
-          getTeamMembers(currentTeam.id),
-          getTeamInviteCodes(currentTeam.id),
-        ]);
-        setMembers(teamMembers);
-        setInviteCodes(codes);
-      } else {
-        setMembers([]);
-        setInviteCodes([]);
-      }
-    } catch (err) {
-      setError(translateError(err, "common.error"));
-    } finally {
-      setLoading(false);
+    if (!teamId) {
+      setTeam(null);
+      setMembers([]);
+      setInviteCodes([]);
+      return;
     }
-  }, [teamId, translateError]);
 
-  useEffect(() => {
-    loadTeam();
-  }, [loadTeam]);
+    const currentTeam = await getTeamById(teamId);
+    setTeam(currentTeam);
+
+    if (currentTeam) {
+      const [teamMembers, codes] = await Promise.all([
+        getTeamMembers(currentTeam.id),
+        getTeamInviteCodes(currentTeam.id),
+      ]);
+      setMembers(teamMembers);
+      setInviteCodes(codes);
+    } else {
+      setMembers([]);
+      setInviteCodes([]);
+    }
+  }, [teamId]);
+
+  const { loading, error, setError, reload } = useLoad(loadTeam, toLoadError);
 
   const createTeam = async (name: string, description?: string) => {
     setError(null);
@@ -99,7 +93,7 @@ export function useTeam(teamId: string | null) {
         created_at: result.created_at,
       });
       setInviteCodes([result.invite_code]);
-      await loadTeam();
+      await reload();
       return result;
     } catch (err) {
       const message = translateError(err, "teamManagement.createTeam.error");
@@ -128,7 +122,7 @@ export function useTeam(teamId: string | null) {
     setError(null);
     try {
       const result = await acceptInvitationApi(code);
-      await loadTeam();
+      await reload();
       return result;
     } catch (err) {
       const message = translateError(err, "teamManagement.joinTeam.error");
@@ -251,6 +245,6 @@ export function useTeam(teamId: string | null) {
     removeMember,
     setMemberRole,
     updateGuidance,
-    refresh: loadTeam,
+    refresh: reload,
   };
 }

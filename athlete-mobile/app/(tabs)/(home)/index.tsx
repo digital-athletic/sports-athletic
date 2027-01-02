@@ -17,7 +17,7 @@ import { ScrollBox } from "@/theme/ScrollBox";
 import { Text } from "@/theme/Text";
 import { useWindowClass } from "@/theme/useWindowClass";
 import { Stack, router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -36,6 +36,7 @@ export default function HomeScreen() {
   const windowClass = useWindowClass();
   const isShortLandscape = windowClass === "shortLandscape";
   const insets = useSafeAreaInsets();
+  const hasResumedRef = useRef(false);
 
   useEffect(() => {
     Logger.logEvent("home_opened");
@@ -55,10 +56,14 @@ export default function HomeScreen() {
       }
 
       // A started and unfinished workout survives an OS kill in the persisted store
-      // and is resumed directly; stale leftovers that were never started are discarded.
+      // and opens on top of Home, so every way out of it can go back to Home.
+      // Stale leftovers that were never started are discarded.
       // Runs after the anamnesis gate: a resumable workout implies completed anamnesis.
       if (isResumableSession(activeTraining, time)) {
-        router.replace(
+        // The effect reruns on store updates; a second push would stack the training twice.
+        if (hasResumedRef.current) return;
+        hasResumedRef.current = true;
+        router.push(
           getTrainingRouteForMode(
             trainingViewMode,
             featureFlags.trainingListViewEnabled,

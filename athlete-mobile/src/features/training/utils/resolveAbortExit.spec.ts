@@ -37,6 +37,10 @@ describe("resolveAbortExit", () => {
         name: "power test opened from Statistics or More",
         routes: ["muscle-soreness", "training-list"],
       },
+      {
+        name: "checklist resumed on top of Home after a restart",
+        routes: ["training-list"],
+      },
     ])(
       "returns ORIGIN for a $name when the parent can go back",
       ({ routes }) => {
@@ -44,7 +48,7 @@ describe("resolveAbortExit", () => {
       },
     );
 
-    it("returns HOME for a resumed checklist with no screen below", () => {
+    it("returns HOME for a checklist opened with no screen below", () => {
       expect(resolveAbortExit(["training-list"], false)).toBe("HOME");
     });
 

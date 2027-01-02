@@ -30,6 +30,18 @@ const renderProfileStack = () =>
     { initialUrl: "/equipment", wrapper: RootProvider },
   );
 
+describe("ProfileStackLayout: back button", () => {
+  it("lets the back arrow of a screen replace the system back button", async () => {
+    await renderProfileStack();
+    const headers = screen.container.queryAll(
+      (element) => element.type === "RNSScreenStackHeaderConfig",
+    );
+    expect(
+      headers.map((header) => header.props.backButtonInCustomView),
+    ).toEqual([false, false]);
+  });
+});
+
 describe("ProfileStackLayout: sidebar", () => {
   afterEach(async () => {
     await setWindow(750, 1334);

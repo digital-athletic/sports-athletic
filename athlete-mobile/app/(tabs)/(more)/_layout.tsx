@@ -58,7 +58,7 @@ export default function ProfileStackLayout() {
             return {
               headerShown: true,
               headerBackButtonDisplayMode: "minimal",
-              headerBackVisible: !isDetailRoot,
+              headerBackVisible: isDetailRoot ? false : undefined,
               headerLeft: isDetailRoot ? () => null : undefined,
               gestureEnabled: !isDetailRoot,
               animation: showsSidebar ? "none" : "default",

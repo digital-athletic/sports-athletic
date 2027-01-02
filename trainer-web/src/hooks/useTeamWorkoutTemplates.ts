@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   deleteTeamWorkout,
@@ -12,6 +12,7 @@ import type {
   TeamWorkout,
   TeamWorkoutStatus,
 } from "../types/team";
+import { useLoad } from "./useLoad";
 
 /**
  * The workout templates of a team, for the Workouts tab. Not to be confused
@@ -20,8 +21,6 @@ import type {
 export function useTeamWorkoutTemplates(teamId: string | null) {
   const { t } = useTranslation();
   const [workouts, setWorkouts] = useState<TeamWorkout[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const translateError = useCallback(
     (err: unknown): string => {
@@ -36,25 +35,10 @@ export function useTeamWorkoutTemplates(teamId: string | null) {
   );
 
   const load = useCallback(async () => {
-    if (!teamId) {
-      setWorkouts([]);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    try {
-      setWorkouts(await getTeamWorkouts(teamId));
-    } catch (err) {
-      setError(translateError(err));
-    } finally {
-      setLoading(false);
-    }
-  }, [teamId, translateError]);
+    setWorkouts(teamId ? await getTeamWorkouts(teamId) : []);
+  }, [teamId]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  const { loading, error } = useLoad(load, translateError);
 
   /** Throws an Error whose message is already translated. */
   const saveWorkout = async (

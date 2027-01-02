@@ -1,4 +1,49 @@
 import { ExpoConfig } from "expo/config";
+import {
+  AndroidConfig,
+  type ConfigPlugin,
+  withAndroidColors,
+  withAndroidColorsNight,
+  withAndroidStyles,
+} from "expo/config-plugins";
+
+const ACCENT_COLOR_NAME = "colorAccent";
+
+/**
+ * Sets colorAccent on the Android app theme, with a night variant. Native
+ * dialogs such as the date and time pickers take their accent from it.
+ */
+const withAndroidAccentColor: ConfigPlugin<{ light: string; dark: string }> = (
+  config,
+  { light, dark },
+) => {
+  config = withAndroidColors(config, (colorsConfig) => {
+    colorsConfig.modResults = AndroidConfig.Colors.assignColorValue(
+      colorsConfig.modResults,
+      { name: ACCENT_COLOR_NAME, value: light },
+    );
+    return colorsConfig;
+  });
+  config = withAndroidColorsNight(config, (colorsConfig) => {
+    colorsConfig.modResults = AndroidConfig.Colors.assignColorValue(
+      colorsConfig.modResults,
+      { name: ACCENT_COLOR_NAME, value: dark },
+    );
+    return colorsConfig;
+  });
+  return withAndroidStyles(config, (stylesConfig) => {
+    stylesConfig.modResults = AndroidConfig.Styles.assignStylesValue(
+      stylesConfig.modResults,
+      {
+        add: true,
+        parent: AndroidConfig.Styles.getAppThemeGroup(),
+        name: ACCENT_COLOR_NAME,
+        value: `@color/${ACCENT_COLOR_NAME}`,
+      },
+    );
+    return stylesConfig;
+  });
+};
 
 const variant =
   (process.env.APP_VARIANT as
@@ -27,7 +72,7 @@ const packageName = {
   production: "de.digital_athletic.app",
 }[variant];
 
-export default (): ExpoConfig => ({
+const config: ExpoConfig = {
   name,
   slug: "digital-athletic",
   scheme: "digitalathletic",
@@ -85,28 +130,7 @@ export default (): ExpoConfig => ({
     "expo-system-ui",
     "expo-sharing",
     "expo-status-bar",
-    [
-      "@react-native-community/datetimepicker",
-      {
-        android: {
-          datePicker: {
-            colorAccent: {
-              light: "#C71B1B",
-            },
-            textColor: {
-              light: "#C71B1B",
-            },
-            colorControlActivated: {
-              light: "#C71B1B",
-            },
-          },
-          timePicker: {
-            headerBackground: { light: "#C71B1B" },
-            numbersSelectorColor: { light: "#C71B1B" },
-          },
-        },
-      },
-    ],
+    "@react-native-community/datetimepicker",
   ],
   extra: {
     eas: {
@@ -117,4 +141,13 @@ export default (): ExpoConfig => ({
     typedRoutes: true,
     reactCompiler: true,
   },
-});
+};
+
+/**
+ * primary of the light and dark color schemes in src/theme/colors.ts. The
+ * config loader cannot import that file, a spec keeps both in sync.
+ */
+export const androidAccentColor = { light: "#C71B1B", dark: "#FFB4AA" };
+
+export default (): ExpoConfig =>
+  withAndroidAccentColor(config, androidAccentColor);

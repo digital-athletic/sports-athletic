@@ -1,37 +1,37 @@
 [
   {
     "name": "@supabase/supabase-js",
-    "version": "2.110.7",
+    "version": "2.120.1",
     "license": "MIT"
   },
   {
     "name": "express",
-    "version": "5.2.1",
+    "version": "5.3.0",
     "license": "MIT"
   },
   {
     "name": "i18next",
-    "version": "25.6.2",
+    "version": "27.2.15",
     "license": "MIT"
   },
   {
     "name": "react",
-    "version": "19.2.7",
+    "version": "19.3.1",
     "license": "MIT"
   },
   {
     "name": "react-dom",
-    "version": "19.2.7",
+    "version": "19.3.1",
     "license": "MIT"
   },
   {
     "name": "react-i18next",
-    "version": "16.3.2",
+    "version": "18.0.4",
     "license": "MIT"
   },
   {
     "name": "react-router",
-    "version": "8.4.0",
+    "version": "8.5.5",
     "license": "MIT"
   }
 ]

@@ -45,6 +45,12 @@ export default function UserProfileScreen() {
   const username = personalData.username;
   const gender = personalData.gender;
   const birthday = personalData.birthday;
+  const today = new Date();
+  const birthdayOfAge18 = new Date(
+    today.getFullYear() - 18,
+    today.getMonth(),
+    today.getDate(),
+  );
 
   const goOn = () => {
     saveDisplayName(username).catch(() => {}); // non-critical; display name re-syncs on next sign-in
@@ -108,7 +114,11 @@ export default function UserProfileScreen() {
           />
         ) : null
       }
-      action={{ label: t("screens.userProfile.goOn"), onPress: goOn }}
+      action={{
+        label: t("screens.userProfile.goOn"),
+        onPress: goOn,
+        disabled: !birthday,
+      }}
     >
       <AnamnesisQuestionContainer
         title={{ default: t("screens.userProfile.usernameTitle") }}
@@ -144,7 +154,8 @@ export default function UserProfileScreen() {
           type="date"
           dateTime={birthday}
           onChange={handleBirthdayChange}
-          maximumDate={new Date()}
+          openAt={birthdayOfAge18}
+          maximumDate={today}
           accessibilityLabel={t("screens.userProfile.birthdayTitle")}
         />
       </AnamnesisQuestionContainer>

@@ -22,6 +22,7 @@ import { FieldShell } from "./FieldShell";
 interface DateInputFieldProps {
   type: "date" | "time";
   dateTime?: string;
+  openAt?: Date;
   onChange: (value: string) => void;
   maximumDate?: Date;
   minimumDate?: Date;
@@ -40,25 +41,32 @@ interface WebDateInputProps extends Pick<
   "type" | "onChange" | "accessibilityLabel"
 > {
   value?: string;
+  openAt: string;
   min?: string;
   max?: string;
+  onFocusChange: (focused: boolean) => void;
 }
 
 /**
  * Only a complete value inside min and max reaches onChange, because the
  * browser reports "" for an incomplete date and does not stop typed dates
  * outside the limits. On blur the field shows the last valid value again.
+ * An empty field shows openAt while focused, because the picker opens there.
  */
 const WebDateInput: FC<WebDateInputProps> = ({
   type,
   value,
+  openAt,
   min,
   max,
   onChange,
+  onFocusChange,
   accessibilityLabel,
 }) => {
+  const { t } = useTranslation();
   const { colors, textVariants } = useTheme();
   const [draft, setDraft] = useState<string | null>(null);
+  const showsChoose = draft === null && !value;
 
   const handleChange = (newValue: string) => {
     setDraft(newValue);
@@ -69,24 +77,42 @@ const WebDateInput: FC<WebDateInputProps> = ({
   };
 
   return (
-    <input
-      type={type}
-      value={draft ?? value ?? ""}
-      min={min}
-      max={max}
-      aria-label={accessibilityLabel}
-      onChange={(event) => handleChange(event.target.value)}
-      onBlur={() => setDraft(null)}
-      style={{
-        border: "none",
-        background: "transparent",
-        color: colors.onSurface,
-        fontFamily: "system-ui",
-        fontSize: textVariants.body.fontSize,
-        // The full width moves the browser's picker button to the right edge.
-        width: "100%",
-      }}
-    />
+    <Box justifyContent="center">
+      {showsChoose && (
+        <Box position="absolute" pointerEvents="none">
+          <Text variant="body" color="onSurface">
+            {t("common.choose")}
+          </Text>
+        </Box>
+      )}
+      <input
+        type={type}
+        value={draft ?? value ?? ""}
+        min={min}
+        max={max}
+        aria-label={accessibilityLabel}
+        onChange={(event) => handleChange(event.target.value)}
+        onFocus={() => {
+          if (!value) setDraft(openAt);
+          onFocusChange(true);
+        }}
+        onBlur={() => {
+          setDraft(null);
+          onFocusChange(false);
+        }}
+        style={{
+          border: "none",
+          outline: "none",
+          background: "transparent",
+          // Safari shows today's date in an empty date input.
+          color: showsChoose ? "transparent" : colors.onSurface,
+          fontFamily: "system-ui",
+          fontSize: textVariants.body.fontSize,
+          // The full width moves the browser's picker button to the right edge.
+          width: "100%",
+        }}
+      />
+    </Box>
   );
 };
 
@@ -96,6 +122,7 @@ const WebDateInput: FC<WebDateInputProps> = ({
 export const DateInputField: FC<DateInputFieldProps> = ({
   type,
   dateTime,
+  openAt = new Date(),
   onChange,
   maximumDate,
   minimumDate,
@@ -103,6 +130,8 @@ export const DateInputField: FC<DateInputFieldProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
+  const [focused, setFocused] = useState(false);
+  const formatValue = type === "date" ? formatDateToISO : dateToHHMM;
 
   // The browser draws its own picker button inside a date or time input.
   const icon = Platform.select({
@@ -114,9 +143,8 @@ export const DateInputField: FC<DateInputFieldProps> = ({
   const effectiveMinimumDate =
     minimumDate ?? (type === "date" ? DEFAULT_MIN_DATE : undefined);
 
-  // Parse existing dateTime or use current date
   const getCurrentDate = (): Date => {
-    if (!dateTime) return new Date();
+    if (!dateTime) return openAt;
 
     if (type === "date") {
       return ISODateToDate(dateTime);
@@ -124,13 +152,9 @@ export const DateInputField: FC<DateInputFieldProps> = ({
     return HHMMToDate(dateTime);
   };
 
-  const handleChange = (_: DateTimePickerEvent, selectedDate?: Date) => {
-    if (selectedDate) {
-      if (type === "date") {
-        onChange(formatDateToISO(selectedDate));
-      } else {
-        onChange(dateToHHMM(selectedDate));
-      }
+  const handleChange = (event: DateTimePickerEvent, selectedDate?: Date) => {
+    if (event.type === "set" && selectedDate) {
+      onChange(formatValue(selectedDate));
     }
   };
 
@@ -162,7 +186,7 @@ export const DateInputField: FC<DateInputFieldProps> = ({
   );
 
   return (
-    <FieldShell icon={icon}>
+    <FieldShell icon={icon} focused={focused}>
       <Box
         flex={1}
         paddingHorizontal="s"
@@ -170,16 +194,29 @@ export const DateInputField: FC<DateInputFieldProps> = ({
       >
         {Platform.select({
           ios: (
-            <DateTimePicker
-              accentColor={colors.primary}
-              value={getCurrentDate()}
-              mode={type}
-              onChange={handleChange}
-              locale={i18n.language}
-              maximumDate={maximumDate}
-              minimumDate={effectiveMinimumDate}
-              accessibilityLabel={accessibilityLabel}
-            />
+            <Box>
+              <DateTimePicker
+                accentColor={colors.primary}
+                value={getCurrentDate()}
+                mode={type}
+                onChange={handleChange}
+                locale={i18n.language}
+                maximumDate={maximumDate}
+                minimumDate={effectiveMinimumDate}
+                accessibilityLabel={accessibilityLabel}
+              />
+              {/* The iOS picker always draws a date, so "Choose" covers it. */}
+              {!dateTime && (
+                <Box
+                  style={StyleSheet.absoluteFill}
+                  justifyContent="center"
+                  backgroundColor="surfaceContainerLowest"
+                  pointerEvents="none"
+                >
+                  {displayValue}
+                </Box>
+              )}
+            </Box>
           ),
           android: (
             <TouchableOpacity
@@ -196,11 +233,13 @@ export const DateInputField: FC<DateInputFieldProps> = ({
               <WebDateInput
                 type={type}
                 value={dateTime}
+                openAt={formatValue(openAt)}
                 min={
                   effectiveMinimumDate && formatDateToISO(effectiveMinimumDate)
                 }
                 max={maximumDate && formatDateToISO(maximumDate)}
                 onChange={onChange}
+                onFocusChange={setFocused}
                 accessibilityLabel={accessibilityLabel}
               />
             </Box>

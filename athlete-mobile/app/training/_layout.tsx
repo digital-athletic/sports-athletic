@@ -1,16 +1,23 @@
 import { featureFlags } from "@/config/featureFlags";
+import { useUserProfileStore } from "@/store/userProfileStore";
 import { useTheme } from "@/theme/theme";
-import { Stack } from "expo-router";
+import { Redirect, Stack } from "expo-router";
 
 /**
  * Training Stack Layout
  *
  * Active training session flow; gestures disabled on key screens.
  * Protected by Stack.Protected in the root layout; training-list is also
- * gated here on the checklist flag.
+ * gated here on the checklist flag. Until the profile is complete, every
+ * training opens the questionnaire, because the age decides the exercises.
  */
 export default function TrainingLayout() {
   const { colors } = useTheme();
+  const needsAnamnesis = useUserProfileStore(
+    (state) => state._hasHydrated && !state.anamnesisCompleted,
+  );
+
+  if (needsAnamnesis) return <Redirect href="/anamnesis" />;
 
   return (
     <Stack

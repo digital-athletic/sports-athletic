@@ -1,10 +1,12 @@
 import HomeScreen from "../../../app/(tabs)/(home)/index";
 import type { TrainingPlanType } from "@/features/training/models/TrainingPlan";
+import { useTrainingStore } from "@/features/training/trainingStore";
+import { useAnamnesisStore } from "@/store/anamnesisStore";
 import { useUserProfileStore } from "@/store/userProfileStore";
 import { useUserWorkoutStore } from "@/store/userWorkoutStore";
 import { fireEvent, render } from "@/utils/testUtils";
 import { generateLayoutEvent } from "@test/factories/layoutEvent";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { Dimensions } from "react-native";
 
 jest.mock("expo-router", () => ({
@@ -18,6 +20,7 @@ jest.mock("react-native-safe-area-context", () => ({
 }));
 
 const mockPush = jest.mocked(router.push);
+const mockReplace = jest.mocked(router.replace);
 const START_TRAINING = "Start Training";
 const EMPTY_PLAN_TEXT = "You have no training phases right now";
 const FOCUS_SUBTITLE =
@@ -98,6 +101,36 @@ describe("HomeScreen: content taller than the screen", () => {
     await fireEvent(scrollView, "contentSizeChange", 375, 400);
 
     expect(getByText(FOCUS_SUBTITLE)).toBeTruthy();
+  });
+});
+
+describe("HomeScreen: resuming an unfinished workout", () => {
+  beforeEach(() => {
+    mockReplace.mockClear();
+    useUserProfileStore.getState().setHasHydrated(true);
+    useAnamnesisStore.getState().setIsSkipped(true);
+    useTrainingStore.setState({
+      _hasHydrated: true,
+      activeTraining: { id: "training-1", type: "PLAN" },
+    });
+    useTrainingStore.getState().setTrainingStartTime(1000);
+  });
+
+  it("opens the workout when the profile is complete", async () => {
+    await render(<HomeScreen />);
+
+    jest.mocked(useFocusEffect).mock.lastCall?.[0]();
+
+    expect(mockReplace).toHaveBeenCalledWith("/training/training-active");
+  });
+
+  it("stays on Home when the athlete skipped the profile", async () => {
+    useUserProfileStore.setState({ anamnesisCompleted: false });
+    await render(<HomeScreen />);
+
+    jest.mocked(useFocusEffect).mock.lastCall?.[0]();
+
+    expect(mockReplace).not.toHaveBeenCalled();
   });
 });
 

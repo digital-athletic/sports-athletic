@@ -27,6 +27,9 @@ test.describe("Profile Setup: anamnesis", () => {
     // Select sport
     await anamnesisPage.selectSport("Handball");
 
+    // A new athlete has to pick a birthday before going on
+    await anamnesisPage.expectBirthdayRequired();
+
     // Complete all profile setup screens. The test leaves the end of the season
     // phase untouched, so the app uses its default of 12 weeks from now.
     await anamnesisPage.completeAnamnesis({

@@ -4,7 +4,7 @@ import { useUserProfileStore } from "@/store/userProfileStore";
 
 /**
  * Athletes under 16 take no strength test. Until the profile is complete, the
- * stored birthday is the day it was created, so the age only counts afterwards.
+ * birthday can be missing, so the age only counts afterwards.
  */
 export const useOffersStrengthTest = (): boolean => {
   const ageGroup = useAgeGroup();

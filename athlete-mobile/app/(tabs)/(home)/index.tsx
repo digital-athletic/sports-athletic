@@ -56,8 +56,8 @@ export default function HomeScreen() {
 
       // A started and unfinished workout survives an OS kill in the persisted store
       // and is resumed directly; stale leftovers that were never started are discarded.
-      // Runs after the anamnesis gate: a resumable workout implies completed anamnesis.
-      if (isResumableSession(activeTraining, time)) {
+      // Without a complete profile, the training would send the athlete back to the anamnesis.
+      if (anamnesisCompleted && isResumableSession(activeTraining, time)) {
         router.replace(
           getTrainingRouteForMode(
             trainingViewMode,

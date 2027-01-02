@@ -125,6 +125,94 @@ describe("DateInputField: web input", () => {
     await fireEvent(getByLabelText("Birthday"), "blur");
     expect(getByLabelText("Birthday").props.value).toBe("2000-01-31");
   });
+
+  it("shows Choose instead of the browser's text while empty", async () => {
+    const { getByLabelText, getByText } = await render(
+      <DateInputField
+        type="date"
+        onChange={jest.fn()}
+        accessibilityLabel="Birthday"
+      />,
+    );
+
+    expect(getByText("Choose")).toBeTruthy();
+    expect(getByLabelText("Birthday").props.style.color).toBe("transparent");
+  });
+
+  it("starts an empty field at the given date while focused", async () => {
+    const { getByLabelText, queryByText } = await render(
+      <DateInputField
+        type="date"
+        openAt={new Date(2010, 0, 31)}
+        onChange={jest.fn()}
+        accessibilityLabel="Birthday"
+      />,
+    );
+    await fireEvent(getByLabelText("Birthday"), "focus");
+
+    expect(getByLabelText("Birthday").props.value).toBe("2010-01-31");
+    expect(queryByText("Choose")).toBeNull();
+  });
+
+  it("stays empty when the athlete leaves the field without a pick", async () => {
+    const onChange = jest.fn();
+    const { getByLabelText, getByText } = await render(
+      <DateInputField
+        type="date"
+        openAt={new Date(2010, 0, 31)}
+        onChange={onChange}
+        accessibilityLabel="Birthday"
+      />,
+    );
+    await fireEvent(getByLabelText("Birthday"), "focus");
+    await fireEvent(getByLabelText("Birthday"), "blur");
+
+    expect(getByText("Choose")).toBeTruthy();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("DateInputField: iOS picker without a date", () => {
+  it("shows Choose until a date is set", async () => {
+    const { getByText, queryByText, rerender } = await render(
+      <DateInputField type="date" onChange={jest.fn()} />,
+    );
+    expect(getByText("Choose")).toBeTruthy();
+
+    await rerender(
+      <DateInputField type="date" dateTime="2000-01-31" onChange={jest.fn()} />,
+    );
+    expect(queryByText("Choose")).toBeNull();
+  });
+
+  it("opens at the given date while none is set", async () => {
+    const openAt = new Date(2010, 0, 31);
+    const { getByLabelText } = await render(
+      <DateInputField
+        type="date"
+        openAt={openAt}
+        onChange={jest.fn()}
+        accessibilityLabel="Birthday"
+      />,
+    );
+
+    expect(getByLabelText("Birthday").props.date).toBe(openAt.getTime());
+  });
+
+  it("keeps the date empty when the athlete closes the picker", async () => {
+    const onChange = jest.fn();
+    const { getByLabelText } = await render(
+      <DateInputField
+        type="date"
+        onChange={onChange}
+        accessibilityLabel="Birthday"
+      />,
+    );
+
+    await fireEvent(getByLabelText("Birthday"), "pickerDismiss");
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });
 
 describe("DateInputField: screen reader labels", () => {

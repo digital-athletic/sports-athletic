@@ -35,7 +35,7 @@ export default (): ExpoConfig => ({
   primaryColor: "#C71B1B",
   orientation: "default",
   icon,
-  userInterfaceStyle: "light",
+  userInterfaceStyle: "automatic",
   ios: {
     supportsTablet: true,
     bundleIdentifier,

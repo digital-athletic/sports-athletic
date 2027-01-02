@@ -38,8 +38,8 @@ export const CheckBox: FC<CheckBoxProps> = ({
         height={iconSize}
         borderRadius="s"
         borderWidth={1}
-        borderColor={checked ? "primary" : "onSurfaceVariant"}
-        backgroundColor={checked ? "primary" : "surfaceContainerHigh"}
+        borderColor={checked ? "brandContainer" : "onSurfaceVariant"}
+        backgroundColor={checked ? "brandContainer" : "surfaceContainerHigh"}
         justifyContent="center"
         alignItems="center"
       >
@@ -47,7 +47,7 @@ export const CheckBox: FC<CheckBoxProps> = ({
           <AppIcon
             icon={IconCheck}
             size={iconSize}
-            color={theme.colors.onPrimary}
+            color={theme.colors.onBrandContainer}
             decorative
           />
         )}

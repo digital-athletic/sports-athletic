@@ -170,7 +170,7 @@ export default function EquipmentDetailsScreen() {
                   <AppIcon
                     icon={IconCircleCheckFilled}
                     size={28}
-                    color={colors.primary}
+                    color={colors.brandContainer}
                     decorative
                   />
                 ) : (
@@ -201,10 +201,10 @@ export default function EquipmentDetailsScreen() {
             <Box width="40%" minHeight={56} style={{ marginRight: 16 }}>
               <Button onPress={handleSaveChanges}>
                 <Box alignItems="center">
-                  <Text variant="button" color="onPrimary">
+                  <Text variant="button" color="onBrandContainer">
                     {t("common.save")}
                   </Text>
-                  <Text variant="small" color="onPrimary">
+                  <Text variant="small" color="onBrandContainer">
                     {t("equipment.planWillBeUpdated")}
                   </Text>
                 </Box>

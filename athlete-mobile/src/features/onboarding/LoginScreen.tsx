@@ -68,7 +68,7 @@ export const LoginScreen: FC<Props> = ({
           />
           <Button onPress={onLogin} variant="cta" disabled={processing}>
             {processing ? (
-              <ActivityIndicator color={colors.onPrimary} />
+              <ActivityIndicator color={colors.onBrandContainer} />
             ) : (
               t("onboarding.sendCode")
             )}

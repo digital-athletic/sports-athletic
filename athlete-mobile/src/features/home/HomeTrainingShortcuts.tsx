@@ -38,7 +38,12 @@ const ShortcutButton: FC<ShortcutButtonProps> = ({
       accessibilityLabel={title}
     >
       <Box alignItems="center" justifyContent="space-between" gap="s">
-        <AppIcon icon={icon} size={32} color={colors.primary} decorative />
+        <AppIcon
+          icon={icon}
+          size={32}
+          color={colors.brandContainer}
+          decorative
+        />
         <Text variant="cardTitle" textAlign="center" fontSize={14}>
           {title}
         </Text>

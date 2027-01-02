@@ -40,9 +40,9 @@ export const RADAR_CHART_DATA = {
 /** Chart colors for the active theme */
 export const radarChartColors = (colors: Theme["colors"]) => ({
   /** Primary stroke color */
-  primary: colors.primary,
+  primary: colors.brandContainer,
   /** Polygon fill with transparency; the polygon's opacity prop would dim its stroke too */
-  polygonFill: withOpacity(colors.primary, 0.3),
+  polygonFill: withOpacity(colors.brandContainer, 0.3),
   /** Grid line color */
   grid: colors.outline,
   /** Label text color */

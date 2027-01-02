@@ -41,19 +41,17 @@ test.describe("Logout after profile tab abort", () => {
     await expectOnboardingInsteadOfProfile(page);
   });
 
-  test("logout after opening Notification Settings and pressing back", async ({
+  test("logout after opening App settings and pressing back", async ({
     page,
   }) => {
     await new BasePage(page).navigateToTab("Profile");
     await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
 
-    const notifButton = page.getByText("Notification Settings", {
-      exact: true,
-    });
-    await notifButton.scrollIntoViewIfNeeded();
-    await notifButton.click();
+    const settingsButton = page.getByText("App settings", { exact: true });
+    await settingsButton.scrollIntoViewIfNeeded();
+    await settingsButton.click();
     await expect(
-      page.getByRole("heading", { name: /notification/i }),
+      page.getByRole("heading", { name: "App settings" }),
     ).toBeVisible({ timeout: 5000 });
 
     await page.goBack();

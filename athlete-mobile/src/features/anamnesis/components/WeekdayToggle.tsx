@@ -33,9 +33,9 @@ export const WeekdayToggle: FC<WeekdayToggleProps> = ({
         {
           width,
           backgroundColor: active
-            ? colors.primary
+            ? colors.brandContainer
             : colors.surfaceContainerLowest,
-          borderColor: active ? colors.primary : colors.outlineVariant,
+          borderColor: active ? colors.brandContainer : colors.outlineVariant,
         },
       ]}
       accessibilityRole="button"
@@ -46,7 +46,7 @@ export const WeekdayToggle: FC<WeekdayToggleProps> = ({
       <Text
         variant="body"
         fontWeight={active ? "700" : "500"}
-        color={active ? "onPrimary" : "onSurface"}
+        color={active ? "onBrandContainer" : "onSurface"}
       >
         {label}
       </Text>

@@ -24,7 +24,9 @@ export const StepProgress: FC<StepProgressProps> = ({ current, total }) => (
         flex={1}
         height={5}
         borderRadius="round"
-        backgroundColor={index < current ? "primary" : "surfaceContainerHigh"}
+        backgroundColor={
+          index < current ? "brandContainer" : "surfaceContainerHigh"
+        }
       />
     ))}
   </Box>

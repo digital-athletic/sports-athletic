@@ -124,7 +124,7 @@ export const SyncIndicator: FC = () => {
   }
 
   const statusColor = synchronization.failed
-    ? theme.colors.primary
+    ? theme.colors.brandContainer
     : theme.colors.success;
 
   const progressPercent = synchronization.updating ? 50 : 100;

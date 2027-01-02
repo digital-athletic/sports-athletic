@@ -7,4 +7,9 @@ export const userSettingsStoreMigrations: MigrationMap<State> = {
     consentStatus:
       (state as Partial<State>).consentStatus ?? ("loading" as const),
   }),
+  15: (state) => ({
+    ...state,
+    colorSchemeSetting:
+      (state as Partial<State>).colorSchemeSetting ?? ("system" as const),
+  }),
 };

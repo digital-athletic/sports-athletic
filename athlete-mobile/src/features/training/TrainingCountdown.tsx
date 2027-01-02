@@ -85,19 +85,19 @@ export const TrainingCountdown: FC<Props> = ({
     seconds: Math.max(spokenSeconds, 0),
   });
 
-  let countdownColorKey: "primary" | "onPrimary" = "primary";
+  let countdownColorKey: "primary" | "onBrandContainer" = "primary";
   let labelText = "";
-  let backgroundColor: "surface" | "primary" = "surface";
+  let backgroundColor: "surface" | "brandContainer" = "surface";
 
   if (isPause) {
     // Pause exercise
-    backgroundColor = "primary";
-    countdownColorKey = "onPrimary";
+    backgroundColor = "brandContainer";
+    countdownColorKey = "onBrandContainer";
     labelText = t("training.active.pause.label");
   } else if (isPausedState) {
     // Manual pause
-    backgroundColor = "primary";
-    countdownColorKey = "onPrimary";
+    backgroundColor = "brandContainer";
+    countdownColorKey = "onBrandContainer";
     labelText = t("training.active.pause.goOn");
   } else if (isFirstDurationInTraining && elapsed < 4) {
     labelText = t("training.active.controls.clickToPause");

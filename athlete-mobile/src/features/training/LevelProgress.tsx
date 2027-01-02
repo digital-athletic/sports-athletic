@@ -141,7 +141,7 @@ export const LevelProgress: FC<LevelProgressProps> = ({
               height={elementHeight - 2} // Account for border
               borderTopLeftRadius="m"
               borderBottomLeftRadius="m"
-              backgroundColor="primary"
+              backgroundColor="brandContainer"
             />
 
             {/* Empty Portion */}

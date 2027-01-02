@@ -175,9 +175,9 @@ export const VideoPlayer: FC<Props> = ({
             borderRadius="m"
             paddingHorizontal="m"
             paddingVertical="s"
-            backgroundColor="primary"
+            backgroundColor="brandContainer"
           >
-            <Text color="onPrimary">{t("common.retry")}</Text>
+            <Text color="onBrandContainer">{t("common.retry")}</Text>
           </Box>
         </TouchableOpacity>
       </Box>

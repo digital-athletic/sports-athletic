@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
@@ -14,10 +15,14 @@ export interface ReviewStatusType {
 
 export type ConsentStatus = "loading" | "accepted" | "missing";
 
+/** Light or dark chosen by the user, or "system" to follow the device. */
+export type ColorSchemeSetting = "light" | "dark" | "system";
+
 export type State = {
   reviewStatus: ReviewStatusType;
   anonymisedDataUse: boolean;
   consentStatus: ConsentStatus;
+  colorSchemeSetting: ColorSchemeSetting;
 };
 
 const createInitialReviewStatus = (): ReviewStatusType => ({
@@ -29,6 +34,7 @@ const createInitialState = (): State => ({
   reviewStatus: createInitialReviewStatus(),
   anonymisedDataUse: false,
   consentStatus: "loading",
+  colorSchemeSetting: "system",
 });
 
 type Actions = {
@@ -40,6 +46,7 @@ type Actions = {
         | "setReviewStatus"
         | "setAnonymisedDataUse"
         | "setConsentStatus"
+        | "setColorSchemeSetting"
         | "acceptConsent"
         | "resetSettings"
         | "consentStatus"
@@ -48,6 +55,7 @@ type Actions = {
   ) => void;
   setReviewStatus: (status: ReviewStatusType) => void;
   setAnonymisedDataUse: (enabled: boolean) => void;
+  setColorSchemeSetting: (setting: ColorSchemeSetting) => void;
   setConsentStatus: (status: ConsentStatus) => void;
   acceptConsent: () => void;
   resetSettings: () => void;
@@ -77,6 +85,8 @@ export const useUserSettingsStore = create<UserSettingsState>()(
           state.reviewStatus = settings.reviewStatus ?? state.reviewStatus;
           state.anonymisedDataUse =
             settings.anonymisedDataUse ?? state.anonymisedDataUse;
+          state.colorSchemeSetting =
+            settings.colorSchemeSetting ?? state.colorSchemeSetting;
         }),
 
       setReviewStatus: (status) =>
@@ -87,6 +97,11 @@ export const useUserSettingsStore = create<UserSettingsState>()(
       setAnonymisedDataUse: (enabled) =>
         set((state) => {
           state.anonymisedDataUse = enabled;
+        }),
+
+      setColorSchemeSetting: (setting) =>
+        set((state) => {
+          state.colorSchemeSetting = setting;
         }),
 
       setConsentStatus: (status) =>
@@ -107,6 +122,7 @@ export const useUserSettingsStore = create<UserSettingsState>()(
           state.reviewStatus = initialState.reviewStatus;
           state.anonymisedDataUse = initialState.anonymisedDataUse;
           state.consentStatus = initialState.consentStatus;
+          state.colorSchemeSetting = initialState.colorSchemeSetting;
         });
       },
     })),
@@ -123,3 +139,10 @@ export const useUserSettingsStore = create<UserSettingsState>()(
     },
   ),
 );
+
+/** True once the persisted settings have been read from storage. */
+export const useUserSettingsHydrated = (): boolean =>
+  useSyncExternalStore(
+    useUserSettingsStore.persist.onFinishHydration,
+    useUserSettingsStore.persist.hasHydrated,
+  );

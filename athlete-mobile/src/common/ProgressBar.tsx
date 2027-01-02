@@ -30,7 +30,7 @@ export const ProgressBar: FC<Props> = ({
       key={`filled_${i}`}
       flex={1}
       height={barHeight}
-      backgroundColor="primary"
+      backgroundColor="brandContainer"
       borderRightWidth={1}
       borderRightColor="outlineVariant"
     />

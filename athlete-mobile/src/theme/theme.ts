@@ -78,7 +78,7 @@ export const theme = createTheme({
 
   buttonVariants: {
     primary: {
-      backgroundColor: "primary",
+      backgroundColor: "brandContainer",
       padding: "m",
       borderRadius: "m",
       alignItems: "center",
@@ -86,7 +86,7 @@ export const theme = createTheme({
 
     // Main action of a guided flow
     cta: {
-      backgroundColor: "primary",
+      backgroundColor: "brandContainer",
       paddingHorizontal: "l",
       minHeight: 56,
       borderRadius: "round",
@@ -101,7 +101,7 @@ export const theme = createTheme({
       minHeight: 56,
       borderRadius: "round",
       borderWidth: 1.5,
-      borderColor: "primary",
+      borderColor: "brandContainer",
       alignItems: "center",
       justifyContent: "center",
     },
@@ -112,7 +112,7 @@ export const theme = createTheme({
       borderRadius: "m",
       alignItems: "center",
       borderWidth: 1,
-      borderColor: "primary",
+      borderColor: "brandContainer",
     },
 
     success: {
@@ -145,7 +145,7 @@ export const theme = createTheme({
     focused: {
       backgroundColor: "surfaceContainerHigh",
       borderWidth: 1,
-      borderColor: "primary",
+      borderColor: "brandContainer",
       borderRadius: "m",
       padding: "m",
       fontSize: 16,

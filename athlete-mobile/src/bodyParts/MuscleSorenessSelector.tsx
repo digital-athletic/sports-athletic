@@ -189,7 +189,7 @@ const BodySide: FC<BodySideProps> = ({
         highlights={[
           {
             regions: tags.flatMap((tag) => regionsForTag(tag, side)),
-            color: "primary",
+            color: "brandContainer",
           },
         ]}
         width={width}

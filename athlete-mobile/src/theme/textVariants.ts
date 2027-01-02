@@ -100,7 +100,7 @@ export const textVariants = {
   button: {
     fontSize: 16,
     fontWeight: "600",
-    color: "onPrimary",
+    color: "onBrandContainer",
   },
 
   buttonSecondary: {

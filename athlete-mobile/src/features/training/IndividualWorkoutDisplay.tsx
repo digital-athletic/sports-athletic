@@ -100,7 +100,7 @@ export const IndividualWorkoutDisplay: FC<IndividualWorkoutDisplayProps> = ({
         <AppIcon
           icon={IconCirclePlusFilled}
           size={64}
-          color={colors.primary}
+          color={colors.brandContainer}
           decorative
         />
         <Text

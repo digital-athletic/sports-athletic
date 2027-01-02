@@ -31,7 +31,12 @@ export const TileIcon: FC<TileIconProps> = ({ icon, testID }) => {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <AppIcon icon={icon} size={size} color={colors.primary} decorative />
+      <AppIcon
+        icon={icon}
+        size={size}
+        color={colors.brandContainer}
+        decorative
+      />
     </Box>
   );
 };

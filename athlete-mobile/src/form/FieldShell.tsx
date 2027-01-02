@@ -23,7 +23,7 @@ export const FieldShell: FC<FieldShellProps> = ({
       backgroundColor="surfaceContainerLowest"
       borderRadius="xl"
       borderWidth={1.5}
-      borderColor={focused ? "primary" : "outlineVariant"}
+      borderColor={focused ? "brandContainer" : "outlineVariant"}
       minHeight={56}
       paddingLeft={icon ? "m" : "none"}
     >
@@ -31,7 +31,7 @@ export const FieldShell: FC<FieldShellProps> = ({
         <AppIcon
           icon={icon}
           size={22}
-          color={focused ? colors.primary : colors.onSurfaceVariant}
+          color={focused ? colors.brandContainer : colors.onSurfaceVariant}
           decorative
         />
       )}

@@ -30,7 +30,7 @@ export const SwitchInputField: FC<SwitchInputFieldProps> = ({
   const { colors } = useTheme();
 
   const scaleStyle = size === "small" ? styles.smallSwitch : undefined;
-  const trackColor = color || colors.primary;
+  const trackColor = color || colors.brandContainer;
   const thumbTintColor = thumbColor || colors.outline;
 
   return (

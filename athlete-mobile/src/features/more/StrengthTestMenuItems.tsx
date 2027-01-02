@@ -18,13 +18,13 @@ export const StrengthTestMenuItems: FC = () => {
         navPath="/training/muscle-soreness"
         navParams={{ type: "TEST_WORKOUT" }}
         icon={IconWeight}
-        iconBackground="primary"
+        iconBackground="brandContainer"
       />
       <ListItem
         title={t("more.enterTestManually")}
         navPath="/training/manual-strength-test"
         icon={IconEdit}
-        iconBackground="primary"
+        iconBackground="brandContainer"
       />
     </>
   );

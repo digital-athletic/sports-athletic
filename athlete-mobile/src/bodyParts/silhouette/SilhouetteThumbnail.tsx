@@ -78,7 +78,9 @@ export const SilhouetteThumbnail = memo(function SilhouetteThumbnail({
               key={`${region.id}-${index}`}
               d={d}
               fill={
-                regions.includes(region.id) ? theme.colors.primary : MUSCLE_FILL
+                regions.includes(region.id)
+                  ? theme.colors.brandContainer
+                  : MUSCLE_FILL
               }
               testID={`silhouette-thumbnail-region-${region.id}`}
             />

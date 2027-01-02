@@ -23,7 +23,7 @@ export const TrainingProgressBar: FC<TrainingProgressBarProps> = ({
     >
       <LinearProgressIndicator
         progress={clampProgress(progress)}
-        color={colors.primary}
+        color={colors.brandContainer}
         trackColor={colors.outlineVariant}
         modifiers={[fillMaxWidth(), testID(TRAINING_PROGRESS_BAR_TEST_ID)]}
       />

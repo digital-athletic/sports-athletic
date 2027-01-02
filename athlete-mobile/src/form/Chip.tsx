@@ -48,7 +48,10 @@ export const Chip: FC<ChipProps> = ({
         styles.chip,
         styles[size],
         selected
-          ? { backgroundColor: colors.primary, borderColor: colors.primary }
+          ? {
+              backgroundColor: colors.brandContainer,
+              borderColor: colors.brandContainer,
+            }
           : {
               backgroundColor: colors.surfaceContainerLowest,
               borderColor: colors.outlineVariant,
@@ -59,14 +62,14 @@ export const Chip: FC<ChipProps> = ({
         <AppIcon
           icon={IconCheck}
           size={iconSize}
-          color={colors.onPrimary}
+          color={colors.onBrandContainer}
           decorative
         />
       )}
       <Text
         variant={textVariant}
         fontWeight={selected ? "600" : "500"}
-        color={selected ? "onPrimary" : "onSurface"}
+        color={selected ? "onBrandContainer" : "onSurface"}
       >
         {label}
       </Text>

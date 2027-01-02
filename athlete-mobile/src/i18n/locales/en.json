@@ -12,7 +12,7 @@
     },
     "back": "Back",
     "bodyParts": {
-      "selected": "selected",
+      "deselected": "{{muscle}} deselected",
       "selectHurtingParts": "Select the areas that hurt",
       "side": "Body side",
       "front": "Front",

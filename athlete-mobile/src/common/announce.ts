@@ -11,6 +11,17 @@ export const announce = (message: string): void => {
   AccessibilityInfo.announceForAccessibility(message);
 };
 
+/**
+ * Speaks on iOS and Android that an element is gone, since no live region is
+ * left to do it. High priority, or VoiceOver's jump to the next element cuts it off.
+ */
+export const announceRemoval = (message: string): void => {
+  if (Platform.OS === "web") return;
+  AccessibilityInfo.announceForAccessibilityWithOptions(message, {
+    priority: "high",
+  });
+};
+
 /** Announces `message` each time it changes to a non-empty text. */
 export const useAnnounce = (message: string | null | undefined): void => {
   useEffect(() => {

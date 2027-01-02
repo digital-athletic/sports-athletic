@@ -3,6 +3,7 @@ import { type ThemeColor, useTheme } from "@/theme/theme";
 import { type FC } from "react";
 import { Platform, View } from "react-native";
 import { G, Path, Svg } from "react-native-svg";
+import { RegionButtons } from "./RegionButtons";
 import { BODY_FILL, MUSCLE_FILL, SILHOUETTES } from "./silhouetteData";
 import {
   type SilhouetteGender,
@@ -18,7 +19,7 @@ type SilhouetteHighlight = {
 
 type Interactive = {
   onRegionPress: (region: SilhouetteRegionId) => void;
-  getRegionLabel: (region: SilhouetteRegionId, highlighted: boolean) => string;
+  getRegionLabel: (region: SilhouetteRegionId) => string;
 };
 type NonInteractive = { onRegionPress?: never; getRegionLabel?: never };
 
@@ -74,10 +75,10 @@ type RegionLayerProps = {
 };
 
 /**
- * Interactive region layer. `role`/`aria-checked` reach only the web DOM
- * (react-native-svg drops them natively). The role must not be "button":
- * react-native-web swaps those to real `<button>` tags, which are invalid
- * (invisible) inside `<svg>`.
+ * Interactive region layer. The role and `aria-*` props reach only the web DOM
+ * (react-native-svg drops them natively, see RegionButtons). The role must not
+ * be "button": react-native-web swaps those to real `<button>` tags, which are
+ * invalid (invisible) inside `<svg>`.
  */
 const InteractiveRegions: FC<RegionLayerProps & Interactive> = ({
   regions,
@@ -95,8 +96,7 @@ const InteractiveRegions: FC<RegionLayerProps & Interactive> = ({
         return (
           <G
             key={region.id}
-            {...(Platform.OS !== "web" ? { accessible: true } : null)}
-            accessibilityLabel={getRegionLabel(region.id, highlighted)}
+            aria-label={getRegionLabel(region.id)}
             role="checkbox"
             aria-checked={highlighted ? "true" : "false"}
             testID={`${regionTestIDPrefix}${region.id}`}
@@ -185,6 +185,16 @@ export function BodySilhouette(props: BodySilhouetteProps) {
           />
         )}
       </Svg>
+      {Platform.OS !== "web" && isInteractive(props) && (
+        <RegionButtons
+          data={data}
+          isChecked={(region) =>
+            resolveHighlightColor(highlights, region) !== undefined
+          }
+          getRegionLabel={props.getRegionLabel}
+          onRegionPress={props.onRegionPress}
+        />
+      )}
     </View>
   );
 }

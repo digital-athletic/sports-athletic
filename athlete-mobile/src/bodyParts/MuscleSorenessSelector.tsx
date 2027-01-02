@@ -1,17 +1,13 @@
+import { announceRemoval } from "@/common/announce";
 import { SegmentedControl } from "@/form/SegmentedControl";
 import { useUserProfileStore } from "@/store/userProfileStore";
 import { Box } from "@/theme/Box";
 import { Card } from "@/theme/Card";
 import { Text } from "@/theme/Text";
 import { useTheme } from "@/theme/theme";
-import { type TFunction } from "i18next";
 import { type FC, type ReactElement, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  type LayoutChangeEvent,
-  Platform,
-  useWindowDimensions,
-} from "react-native";
+import { type LayoutChangeEvent, useWindowDimensions } from "react-native";
 import { BodyPartsTagChips } from "./BodyPartsTagChips";
 import { BodySilhouette } from "./silhouette/BodySilhouette";
 import { regionsForTag, toMuscleTag } from "./silhouette/regionMapping";
@@ -47,20 +43,6 @@ const CHIPS_SHARE_OF_CARD = 0.8;
 // a quarter of the free width.
 const CARD_GROW = 1;
 const CHIPS_GROW = 3;
-
-// react-native-svg drops accessibilityState on iOS and Android, so the label
-// announces the selection there. On web, aria-checked announces it.
-function regionLabel(
-  t: TFunction,
-  side: Side,
-  region: SilhouetteRegionId,
-  selected: boolean,
-): string {
-  const label = t(`muscles.${toMuscleTag(region, side)}`);
-  return selected && Platform.OS !== "web"
-    ? `${label}, ${t("common.bodyParts.selected")}`
-    : label;
-}
 
 const toggleTag = (tags: MuscleType[], tag: MuscleType): MuscleType[] =>
   tags.includes(tag) ? tags.filter((entry) => entry !== tag) : [...tags, tag];
@@ -215,9 +197,7 @@ const BodySide: FC<BodySideProps> = ({
         testID={`muscle-silhouette-${sideId}`}
         regionTestIDPrefix={`silhouette-${sideId}-region-`}
         onRegionPress={onRegionPress}
-        getRegionLabel={(region, selected) =>
-          regionLabel(t, side, region, selected)
-        }
+        getRegionLabel={(region) => t(`muscles.${toMuscleTag(region, side)}`)}
       />
     </Box>
   );
@@ -255,6 +235,7 @@ export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
   tags,
   onChange,
 }) => {
+  const { t } = useTranslation();
   const { personalData } = useUserProfileStore();
   const [toggledSide, setToggledSide] = useState<Side>("FRONT");
   const {
@@ -286,7 +267,12 @@ export const MuscleSorenessSelector: FC<MuscleSorenessSelectorProps> = ({
   const chips = (
     <BodyPartsTagChips
       tags={tags}
-      onClick={(tag) => onChange?.(tags.filter((entry) => entry !== tag))}
+      onClick={(tag) => {
+        onChange?.(tags.filter((entry) => entry !== tag));
+        announceRemoval(
+          t("common.bodyParts.deselected", { muscle: t(`muscles.${tag}`) }),
+        );
+      }}
     />
   );
 

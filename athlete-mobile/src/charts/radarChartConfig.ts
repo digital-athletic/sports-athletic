@@ -9,20 +9,12 @@ export const RADAR_CHART_SIZING = {
   logoSize: 40,
   /** Hexagon border around logo */
   logoBorderSize: 55,
-  /** Container width (larger than chart for labels) */
+  /** Smallest width of the chart card when Training and Power test show side by side */
   containerWidth: 330,
   /** Container height */
   containerHeight: 270,
-} as const;
-
-/** Derived sizing values */
-export const RADAR_CHART_LAYOUT = {
-  /** Horizontal shift to center chart in container */
-  shiftX:
-    (RADAR_CHART_SIZING.containerWidth - RADAR_CHART_SIZING.chartSize) / 2,
-  /** Vertical shift to center chart in container */
-  shiftY:
-    (RADAR_CHART_SIZING.containerHeight - RADAR_CHART_SIZING.chartSize) / 2,
+  /** Width the chart and its labels cover */
+  contentWidth: 264,
 } as const;
 
 /** Chart data configuration */

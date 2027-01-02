@@ -20,6 +20,7 @@ import {
   transformToLineData,
 } from "./lineChartUtils";
 import { labelColumnWidth } from "./rangeLineChartUtils";
+import { useChartScale } from "./useChartScale";
 
 // Room for the padding inside the measured box.
 const CHART_INSET = 12;
@@ -35,14 +36,8 @@ const EMPTY_LINES: TransformedLineData = {
 const EMPTY_COLORS = Array<string>(5).fill("transparent");
 // gifted-charts draws a fixed band of this height below the plot for the x axis labels.
 const LIBRARY_X_AXIS_BAND = 50;
-// gifted-charts pulls the next element up by 55 pt, less 18 pt for the one line of x axis labels.
-const LIBRARY_NEXT_ELEMENT_OVERLAP = 55 - 18;
-// Room the chart takes in the layout above and below the plot.
-const AXIS_ROOM =
-  LINE_CHART_SIZING.yAxisExtraHeight +
-  LINE_CHART_SIZING.labelsExtraHeight +
-  LIBRARY_X_AXIS_BAND -
-  LIBRARY_NEXT_ELEMENT_OVERLAP;
+const LIBRARY_NEXT_ELEMENT_OVERLAP = 55;
+const LIBRARY_LABEL_LINE_HEIGHT = 18;
 
 export interface PowerTestChartProps {
   /** Undefined shows the whole history. */
@@ -62,31 +57,50 @@ export const PowerTest: FC<PowerTestChartProps> = ({
   const { chartData } = usePowerTestData({ scale });
   const chartColors = lineChartColors(useTheme().colors);
   const [box, setBox] = useState({ width: 0, height: 0 });
+  const chartScale = useChartScale();
+  const fontSize = LINE_CHART_AXIS.fontSize * chartScale;
+  const yAxisExtraHeight = LINE_CHART_SIZING.yAxisExtraHeight * chartScale;
+  const labelsExtraHeight = LINE_CHART_SIZING.labelsExtraHeight * chartScale;
+  // The library sizes the box of a date label in whole lines of the default text size.
+  const dateLabelLines = Math.ceil(chartScale);
+  // Room the chart takes in the layout above and below the plot.
+  const axisRoom =
+    yAxisExtraHeight +
+    labelsExtraHeight +
+    LIBRARY_X_AXIS_BAND -
+    LIBRARY_NEXT_ELEMENT_OVERLAP +
+    LIBRARY_LABEL_LINE_HEIGHT * dateLabelLines;
 
-  const minChartHeight = fillHeight
-    ? LINE_CHART_SIZING.minFillHeight
-    : LINE_CHART_SIZING.chartHeight;
-  const chartHeight = Math.max(box.height - AXIS_ROOM, minChartHeight);
-  const yAxis = calculateYAxis(chartData, chartHeight);
+  const minChartHeight =
+    chartScale *
+    (fillHeight
+      ? LINE_CHART_SIZING.minFillHeight
+      : LINE_CHART_SIZING.chartHeight);
+  const chartHeight = Math.max(box.height - axisRoom, minChartHeight);
+  const yAxis = calculateYAxis(chartData, chartHeight / chartScale);
   const yAxisLabelWidth =
-    labelColumnWidth(
-      [`${yAxis.max}${LINE_CHART_AXIS.yAxisSuffix}`],
-      LINE_CHART_AXIS.fontSize,
-    ) + LINE_CHART_SIZING.yAxisLabelGap;
+    labelColumnWidth([`${yAxis.max}${LINE_CHART_AXIS.yAxisSuffix}`], fontSize) +
+    LINE_CHART_SIZING.yAxisLabelGap;
   const chartWidth = Math.max(box.width - CHART_INSET - yAxisLabelWidth, 0);
 
   const hasData = chartData.dates.length > 0;
-  // Transform data for LineChart (labels embedded in primary series, max 6 visible)
-  const lineData = hasData ? transformToLineData(chartData) : EMPTY_LINES;
   const lineColors = hasData ? chartColors.series : EMPTY_COLORS;
 
+  const endSpacing = LINE_CHART_LABELS.endSpacing * chartScale;
   // Calculate spacing to fill the chart width
   const spacing = calculateSpacing(
-    lineData.squad.length,
+    hasData ? chartData.dates.length : EMPTY_SERIES.length,
     chartWidth,
     LINE_CHART_SIZING.yAxisOffset,
-    LINE_CHART_LABELS.endSpacing,
+    endSpacing,
   );
+  // Transform data for LineChart (labels embedded in primary series, max 6 visible)
+  const lineData = hasData
+    ? transformToLineData(
+        chartData,
+        Math.ceil((LINE_CHART_LABELS.labelWidth * chartScale) / spacing),
+      )
+    : EMPTY_LINES;
 
   // The box takes its height from the parent, the minimum included, and the
   // chart lies absolute in it, so an earlier chart height never holds it open.
@@ -96,7 +110,7 @@ export const PowerTest: FC<PowerTestChartProps> = ({
       alignSelf="stretch"
       flexGrow={1}
       flexBasis={0}
-      minHeight={minChartHeight + AXIS_ROOM}
+      minHeight={minChartHeight + axisRoom}
       marginTop="m"
       marginRight={"m"}
       onLayout={(event: LayoutChangeEvent) => setBox(event.nativeEvent.layout)}
@@ -145,13 +159,13 @@ export const PowerTest: FC<PowerTestChartProps> = ({
             hideDataPoints5
             yAxisTextStyle={{
               color: chartColors.axisText,
-              fontSize: LINE_CHART_AXIS.fontSize,
+              fontSize,
             }}
             yAxisLabelSuffix={LINE_CHART_AXIS.yAxisSuffix}
             // Without this, the empty chart writes "120.0 kg", which gets cut off.
             showFractionalValues={false}
             yAxisOffset={0}
-            yAxisExtraHeight={LINE_CHART_SIZING.yAxisExtraHeight}
+            yAxisExtraHeight={yAxisExtraHeight}
             yAxisLabelWidth={yAxisLabelWidth}
             yAxisLabelContainerStyle={{
               justifyContent: "flex-end",
@@ -160,12 +174,14 @@ export const PowerTest: FC<PowerTestChartProps> = ({
             // X-axis labels are embedded in data items via label and showXAxisIndex
             xAxisLabelTextStyle={{
               color: chartColors.axisText,
-              fontSize: LINE_CHART_AXIS.fontSize,
+              fontSize,
               marginLeft: 10,
+              // Dates wider than their box stay centered and on one line.
+              alignSelf: "center",
+              minWidth: endSpacing,
             }}
-            labelsExtraHeight={LINE_CHART_SIZING.labelsExtraHeight}
-            // The axis labels have fixed room, so they keep their size at large
-            // text sizes, like the drawn text of the other charts.
+            xAxisTextNumberOfLines={dateLabelLines}
+            labelsExtraHeight={labelsExtraHeight}
             allowFontScaling={false}
             xAxisColor={chartColors.axisLine}
             yAxisColor={chartColors.axisLine}

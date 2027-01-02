@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import type { TeamWithMemberCount } from "../types/team";
 import {
@@ -8,12 +8,11 @@ import {
   leaveTeam as leaveTeamApi,
   ApiError,
 } from "../services/teamsApi";
+import { useLoad } from "./useLoad";
 
 export function useTeamSelection() {
   const { t } = useTranslation();
   const [teams, setTeams] = useState<TeamWithMemberCount[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const translateError = useCallback(
     (err: unknown, fallbackKey: string): string => {
@@ -28,28 +27,22 @@ export function useTeamSelection() {
     [t],
   );
 
-  const loadTeams = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const userTeams = await getUserTeams();
-      setTeams(userTeams);
-    } catch (err) {
-      setError(translateError(err, "common.error"));
-    } finally {
-      setLoading(false);
-    }
-  }, [translateError]);
+  const toLoadError = useCallback(
+    (err: unknown) => translateError(err, "common.error"),
+    [translateError],
+  );
 
-  useEffect(() => {
-    loadTeams();
-  }, [loadTeams]);
+  const loadTeams = useCallback(async () => {
+    setTeams(await getUserTeams());
+  }, []);
+
+  const { loading, error, setError, reload } = useLoad(loadTeams, toLoadError);
 
   const createTeam = async (name: string, description?: string) => {
     setError(null);
     try {
       const result = await createTeamApi(name, description);
-      await loadTeams();
+      await reload();
       return result;
     } catch (err) {
       const message = translateError(err, "teamManagement.createTeam.error");
@@ -62,7 +55,7 @@ export function useTeamSelection() {
     setError(null);
     try {
       const result = await acceptInvitationApi(code);
-      await loadTeams();
+      await reload();
       return result;
     } catch (err) {
       const message = translateError(err, "teamManagement.joinTeam.error");
@@ -75,7 +68,7 @@ export function useTeamSelection() {
     setError(null);
     try {
       await leaveTeamApi(teamId);
-      await loadTeams();
+      await reload();
     } catch (err) {
       setError(translateError(err, "common.error"));
       throw err;
@@ -89,6 +82,6 @@ export function useTeamSelection() {
     createTeam,
     joinTeam,
     leaveTeam,
-    refresh: loadTeams,
+    refresh: reload,
   };
 }

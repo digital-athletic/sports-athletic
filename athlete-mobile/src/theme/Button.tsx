@@ -1,6 +1,8 @@
 import {
   createRestyleComponent,
   createVariant,
+  opacity,
+  OpacityProps,
   spacing,
   SpacingProps,
   VariantProps,
@@ -13,9 +15,10 @@ import { Theme } from "./theme";
 const ButtonContainer = createRestyleComponent<
   VariantProps<Theme, "buttonVariants"> &
     SpacingProps<Theme> &
+    OpacityProps<Theme> &
     React.ComponentProps<typeof Pressable>,
   Theme
->([createVariant({ themeKey: "buttonVariants" }), spacing], Pressable);
+>([createVariant({ themeKey: "buttonVariants" }), spacing, opacity], Pressable);
 
 export type ButtonProps = PropsWithChildren<{
   variant?:
@@ -49,7 +52,12 @@ export const Button: FC<ButtonProps> = ({
         : "button";
 
   return (
-    <ButtonContainer variant={variant} role="button" {...props}>
+    <ButtonContainer
+      variant={variant}
+      role="button"
+      opacity={props.disabled ? 0.5 : 1}
+      {...props}
+    >
       <Text variant={textVariant} textAlign="center">
         {children}
       </Text>

@@ -200,9 +200,6 @@ export default function JoinTeamScreen() {
                       disabled={leavingTeamId === team.id}
                       paddingVertical="xs"
                       paddingHorizontal="m"
-                      style={{
-                        opacity: leavingTeamId === team.id ? 0.5 : 1,
-                      }}
                     >
                       {t("more.joinTeam.leave")}
                     </Button>
@@ -250,11 +247,7 @@ export default function JoinTeamScreen() {
               },
             ]}
           />
-          <Button
-            onPress={handleJoin}
-            disabled={isSubmitDisabled}
-            style={{ opacity: isSubmitDisabled ? 0.5 : 1 }}
-          >
+          <Button onPress={handleJoin} disabled={isSubmitDisabled}>
             {t("more.joinTeam.submit")}
           </Button>
           {joinState.status === "success" && (

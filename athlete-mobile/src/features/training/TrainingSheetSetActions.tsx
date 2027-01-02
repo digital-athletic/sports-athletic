@@ -70,7 +70,6 @@ const TrainingExerciseTimerActions: FC<{
         variant="primary"
         onPress={onNext}
         disabled={isCountingDown}
-        style={{ opacity: isCountingDown ? 0.5 : 1 }}
         testID="training-list-sheet-next"
       >
         {t("training.list.nextSet")}
